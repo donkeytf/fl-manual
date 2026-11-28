@@ -124,3 +124,110 @@ into one self-contained file, `dist/_astro/limiter.worklet-<hash>.js`, and retur
 `npm test` runs `loudness.test.ts`, `limiter-core.test.ts`, `manifest.test.ts`, `mix.test.ts` and `engine.test.ts`.
 The engine tests use a mock `AudioContext` in `test-support/` to cover the gesture guard, the output chain order,
 synced start and loop points, the processor slot and the crossfade.
+
+## Compressor
+
+A teaching compressor: an AudioWorklet whose maths lives in the pure, unit-tested `compressor-core.ts`. The worklet
+(`compressor.worklet.ts`) imports `Compressor` from the core and only moves buffers and messages. The test bench is at
+`/dev/compressor` (`src/pages/dev/compressor.astro`).
+
+```ts
+import { createAudioEngine } from '../audio';
+import { createCompressorNode } from '../audio/compressor';
+
+await engine.start(); // inside a user gesture
+const comp = await createCompressorNode(engine.context!, {
+  thresholdDb: -24,
+  ratio: 4,
+  kneeDb: 6,
+  attackMs: 10,
+  releaseMs: 100,
+  lookaheadMs: 5,
+});
+engine.setProcessor(comp); // latencySeconds = lookahead, so the A/B stays aligned
+comp.setParams({ ratio: 8, detection: 'rms' });
+comp.connectSidechain(kickNode); // optional external sidechain (input 1)
+console.log(comp.meter.gainReductionDb);
+```
+
+### Signal flow
+
+Per sample, stereo-linked (one gain for all channels):
+
+1. **Detection source:** the sidechain (input 1) when `sidechain` is `true` and input 1 has channels (something is
+   connected and playing), else the main input. The sidechain is never heard.
+2. **Level, in dB:** peak mode `xG = 20·log10(max_ch |x|)`; RMS mode `xG = 10·log10(max_ch ms_ch)` with a one-pole
+   mean square `ms[n] = α·ms[n−1] + (1−α)·x²[n]`, `α = exp(−1/(τ_rms·fs))`. Silence is floored at −120 dB.
+3. **Gain computer** (static curve), Giannoulis, Massberg & Reiss, "Digital Dynamic Range Compressor Design — A
+   Tutorial and Analysis", JAES 60(6), 2012, eq. (4):
+   `yG = xG` for `2(xG−T) < −W`; `xG + (1/R−1)(xG−T+W/2)²/(2W)` for `|2(xG−T)| ≤ W`; `T + (xG−T)/R` for
+   `2(xG−T) > W`. `W = 0` is a hard knee. `R = 1` returns `xG` exactly; `R = Infinity` (or 1000) limits at `T`.
+4. **Smoothing, in the log domain, after the gain computer:** the requested reduction `xL = xG − yG` goes through
+   the paper's **smooth branching peak detector**: `yL[n] = αA·yL[n−1] + (1−αA)·xL[n]` if `xL[n] > yL[n−1]`, else
+   `αR·yL[n−1] + (1−αR)·xL[n]`, with `α = exp(−1/(τ·fs))` (τ = 0 means instant).
+5. **Output:** `main[n − N] · 10^((makeup − yL)/20)`. Makeup is smoothed with a 5 ms one-pole to avoid clicks.
+6. **Lookahead:** a delay of `N = round(lookaheadMs·fs/1000)` samples on the audio path only. The detector sees the
+   undelayed signal, so reduction starts N samples before the audio it acts on arrives.
+
+**Why the branching detector:** each knob is a pure one-pole exponential. After τ_attack a step of gain reduction
+is 1 − 1/e covered; after τ_release it has decayed to 1/e. The paper's smooth decoupled detector (a release
+peak-hold filter followed by an attack filter) has a release curve shaped by both filters, which makes the labels
+harder to teach.
+
+**Equation numbers (unverified):** the gain computer is eq. (4). The smooth branching and smooth decoupled peak
+detectors are cited as eqs. (16) and (17). Those two numbers come from memory and were not checked against the
+paper, so verify them before quoting them on a lesson page. The formulas above are written out in full and can be
+compared with the paper directly.
+
+### Parameters
+
+| Parameter     | Default  | Range             | Notes                                                                |
+| ------------- | -------- | ----------------- | -------------------------------------------------------------------- |
+| `thresholdDb` | −24      | −100 … 0          | T                                                                    |
+| `ratio`       | 4        | ≥ 1, `Infinity`   | R                                                                    |
+| `kneeDb`      | 6        | 0 … 48            | W. 0 = hard knee                                                     |
+| `attackMs`    | 10       | 0 … 2000          | τ_attack (time constant, not 10–90 % time)                           |
+| `releaseMs`   | 100      | 0 … 10000         | τ_release                                                            |
+| `makeupDb`    | 0        | −40 … 40          | Manual. There is no auto-makeup (off on purpose, for teaching)       |
+| `detection`   | `'peak'` | `'peak' \| 'rms'` |                                                                      |
+| `rmsMs`       | 10       | 0 … 2000          | RMS averaging time constant                                          |
+| `sidechain`   | `true`   | boolean           | Use input 1 when it is connected; `false` always detects the main in |
+| `lookaheadMs` | 0        | 0 … 20            | Construction only (sets `latencySeconds`). Make a new node to change |
+
+Out-of-range values are clamped and NaN is ignored (`sanitizeParams`).
+
+### `createCompressorNode(ctx, options)`
+
+Loads the worklet module once per context and returns a `CompressorHandle`, which fits `engine.setProcessor()`:
+
+| Member                                                  | What it does                                                                   |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `input`, `output`, `node`                               | The `AudioWorkletNode` (2 inputs: 0 = main, 1 = sidechain; 1 stereo output).   |
+| `latencySeconds`                                        | `N / sampleRate`, the lookahead in whole samples. The engine delays dry by it. |
+| `setParams(patch)` / `params`                           | **Port messages** (`{ type: 'params', params }`), applied at the next quantum. |
+| `connectSidechain(src, out?)` / `disconnectSidechain()` | Connects a node to input 1, or removes it (detection falls back to main).      |
+| `meter`                                                 | Latest `{ gainReductionDb, inputPeakDb, outputPeakDb, sidechainActive }`.      |
+| `dispose()`                                             | Disconnects, tells the worklet to stop (`process()` returns `false`).          |
+
+Parameters use port messages rather than AudioParams: detection mode and the sidechain switch are not numbers, and
+one mechanism keeps the worklet small. There is no sample-accurate automation.
+
+**Meters:** the worklet posts `{ type: 'meter', ... }` about every 50 ms (no SharedArrayBuffer).
+`gainReductionDb` is the deepest reduction (≤ 0 dB, makeup excluded) since the previous report; the peaks are the
+main-input and output sample peaks since then, floored at −120 dBFS.
+
+**Loading:** `compressor.ts` imports `./compressor.worklet.ts?worker&url`, the same way `index.ts` loads the
+limiter, so Vite bundles the worklet and the core into one file. Tests import `compressor-node.ts` and inject
+`moduleUrl`.
+
+### Compressor tests
+
+- `compressor-core.test.ts`: the static curve against an independent copy of eq. (4) every 0.25 dB from −80 to
+  +12 dB (hard and soft knee, both knee edges, continuity), ratio 1 (bit-exact unity) and ratio 1000/∞ (limit at T),
+  the attack and release step responses against `1 − e^(−t/τ)` and `e^(−t/τ)` (through the full compressor too),
+  RMS of a sine = −3.01 dB re peak, lookahead = exactly N samples at block sizes 1, 77 and 128, sidechain routing,
+  stereo link, NaN safety and meters. Tolerance 0.01 dB.
+- `compressor-worklet.test.ts`: static checks that the worklet imports `Compressor` from `./compressor-core` and has
+  no DSP maths of its own, plus a `process()` smoke test with a mocked `AudioWorkletProcessor` global.
+- `compressor-node.test.ts`: the factory with a mock context, and that `engine.setProcessor()` delays the dry path by
+  `latencySeconds`.
