@@ -1,0 +1,17 @@
+---
+title: Triage tricks
+description: Mark each trick candidate as known, new or skip, one card at a time.
+type: index
+sidebar:
+  label: Triage tricks
+  order: 1
+---
+
+import TrickTriage from '../../../components/triage/TrickTriage.tsx';
+import raw from '../../../../docs/tricks-candidates.md?raw';
+
+Go through the candidate tricks and mark each one **Known** (you already use it), **New** (you want a trick card) or **Skip**. The source of truth is `docs/tricks-candidates.md`.
+
+Marks are written to that file only when this site runs with `npm run dev`. On the built site they stay in this browser, and you can copy or download the updated markdown.
+
+<TrickTriage client:load raw={raw} />

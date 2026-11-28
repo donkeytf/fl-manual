@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import preact from '@astrojs/preact';
 import mdx from '@astrojs/mdx';
+import { triagePlugin } from './src/components/triage/triage-plugin.ts';
 
 export default defineConfig({
   integrations: [
@@ -35,4 +36,6 @@ export default defineConfig({
     // Must come after starlight() (expressive-code needs to run before mdx).
     mdx(),
   ],
+  // Dev-only trick triage endpoint (apply: 'serve'); never part of the build.
+  vite: { plugins: [triagePlugin()] },
 });
