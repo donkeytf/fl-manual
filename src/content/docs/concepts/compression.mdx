@@ -189,7 +189,7 @@ The plot shows a simulated burst 20 dB over the threshold (shaded). The dashed l
 <CompressorDemo client:visible demo="attack-release" />
 
 :::tip[Try this]
-Play the drums and choose **Slow attack keeps the snap**, then **Fast attack kills the snap**, and listen to the front of each hit. Look at the scope: with the fast attack the orange spikes are shaved off. Then try **Break it: release too fast** and **Break it: release too slow**. Finally, find a release where the gain reduction meter just gets back near 0 dB before the next hit. That is often a good starting point.
+Play the drums and choose **Slow attack keeps the snap**, then **Fast attack kills the snap**, and listen to the front of each hit. Look at the scope: with the fast attack the orange spikes are shaved off. Then try **Break it: 0.1 ms attack on the kick** (the click disappears), **Break it: release too fast (bass)** (the bass turns fuzzy) and **Break it: release too slow**. Finally, find a release where the gain reduction meter just gets back near 0 dB before the next hit. That is often a good starting point.
 :::
 
 <details>
@@ -257,7 +257,7 @@ That is useful, but it sets a trap. Turn on a compressor, add makeup, and it sou
 <CompressorDemo client:visible demo="makeup" />
 
 :::tip[Try this]
-With matching on, play the drums and turn makeup gain up and down while flipping A/B. You'll hear almost no difference in loudness: the matcher undoes your makeup (watch the B correction in the badge change). Now choose **Spring the trap**: matching off and +8 dB makeup. Flip A/B. B sounds "better", doesn't it? Turn matching back on, and judge again. What is left is what the compression actually did.
+With matching on, play the drums and turn makeup gain up and down while flipping A/B. You'll hear almost no difference in loudness: the matcher undoes your makeup (watch the B correction in the badge change). Now choose **Spring the trap**: matching off and +8 dB makeup. Flip A/B. B sounds "better", doesn't it? Turn matching back on, and judge again. What is left is what the compression actually did. For the extreme version, choose **Break it: over-compressed, +24 dB makeup**: it is enormously loud and flat, and the demo's note shows the safety limiter working hard to hold the ceiling.
 :::
 
 <details>
@@ -275,7 +275,7 @@ When you mix without a matcher, do the same by hand: set the makeup so that bypa
 
 **Why this matters:** before a compressor can react, it has to decide how loud the sound is. Peak and RMS detection answer that question differently, and that changes what gets compressed.
 
-A **<Term id="peak">peak</Term>** detector looks at the highest sample level, moment by moment. It sees every transient and reacts to short spikes. An **<Term id="rms">RMS</Term>** detector averages the energy over a short window (the RMS window). It ignores brief spikes and follows the body of the sound, which is closer to how loud it sounds to you.
+A **<Term id="peak">peak</Term>** detector looks at the highest sample level, moment by moment. It sees every transient and reacts to short spikes. An **<Term id="rms">RMS</Term>** detector averages the energy with a short <Term id="time-constant">time constant</Term> (a one-pole smoother, the RMS time constant). It ignores brief spikes and follows the body of the sound, which is closer to how loud it sounds to you.
 
 So peak detection is good at catching hits. RMS detection is good at evening out the overall level of something sustained, like a vocal or a bass line, without jumping at every consonant or pick attack.
 
@@ -284,7 +284,7 @@ The plot shows both detectors on the same test sound: a short, loud click follow
 <CompressorDemo client:visible demo="detection" />
 
 :::tip[Try this]
-Play the drums in **Peak** mode and watch the gain reduction meter jump on each hit. Switch to **RMS (20 ms)**: the meter moves less on the hits and more on the sustained parts. In the plot, the peak trace dives on the click, while the RMS trace barely notices it. Now try **Break it: RMS 300 ms**: the averaging is so slow that the hits slip through untouched.
+Play the drums in **Peak** mode and watch the gain reduction meter jump on each hit. Switch to **RMS (20 ms)**: the meter moves less on the hits and more on the sustained parts. In the plot, the peak trace dives on the click, while the RMS trace barely notices it. Now try **Break it: RMS 300 ms**: the time constant is so long that the hits slip through untouched.
 :::
 
 <details>
@@ -315,7 +315,7 @@ This demo uses a fast compressor at 20:1 on the kick. Watch the very first wave 
 <CompressorDemo client:visible demo="lookahead" />
 
 :::tip[Try this]
-Play the kick with no lookahead and look at the start of each kick in the scope: the first orange peak pokes out above the rest before the gain comes down. Choose **5 ms lookahead** and look again: the first peak is now held down too. Listen with A/B: the lookahead version has less click at the front. Lookahead is a cleaner way to catch peaks than ever-faster attack, which starts to distort.
+Play the kick with no lookahead and look at the start of each kick in the scope: the first orange peak pokes out above the rest before the gain comes down. Choose **5 ms lookahead** and look again: the first peak is now held down too. Listen with A/B: the lookahead version has less click at the front. Lookahead is a cleaner way to catch peaks than ever-faster attack, which starts to distort. Too much of it has a cost too: **Break it: 20 ms lookahead, slow release** switches to the drums and pulls the sound down just before each hit (pre-ducking).
 :::
 
 <details>
@@ -338,7 +338,7 @@ Both sounds come from Song A, so they are in time with each other. You hear the 
 <CompressorDemo client:visible demo="sidechain" />
 
 :::tip[Try this]
-Play and flip A/B. In B, the bass dips under each kick and the kick sounds clearer. Turn the sidechain off: now the bass compresses itself, and the ducking pattern is gone. Turn it back on and change the release: short makes a tight, almost invisible duck; long makes the bass swell back between kicks. Try **Break it: big pump** for the obvious dance-music pumping effect.
+Play and flip A/B. In B, the bass dips under each kick and the kick sounds clearer. Turn the sidechain off: now the bass compresses itself, and the ducking pattern is gone. Turn it back on and change the release: short makes a tight, almost invisible duck; long makes the bass swell back between kicks. Try **Break it: big pump** for the obvious dance-music pumping effect, and **Break it: over-ducking** to hear the bass vanish and the groove go hollow.
 :::
 
 <details>
@@ -421,7 +421,7 @@ The demo plays each family as a set of ordinary settings on the same generic com
 <CompressorDemo client:visible demo="types" />
 
 :::tip[Try this]
-Play the vocal and step through the four profiles, flipping A/B on each. Watch how the curve and the envelope plot change: FET reacts almost instantly, vari-mu bends so gradually you can barely see a threshold. Then switch to the drums and do it again. Which one would you put on a drum bus? Which on a vocal that needs to sit still without sounding squeezed?
+Play the vocal and step through the four profiles, flipping A/B on each. Watch how the curve and the envelope plot change: FET reacts almost instantly, vari-mu bends so gradually you can barely see a threshold. Then switch to the drums and do it again. Which one would you put on a drum bus? Which on a vocal that needs to sit still without sounding squeezed? Then try **Break it: FET slammed** to hear what a fast, hard compressor does with the threshold far too low.
 :::
 
 **Your plugins, mapped by name only.** The names below come from your FL Studio plugin list (`data/plugins.csv`), which may be out of date. A name only hints at a family. Every mapping here is **to verify** against the plugin's manual in its tool guide.

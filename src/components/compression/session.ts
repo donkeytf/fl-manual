@@ -44,6 +44,8 @@ import {
 export const START_DELAY_SEC = 0.1;
 const SCOPE_SIZE = 4096;
 const MIX_SMOOTH_SEC = 0.01;
+/** Fade-out before the chain's own sources stop (the engine fades its stems over 15 ms). */
+const STOP_FADE_SEC = 0.015;
 
 export interface SessionDeps {
   createEngine(): AudioEngine;
@@ -102,6 +104,7 @@ export interface Chain {
   readonly ownSources: boolean;
   setMix(mix: number): void;
   startSources(when: number, loopEnd: number): void;
+  /** Fades the own sources out over ~15 ms (no click), then stops them. */
   stopSources(): void;
   dispose(): void;
 }
@@ -184,6 +187,10 @@ export function buildChain(
     startSources(when, loopEnd) {
       if (!buffers || !key) return;
       chain.stopSources();
+      main.gain.cancelScheduledValues(ctx.currentTime);
+      key.gain.cancelScheduledValues(ctx.currentTime);
+      main.gain.setValueAtTime(1, Math.max(when, ctx.currentTime));
+      key.gain.setValueAtTime(1, Math.max(when, ctx.currentTime));
       const pairs: [AudioBuffer, AudioNode][] = [
         [buffers.main, main],
         [buffers.key, key],
@@ -200,15 +207,25 @@ export function buildChain(
       });
     },
     stopSources() {
-      for (const s of sources) {
+      const old = sources;
+      sources = [];
+      if (old.length === 0) return;
+      const t = ctx.currentTime;
+      // ramp the source gains to 0 first, then stop: a hard stop mid-waveform clicks
+      for (const g of [main, key]) {
+        if (!g || g === input) continue;
+        g.gain.cancelScheduledValues(t);
+        g.gain.setValueAtTime(g.gain.value, t);
+        g.gain.linearRampToValueAtTime(0, t + STOP_FADE_SEC);
+      }
+      for (const s of old) {
         try {
-          s.stop();
+          s.stop(t + STOP_FADE_SEC + 0.005);
         } catch {
           // never started
         }
-        s.disconnect();
+        s.onended = () => s.disconnect();
       }
-      sources = [];
     },
     dispose() {
       chain.stopSources();

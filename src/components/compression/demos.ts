@@ -2,9 +2,20 @@
  * Configuration of every demo in the compression lesson (src/content/docs/concepts/compression.mdx).
  *
  * Each section's demo exposes only its own control(s) (GMTK-style progressive reveal); the
- * rest of the settings are fixed here and listed under the demo. Task 3.2 refines the stems
- * and the presets: the island also accepts `stem`, `keyStem`, `initial` and `presets` props
- * that override these defaults.
+ * rest of the settings are fixed here and listed under the demo. The island also accepts
+ * `stem`, `keyStem`, `initial` and `presets` props that override these defaults.
+ *
+ * Why each default stem (all of them are the owner's stems, never synthesized audio):
+ * drums for threshold, makeup, detection, parallel and limiting (high crest factor: hits
+ * make the gain reduction obvious); kick for lookahead and the 0.1 ms attack failure (one
+ * clean, repeating transient); bass for the sidechain demo and the fast-release distortion
+ * (a sustained low note, steady enough that the gain wobble is the only thing that moves);
+ * the dry lead vocal (Song B only) for ratio, knee and the compressor types (wide
+ * dynamics, so soft versus hard behaviour is audible). The song rule (spec.md section 6)
+ * holds: a demo's stems and key stem come from one song, and a vocal source never has a
+ * key stem. "Break it" presets always carry a one-line `listenFor` caption (shown as
+ * "What you'll hear"), and every preset is checked against the -1 dBFS ceiling by
+ * compression-safety.test.ts.
  *
  * Levels for reference (public/audio/manifest.json, docs/audio-inventory.md): drums and
  * kick peak about −6 dBFS (RMS about −17), bass −5.4 (RMS about −20), the dry lead vocal
@@ -200,7 +211,7 @@ export const DEMO_CONFIGS: Record<DemoId, DemoConfig> = {
   ratio: {
     title: 'Ratio',
     stem: 'vocals_lead_150_dry',
-    sources: ['vocals_lead_150_dry', 'drums_140'],
+    sources: ['vocals_lead_150_dry', 'bass_140', 'drums_140'],
     controls: ['ratio'],
     visuals: ['curve', 'gr'],
     initial: {
@@ -247,7 +258,7 @@ export const DEMO_CONFIGS: Record<DemoId, DemoConfig> = {
   'attack-release': {
     title: 'Attack and release',
     stem: 'drums_140',
-    sources: ['drums_140', 'kick_140', 'vocals_lead_150_dry'],
+    sources: ['drums_140', 'kick_140', 'bass_140', 'vocals_lead_150_dry'],
     controls: ['attackMs', 'releaseMs'],
     visuals: ['envelope', 'gr', 'scope'],
     initial: {
@@ -263,6 +274,7 @@ export const DEMO_CONFIGS: Record<DemoId, DemoConfig> = {
         label: 'Slow attack keeps the snap',
         listenFor: 'The front of each hit pokes through, punchier than before.',
         settings: { attackMs: 30, releaseMs: 120 },
+        stem: 'drums_140',
         kind: 'starting-point',
       },
       {
@@ -271,13 +283,34 @@ export const DEMO_CONFIGS: Record<DemoId, DemoConfig> = {
         listenFor:
           'The hits lose their click and sound duller and further away.',
         settings: { attackMs: 0.2, releaseMs: 120 },
+        stem: 'drums_140',
+      },
+      {
+        id: 'flat-kick',
+        label: 'Break it: 0.1 ms attack on the kick',
+        listenFor:
+          'The click of every kick is shaved off: it turns into a dull thud with no front edge.',
+        settings: {
+          thresholdDb: -30,
+          ratio: 20,
+          attackMs: 0.1,
+          releaseMs: 120,
+        },
+        stem: 'kick_140',
+        kind: 'break-it',
       },
       {
         id: 'pump',
-        label: 'Break it: release too fast',
+        label: 'Break it: release too fast (bass)',
         listenFor:
-          'A fluttery, grainy sound: the gain is following the waveform itself.',
-        settings: { attackMs: 0.2, releaseMs: 5 },
+          'The bass turns fuzzy and buzzy: the gain follows each cycle of the low note, which is distortion.',
+        settings: {
+          thresholdDb: -30,
+          ratio: 10,
+          attackMs: 0.1,
+          releaseMs: 5,
+        },
+        stem: 'bass_140',
         kind: 'break-it',
       },
       {
@@ -286,6 +319,7 @@ export const DEMO_CONFIGS: Record<DemoId, DemoConfig> = {
         listenFor:
           'The loop stays turned down between hits and never breathes back.',
         settings: { attackMs: 5, releaseMs: 3000 },
+        stem: 'drums_140',
         kind: 'break-it',
       },
     ],
@@ -294,7 +328,7 @@ export const DEMO_CONFIGS: Record<DemoId, DemoConfig> = {
   knee: {
     title: 'Knee',
     stem: 'vocals_lead_150_dry',
-    sources: ['vocals_lead_150_dry', 'drums_140'],
+    sources: ['vocals_lead_150_dry', 'bass_140', 'drums_140'],
     controls: ['kneeDb'],
     visuals: ['curve', 'gr'],
     initial: {
@@ -340,6 +374,20 @@ export const DEMO_CONFIGS: Record<DemoId, DemoConfig> = {
         kind: 'break-it',
       },
       {
+        id: 'crushed',
+        label: 'Break it: over-compressed, +24 dB makeup',
+        listenFor:
+          'Enormously loud and flat, and the safety limiter is working hard (watch its note): louder, but squashed and crunchy, not better.',
+        settings: {
+          thresholdDb: -20,
+          ratio: 3,
+          kneeDb: 0,
+          makeupDb: 24,
+          matching: false,
+        },
+        kind: 'break-it',
+      },
+      {
         id: 'honest',
         label: 'Honest A/B: matching on',
         settings: { makeupDb: 0, matching: true },
@@ -375,7 +423,7 @@ export const DEMO_CONFIGS: Record<DemoId, DemoConfig> = {
         id: 'slow-rms',
         label: 'Break it: RMS 300 ms',
         listenFor:
-          'The averaging is so slow that the hits slip straight through.',
+          'The RMS time constant is so long that the hits slip straight through.',
         settings: { detection: 'rms', rmsMs: 300 },
         kind: 'break-it',
       },
@@ -397,12 +445,33 @@ export const DEMO_CONFIGS: Record<DemoId, DemoConfig> = {
       lookaheadMs: 0,
     },
     presets: [
-      { id: 'none', label: 'No lookahead', settings: { lookaheadMs: 0 } },
+      {
+        id: 'none',
+        label: 'No lookahead',
+        settings: { lookaheadMs: 0 },
+        stem: 'kick_140',
+      },
       {
         id: 'five',
         label: '5 ms lookahead',
         settings: { lookaheadMs: 5 },
+        stem: 'kick_140',
         kind: 'starting-point',
+      },
+      {
+        id: 'pre-duck',
+        label: 'Break it: 20 ms lookahead, slow release',
+        listenFor:
+          'The drums dip just before every hit: the gain starts falling 20 ms early, so the sound ahead of the hit is pulled down (pre-ducking).',
+        settings: {
+          thresholdDb: -40,
+          ratio: 30,
+          attackMs: 0.1,
+          releaseMs: 300,
+          lookaheadMs: 20,
+        },
+        stem: 'drums_140',
+        kind: 'break-it',
       },
     ],
   },
@@ -435,6 +504,19 @@ export const DEMO_CONFIGS: Record<DemoId, DemoConfig> = {
         listenFor:
           'The bass swells up between kicks: the obvious "pumping" sound.',
         settings: { releaseMs: 350, thresholdDb: -40, ratio: 10 },
+        kind: 'break-it',
+      },
+      {
+        id: 'over-duck',
+        label: 'Break it: over-ducking',
+        listenFor:
+          'The bass all but disappears on every kick and takes a long time to come back: the low end sounds hollow and the groove is lost.',
+        settings: {
+          releaseMs: 600,
+          thresholdDb: -50,
+          ratio: 30,
+          attackMs: 0.1,
+        },
         kind: 'break-it',
       },
     ],
@@ -521,7 +603,24 @@ export const DEMO_CONFIGS: Record<DemoId, DemoConfig> = {
     controls: [],
     visuals: ['curve', 'envelope', 'gr'],
     initial: TYPE_PROFILES[0].settings,
-    presets: TYPE_PROFILES,
+    presets: [
+      ...TYPE_PROFILES,
+      {
+        id: 'fet-slammed',
+        label: 'Break it: FET slammed',
+        listenFor:
+          'Harsh and lispy: the threshold is far too low, so the fast, hard clamp grabs every syllable and the vocal sounds crushed and breathy.',
+        settings: {
+          thresholdDb: -50,
+          ratio: 20,
+          kneeDb: 0,
+          attackMs: 0.1,
+          releaseMs: 30,
+          detection: 'peak',
+        },
+        kind: 'break-it',
+      },
+    ],
   },
 
   playground: {
@@ -597,6 +696,23 @@ export const DEMO_CONFIGS: Record<DemoId, DemoConfig> = {
           detection: 'peak',
           mix: 1,
         },
+        kind: 'break-it',
+      },
+      {
+        id: 'bass-fuzz',
+        label: 'Break it: fuzzy bass',
+        listenFor:
+          'The bass buzzes and distorts: a 0.1 ms attack and a 5 ms release make the gain follow the waveform of the low note.',
+        settings: {
+          thresholdDb: -40,
+          ratio: 20,
+          kneeDb: 0,
+          attackMs: 0.1,
+          releaseMs: 5,
+          detection: 'peak',
+          mix: 1,
+        },
+        stem: 'bass_140',
         kind: 'break-it',
       },
     ],

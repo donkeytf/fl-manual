@@ -12,6 +12,9 @@ class Param {
   setTargetAtTime = vi.fn((v: number) => {
     this.value = v;
   });
+  setValueAtTime = vi.fn();
+  cancelScheduledValues = vi.fn();
+  linearRampToValueAtTime = vi.fn();
 }
 
 class Node {
@@ -252,6 +255,9 @@ describe('compression session', () => {
     const comp = t.comps[0];
     expect(comp.sc).toBeTruthy(); // kick gain feeds the sidechain input
     const [bassSrc, kickSrc] = t.ctx.sources;
+    // stopping fades the own sources out over ~15 ms before the hard stop (no click)
+    t.session.stop('sc');
+    expect(bassSrc.stop).toHaveBeenCalledWith(expect.closeTo(3.02, 5));
     expect((bassSrc.buffer as { url: string }).url).toMatch(/bass/);
     expect((kickSrc.buffer as { url: string }).url).toMatch(/kick/);
     // the bass copy feeds a gain that goes into compressor input 0

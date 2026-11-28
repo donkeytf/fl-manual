@@ -334,7 +334,12 @@ export function CompressorDemo(props: CompressorDemoProps): JSX.Element {
       )}
       {activePreset?.listenFor && (
         <p class="cmp-listen">
-          <strong>Listen for:</strong> {activePreset.listenFor}
+          <strong>
+            {activePreset.kind === 'break-it'
+              ? "What you'll hear:"
+              : 'Listen for:'}
+          </strong>{' '}
+          {activePreset.listenFor}
         </p>
       )}
 
