@@ -108,7 +108,7 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 | Task | Content | DoD | Depends | Status |
 |------|---------|-----|---------|--------|
 | 10.1 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Ear-training mini-games (which band was boosted, compressed or not) | Game logic tests pass | 5.1, 8.1 | cc:TODO |
-| 10.2 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Piano Roll scripts, only if cheap: chord labels as markers, velocity tools | Script logic tested outside FL; runs in FL 26 (owner check) | - | cc:TODO |
+| 10.2 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Piano Roll scripts, only if cheap: chord labels as markers, velocity tools | Script logic tested outside FL; runs in FL 26 (owner check) | - | cc:done [ba65238] (owner FL check pending) |
 | 10.3 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Orchestral humanizer Piano Roll script (low priority) | Same as 10.2 | 10.2 | cc:TODO |
 | 11.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:planning]` Genre-focused theory and composition lessons, to be planned separately | Separate plan approved | Phase 8 | cc:TODO |
 | 12.1 | `[model:sonnet]` `[effort:low]` `[lane:release]` `[tdd:skip:release]` Go public: choose a licence, get the owner's OK for each stem, enable Pages | Owner approvals recorded; the public site loads | Phase 6 | cc:TODO |
