@@ -8,7 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "astro sync && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:py": "python3 -B -m unittest discover -s fl-scripts/tests",
