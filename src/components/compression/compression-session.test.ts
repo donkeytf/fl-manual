@@ -137,9 +137,11 @@ function setup() {
     setBypass: vi.fn(),
     setMatchingEnabled: vi.fn(),
     setMasterVolumeDb: vi.fn(),
+    remeasure: vi.fn(() => calls.push('remeasure')),
     getMatchState: () => ({
       enabled: true,
       matched: true,
+      measuring: false,
       gainDb: 1,
       targetDb: 1,
     }),
@@ -293,6 +295,40 @@ describe('compression session', () => {
     // updates for a demo that does not own the engine are ignored
     await t.session.update('other', applySettings(settings, { ratio: 2 }));
     expect(t.comps[1].setParams).not.toHaveBeenCalled();
+  });
+
+  it('re-measures the loudness match once, 250 ms after the last parameter change', async () => {
+    vi.useFakeTimers();
+    try {
+      const t = setup();
+      await t.session.start({
+        id: 'a',
+        source: { stem: 'drums_140' },
+        settings,
+      });
+      for (const ratio of [3, 4, 5, 6]) {
+        await t.session.update('a', applySettings(settings, { ratio }));
+        vi.advanceTimersByTime(100);
+      }
+      expect(t.calls).not.toContain('remeasure');
+      vi.advanceTimersByTime(150);
+      expect(t.calls.filter((c) => c === 'remeasure')).toHaveLength(1);
+      // a mix change counts too; the matching toggle alone does not
+      await t.session.update(
+        'a',
+        applySettings(settings, { ratio: 6, mix: 0.5 }),
+      );
+      vi.advanceTimersByTime(250);
+      expect(t.calls.filter((c) => c === 'remeasure')).toHaveLength(2);
+      await t.session.update(
+        'a',
+        applySettings(settings, { ratio: 6, mix: 0.5, matching: false }),
+      );
+      vi.advanceTimersByTime(250);
+      expect(t.calls.filter((c) => c === 'remeasure')).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('parallel mix sets the wet and dry gains', async () => {

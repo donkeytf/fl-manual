@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { dbToGain, gainToDb } from './db';
 import {
   DEFAULT_MATCH_OPTIONS,
+  MAX_BLOCK_SEC,
+  type MatchState,
+  EMPTY_INTEGRAL,
+  accumulate,
   initialMatchState,
-  integrateMeanSquare,
+  integratedMeanSquare,
   matchGainDb,
   matchStep,
   meanSquare,
-  smoothDb,
+  remeasureState,
 } from './loudness';
 
 describe('dB helpers', () => {
@@ -61,89 +65,192 @@ describe('matchGainDb', () => {
   });
 });
 
-describe('smoothDb (one-pole smoothing step)', () => {
-  it('moves 63.2 % of the way after one time constant', () => {
-    expect(smoothDb(0, 10, 0.3, 0.3)).toBeCloseTo(10 * (1 - Math.exp(-1)), 10);
+describe('accumulate / integratedMeanSquare (gated, equal weight)', () => {
+  it('is null before the first non-silent block', () => {
+    expect(integratedMeanSquare(EMPTY_INTEGRAL)).toBeNull();
   });
 
-  it('does not move for dt = 0 and never overshoots for large dt', () => {
-    expect(smoothDb(3, 10, 0, 0.3)).toBe(3);
-    const v = smoothDb(3, 10, 1000, 0.3);
-    expect(v).toBeLessThanOrEqual(10);
-    expect(v).toBeCloseTo(10, 6);
-    expect(smoothDb(3, -10, 1000, 0.3)).toBeGreaterThanOrEqual(-10);
+  it('weights every block equally (a cumulative mean, not a sliding window)', () => {
+    let p = EMPTY_INTEGRAL;
+    p = accumulate(p, 0.04, 0.05, -60);
+    for (let i = 0; i < 99; i++) p = accumulate(p, 0.01, 0.05, -60);
+    // the first block still counts 1/100 after 99 later blocks
+    expect(integratedMeanSquare(p)).toBeCloseTo((0.04 + 99 * 0.01) / 100, 12);
+    expect(p.sec).toBeCloseTo(5, 9);
   });
 
-  it('jumps straight to the target when tau is 0', () => {
-    expect(smoothDb(3, 10, 0.05, 0)).toBe(10);
+  it('gates out silent and non-finite blocks', () => {
+    let p = accumulate(EMPTY_INTEGRAL, 0.01, 0.05, -60);
+    const before = p;
+    p = accumulate(p, 0, 0.05, -60);
+    p = accumulate(p, 1e-8, 0.05, -60); // -80 dBFS
+    p = accumulate(p, NaN, 0.05, -60);
+    expect(p).toBe(before);
   });
-});
 
-describe('integrateMeanSquare (sliding window)', () => {
-  it('starts from the first block when there is no history', () => {
-    expect(integrateMeanSquare(null, 0.25, 0.05, 0.4)).toBe(0.25);
-  });
-
-  it('converges to a steady block value', () => {
-    let ms: number | null = null;
-    ms = integrateMeanSquare(ms, 1, 0.05, 0.4);
-    for (let i = 0; i < 200; i++) ms = integrateMeanSquare(ms, 0.01, 0.05, 0.4);
-    expect(ms).toBeCloseTo(0.01, 6);
+  it('a throttled timer adds at most MAX_BLOCK_SEC of measured time per block', () => {
+    const p = accumulate(EMPTY_INTEGRAL, 0.01, 2, -60);
+    expect(p.sec).toBe(MAX_BLOCK_SEC);
   });
 });
 
-describe('matchStep (loudness-match controller)', () => {
+describe('matchStep (static loudness-match offset)', () => {
   const dt = 0.05;
+  /** Runs `seconds` of blocks; returns the final state and the gain after every tick. */
+  function run(
+    s: MatchState,
+    seconds: number,
+    msDry: (t: number) => number,
+    msWet: (t: number) => number,
+    t0 = 0,
+    enabled = true,
+  ): { s: MatchState; gains: number[]; ramps: number[] } {
+    const gains: number[] = [];
+    const ramps: number[] = [];
+    const n = Math.round(seconds / dt);
+    for (let i = 1; i <= n; i++) {
+      const t = t0 + i * dt;
+      s = matchStep(s, msDry(t), msWet(t), dt, enabled);
+      gains.push(s.gainDb);
+      if (s.rampSec > 0) ramps.push(s.rampSec);
+    }
+    return { s, gains, ramps };
+  }
+  const constant = (v: number) => () => v;
 
-  it('converges to the matching gain and reports matched', () => {
+  it('documents the defaults: 3 s minimum measurement, 1 dB drift, +/-24 dB clamp', () => {
+    expect(DEFAULT_MATCH_OPTIONS).toMatchObject({
+      maxDb: 24,
+      silenceDb: -60,
+      minMeasureSec: 3,
+      driftDb: 1,
+    });
+  });
+
+  it('measures for minMeasureSec holding 0 dB, then glides to the target once and reports matched', () => {
     // wet is +6 dB louder than dry (amplitude x2 -> mean square x4)
-    let s = initialMatchState();
-    for (let i = 0; i < 100; i++) s = matchStep(s, 0.01, 0.04, dt, true);
-    expect(s.targetDb).toBeCloseTo(-6.0206, 3);
-    expect(s.gainDb).toBeCloseTo(-6.0206, 2);
-    expect(s.matched).toBe(true);
+    let r = run(initialMatchState(), 2.9, constant(0.01), constant(0.04));
+    expect(r.gains.every((g) => g === 0)).toBe(true);
+    expect(r.s.phase).toBe('measuring');
+    expect(r.s.matched).toBe(false);
+    expect(r.s.targetDb).toBeNull();
+    r = run(r.s, 0.2, constant(0.01), constant(0.04));
+    expect(r.s.phase).toBe('matched');
+    expect(r.s.matched).toBe(true);
+    expect(r.s.gainDb).toBeCloseTo(-6.0206, 3);
+    expect(r.ramps).toEqual([DEFAULT_MATCH_OPTIONS.glideSec]);
   });
 
-  it('is not matched while still converging', () => {
-    let s = initialMatchState();
-    s = matchStep(s, 0.01, 0.04, dt, true);
+  it('keeps a constant gain when the dry level moves slowly and the wet level does not (compression is not undone)', () => {
+    // Dry: +/-6 dB level swing with a 2 s period (a phrase-level ride).
+    // Wet: the same material with that swing removed (a slow leveling compressor), louder.
+    const swingDb = (t: number) => 6 * Math.sin((2 * Math.PI * t) / 2);
+    const msDry = (t: number) => 0.01 * 10 ** (swingDb(t) / 10);
+    const msWet = constant(0.02);
+    const r = run(initialMatchState(), 20, msDry, msWet);
+    const settled = r.gains.slice(Math.round(8 / dt)); // last 12 s
+    const mean = settled.reduce((a, b) => a + b, 0) / settled.length;
+    const variance =
+      settled.reduce((a, g) => a + (g - mean) ** 2, 0) / settled.length;
+    expect(variance).toBeLessThan(1e-12);
+    expect(Math.max(...settled) - Math.min(...settled)).toBeLessThan(1e-9);
+    expect(r.s.matched).toBe(true);
+    // an AGC following short-term loudness would have to swing 12 dB to cancel the ride
+    const shortTerm = Array.from(
+      { length: 40 },
+      (_, i) => 10 * Math.log10(msDry(i * dt) / 0.02),
+    );
+    expect(Math.max(...shortTerm) - Math.min(...shortTerm)).toBeGreaterThan(11);
+    // the estimate converges on the integrated (loop-average) difference, and the held
+    // gain stays within driftDb of it
+    const avgDry =
+      Array.from({ length: 4000 }, (_, i) => msDry(i * 0.005)).reduce(
+        (a, b) => a + b,
+      ) / 4000;
+    const integrated = 10 * Math.log10(avgDry / 0.02);
+    expect(r.s.targetDb).toBeCloseTo(integrated, 1);
+    expect(Math.abs(r.s.gainDb - integrated)).toBeLessThanOrEqual(
+      DEFAULT_MATCH_OPTIONS.driftDb,
+    );
+  });
+
+  it('nudges a drifted gain only slowly and at most once per nudgeIntervalSec', () => {
+    // a quiet intro sets the first estimate, then the wet path gets 4 dB louder for good
+    let r = run(initialMatchState(), 3.05, constant(0.01), constant(0.01));
+    expect(r.s.gainDb).toBeCloseTo(0, 6);
+    const louder = 0.01 * 10 ** (4 / 10);
+    r = run(r.s, 30, constant(0.01), constant(louder));
+    expect(r.ramps.length).toBeGreaterThan(0);
+    for (const ramp of r.ramps)
+      expect(ramp).toBe(DEFAULT_MATCH_OPTIONS.nudgeSec);
+    // gain changes are at least nudgeIntervalSec apart
+    const changeTicks: number[] = [];
+    for (let i = 1; i < r.gains.length; i++)
+      if (r.gains[i] !== r.gains[i - 1]) changeTicks.push(i);
+    for (let i = 1; i < changeTicks.length; i++)
+      expect((changeTicks[i] - changeTicks[i - 1]) * dt).toBeGreaterThanOrEqual(
+        DEFAULT_MATCH_OPTIONS.nudgeIntervalSec - 1e-9,
+      );
+    expect(r.s.gainDb).toBeLessThan(-2);
+  });
+
+  it('does not nudge for a drift within driftDb', () => {
+    let r = run(initialMatchState(), 3.05, constant(0.01), constant(0.01));
+    const held = r.s.gainDb;
+    const slightly = 0.01 * 10 ** (0.8 / 10);
+    r = run(r.s, 60, constant(0.01), constant(slightly));
+    expect(r.gains.every((g) => g === held)).toBe(true);
+  });
+
+  it('remeasure holds the current gain until the new estimate is ready, then glides once', () => {
+    let r = run(initialMatchState(), 4, constant(0.01), constant(0.04));
+    const held = r.s.gainDb;
+    expect(held).toBeCloseTo(-6.0206, 3);
+    let s = remeasureState(r.s);
+    expect(s.gainDb).toBe(held);
+    expect(s.phase).toBe('measuring');
     expect(s.matched).toBe(false);
-  });
-
-  it('holds the gain and reports not matched during silence', () => {
-    let s = initialMatchState();
-    for (let i = 0; i < 400; i++) s = matchStep(s, 0.01, 0.04, dt, true);
-    const held = s.gainDb;
-    // both paths fade out together: the ratio (and so the gain) must not drift
-    for (let i = 0; i < 400; i++) s = matchStep(s, 0, 0, dt, true);
-    expect(s.gainDb).toBeCloseTo(held, 9);
     expect(s.targetDb).toBeNull();
-    expect(s.matched).toBe(false);
-    // once silent, the gain is held exactly
-    const silentGain = s.gainDb;
-    s = matchStep(s, 0, 0, dt, true);
-    expect(s.gainDb).toBe(silentGain);
+    // the processor now makes the wet path 12 dB louder than dry
+    r = run(s, 2.9, constant(0.01), constant(0.01 * 10 ** 1.2));
+    expect(r.gains.every((g) => g === held)).toBe(true);
+    expect(r.s.matched).toBe(false);
+    r = run(r.s, 0.2, constant(0.01), constant(0.01 * 10 ** 1.2));
+    s = r.s;
+    expect(s.matched).toBe(true);
+    expect(s.gainDb).toBeCloseTo(-12, 6);
+    expect(r.ramps).toEqual([DEFAULT_MATCH_OPTIONS.glideSec]);
+  });
+
+  it('silence is gated out: the gain is held exactly and measurement does not advance', () => {
+    let r = run(initialMatchState(), 4, constant(0.01), constant(0.04));
+    const held = r.s.gainDb;
+    r = run(r.s, 20, constant(0), constant(0));
+    expect(r.gains.every((g) => g === held)).toBe(true);
+    // silence after a reset does not count towards the minimum measurement time
+    r = run(remeasureState(r.s), 10, constant(0), constant(0));
+    expect(r.s.phase).toBe('measuring');
+    expect(r.s.dry.sec).toBe(0);
   });
 
   it('holds an existing gain exactly when there is nothing to measure', () => {
-    const s = matchStep({ ...initialMatchState(), gainDb: 5 }, 0, 0, dt, true);
+    const s = matchStep(initialMatchState(5), 0, 0, dt, true);
     expect(s.gainDb).toBe(5);
     expect(s.matched).toBe(false);
   });
 
   it('reports not matched when the gain is clamped', () => {
-    let s = initialMatchState();
     // wet 40 dB quieter than dry -> wants +40 dB, clamped at +24
-    for (let i = 0; i < 200; i++) s = matchStep(s, 0.01, 0.01 * 1e-4, dt, true);
-    expect(s.gainDb).toBeCloseTo(24, 3);
-    expect(s.matched).toBe(false);
+    const r = run(initialMatchState(), 4, constant(0.1), constant(0.1 * 1e-4));
+    expect(r.s.gainDb).toBe(24);
+    expect(r.s.phase).toBe('matched');
+    expect(r.s.matched).toBe(false);
   });
 
   it('returns 0 dB and not matched when matching is disabled', () => {
-    let s = initialMatchState();
-    for (let i = 0; i < 100; i++) s = matchStep(s, 0.01, 0.04, dt, true);
-    s = matchStep(s, 0.01, 0.04, dt, false);
-    expect(s.gainDb).toBe(0);
-    expect(s.matched).toBe(false);
+    let r = run(initialMatchState(), 4, constant(0.01), constant(0.04));
+    r = run(r.s, 0.05, constant(0.01), constant(0.04), 4, false);
+    expect(r.s.gainDb).toBe(0);
+    expect(r.s.matched).toBe(false);
   });
 });

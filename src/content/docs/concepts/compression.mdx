@@ -254,12 +254,12 @@ At the threshold itself (`x = T`), a soft knee already gives `(1 − 1/R)·W/8` 
 
 Compression turns the loud parts down, so the result is quieter. <Term id="makeup-gain">Makeup gain</Term> is a plain volume boost after the compressor that brings it back up. With makeup, the peaks end up about where they were, and the quiet parts come out louder than before.
 
-That is useful, but it sets a trap. Turn on a compressor, add makeup, and it sounds bigger and better, even if the compression itself made it worse, because it is now louder. The fix is to compare at matched loudness. In these demos the A/B is matched automatically: when **Loudness matching** is on, the B path is turned up or down until it is as loud as A, and the badge shows the correction.
+That is useful, but it sets a trap. Turn on a compressor, add makeup, and it sounds bigger and better, even if the compression itself made it worse, because it is now louder. The fix is to compare at matched loudness. In these demos the A/B is matched automatically: when **Loudness matching** is on, the B path is turned up or down until it is as loud as A, and the badge shows the correction. The match is one fixed volume offset, measured over a few seconds of the loop. It does not move while the loop plays, so every rise and fall in level you hear within the loop is the compressor's doing. When you move a control, the badge says "measuring" for about three seconds while the offset is measured again.
 
 <CompressorDemo client:visible demo="makeup" />
 
 :::tip[Try this]
-With matching on, play the drums and turn makeup gain up and down while flipping A/B. You'll hear almost no difference in loudness: the matcher undoes your makeup (watch the B correction in the badge change). Now choose **Spring the trap**: matching off and +8 dB makeup. Flip A/B. B sounds "better", doesn't it? Turn matching back on, and judge again. What is left is what the compression actually did. For the extreme version, choose **Break it: over-compressed, +24 dB makeup**: it is enormously loud and flat, and the demo's note shows the safety limiter working hard to hold the ceiling.
+With matching on, play the drums and turn makeup gain up and down while flipping A/B. You'll hear almost no difference in loudness: the matcher undoes your makeup (watch the B correction in the badge change once it has re-measured). Now choose **Spring the trap**: matching off and +8 dB makeup. Flip A/B. B sounds "better", doesn't it? Turn matching back on, and judge again. What is left is what the compression actually did. For the extreme version, choose **Break it: over-compressed, +24 dB makeup**: it is enormously loud and flat, and the demo's note shows the safety limiter working hard to hold the ceiling.
 :::
 
 <details>
@@ -267,7 +267,7 @@ With matching on, play the drums and turn makeup gain up and down while flipping
 
 Makeup is added to the gain in dB after the gain reduction: `gain = makeup − reduction`. Here it is applied with a 5 ms smoother so moving the knob does not click. There is no automatic makeup in this compressor, on purpose: you set it, so you hear what it does.
 
-The matcher measures both paths with a rough loudness weighting (a high-pass at 38 Hz and a +4 dB shelf above 1.7 kHz, the shape of the BS.1770 weighting but not its exact filters). It averages each over about 0.4 s and sets the B gain to `20·log10(rms_A / rms_B)`, limited to ±24 dB, smoothed over about 0.3 s. "Matched" means the applied gain is within 1 dB of that target. It is not a calibrated LUFS meter. It exists to take "louder sounds better" out of the comparison.
+The matcher measures both paths with a rough loudness weighting (a high-pass at 38 Hz and a +4 dB shelf above 1.7 kHz, the shape of the BS.1770 weighting but not its exact filters). It averages each path over everything played since the last change (silence below −60 dBFS is left out), and after 3 seconds sets the B gain to `20·log10(rms_A / rms_B)`, limited to ±24 dB, with a half-second glide. Then the gain stays put. It keeps averaging, but only corrects itself, slowly, if the estimate moves by more than 1 dB. A matcher that kept chasing the short-term level would turn B up whenever the compressor turned it down, which would undo exactly the slow compression (long release, vocal levelling) you are trying to hear. It is not a calibrated LUFS meter. It exists to take "louder sounds better" out of the comparison.
 
 When you mix without a matcher, do the same by hand: set the makeup so that bypassing the compressor does not change the loudness.
 

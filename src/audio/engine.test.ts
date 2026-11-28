@@ -490,3 +490,154 @@ describe('review batch 4: stale loudness-match gain', () => {
     }
   });
 });
+
+describe('static loudness-match offset (not an AGC)', () => {
+  function findMatchGain(c: MockAudioContext): MockGain {
+    const found = c.nodes.filter(
+      (n): n is MockGain =>
+        n.kind === 'gain' &&
+        n.outputs.length === 1 &&
+        n.outputs[0].kind === 'gain' &&
+        n.outputs[0].outputs.length === 1 &&
+        n.outputs[0].outputs[0].kind === 'gain',
+    );
+    expect(found).toHaveLength(1);
+    return found[0];
+  }
+
+  /** Analyser 0 = dry tap, 1 = wet tap. Levels are read from the functions each tick. */
+  function driveTaps(
+    c: MockAudioContext,
+    dry: () => number,
+    wet: () => number,
+  ) {
+    const analysers = c.nodes.filter((n) => n.kind === 'analyser');
+    const set = (i: number, level: () => number) =>
+      ((
+        analysers[i] as unknown as { getFloatTimeDomainData: unknown }
+      ).getFloatTimeDomainData = (arr: Float32Array) => arr.fill(level()));
+    set(0, dry);
+    set(1, wet);
+  }
+
+  async function advance(c: MockAudioContext, seconds: number) {
+    const n = Math.round(seconds / 0.05);
+    for (let i = 0; i < n; i++) {
+      c.currentTime += 0.05;
+      await vi.advanceTimersByTimeAsync(50);
+    }
+  }
+
+  const gainEvents = (g: MockGain) =>
+    g.gain.events.filter((e) => e.type !== 'cancel');
+
+  it('measures for 3 s, glides to one static gain, then holds it while the dry level rides +/-6 dB', async () => {
+    vi.useFakeTimers();
+    try {
+      engine = makeEngine();
+      gesture = true;
+      await engine.start();
+      const c = ctx();
+      // dry rides +/-6 dB with a 2 s period; wet is the same material leveled, louder
+      driveTaps(
+        c,
+        () => 0.1 * 10 ** ((6 * Math.sin(Math.PI * c.currentTime)) / 20),
+        () => 0.15,
+      );
+      const mg = findMatchGain(c);
+      await advance(c, 2.5);
+      expect(engine.getMatchState()).toMatchObject({
+        measuring: true,
+        matched: false,
+        gainDb: 0,
+      });
+      expect(gainEvents(mg)).toHaveLength(0);
+      await advance(c, 1);
+      const state = engine.getMatchState();
+      expect(state.measuring).toBe(false);
+      expect(state.matched).toBe(true);
+      const ramps = mg.gain.events.filter((e) => e.type === 'linear');
+      expect(ramps).toHaveLength(1);
+      expect(ramps[0].value).toBeCloseTo(10 ** (state.gainDb / 20), 9);
+      // several seconds of phrase-level dynamics later: no new gain automation at all
+      const held = state.gainDb;
+      const eventsAfterMatch = gainEvents(mg).length;
+      const gains: number[] = [];
+      for (let i = 0; i < 8; i++) {
+        await advance(c, 1);
+        gains.push(engine.getMatchState().gainDb);
+      }
+      expect(gainEvents(mg)).toHaveLength(eventsAfterMatch);
+      expect(gains.every((g) => g === held)).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('remeasure() holds the current gain while measuring, then glides once to the new estimate', async () => {
+    vi.useFakeTimers();
+    try {
+      engine = makeEngine();
+      gesture = true;
+      await engine.start();
+      const c = ctx();
+      let wet = 0.2; // +6 dB louder than dry
+      driveTaps(
+        c,
+        () => 0.1,
+        () => wet,
+      );
+      await advance(c, 4);
+      const held = engine.getMatchState().gainDb;
+      expect(held).toBeCloseTo(-6.02, 1);
+
+      const mg = findMatchGain(c);
+      const before = gainEvents(mg).length;
+      wet = 0.4; // a parameter change made B another 6 dB louder
+      engine.remeasure();
+      expect(engine.getMatchState()).toMatchObject({
+        measuring: true,
+        matched: false,
+        gainDb: held,
+        targetDb: null,
+      });
+      expect(gainEvents(mg)).toHaveLength(before); // nothing jumps on remeasure
+      await advance(c, 2.5);
+      expect(engine.getMatchState().gainDb).toBe(held);
+      expect(gainEvents(mg)).toHaveLength(before);
+      await advance(c, 1);
+      expect(engine.getMatchState().matched).toBe(true);
+      expect(engine.getMatchState().gainDb).toBeCloseTo(-12.04, 1);
+      const added = gainEvents(mg).slice(before);
+      const ramps = added.filter((e) => e.type === 'linear');
+      expect(ramps).toHaveLength(1);
+      // a short glide (0.5 s) from the held value, not a jump
+      const from = added[added.indexOf(ramps[0]) - 1];
+      expect(from.type).toBe('set');
+      expect(ramps[0].time - from.time).toBeCloseTo(0.5, 9);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('remeasure() before start() is harmless and loading new stems re-measures', async () => {
+    engine = makeEngine();
+    expect(() => engine.remeasure()).not.toThrow();
+    gesture = true;
+    await engine.start();
+    await engine.loadStems([stem('bass_140', 'A')], '/audio/');
+    expect(engine.getMatchState().measuring).toBe(true);
+  });
+
+  it('matching off reports neither measuring nor matched', async () => {
+    engine = makeEngine();
+    gesture = true;
+    await engine.start();
+    engine.setMatchingEnabled(false);
+    expect(engine.getMatchState()).toMatchObject({
+      enabled: false,
+      measuring: false,
+      matched: false,
+    });
+  });
+});

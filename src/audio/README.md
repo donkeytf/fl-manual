@@ -45,7 +45,8 @@ button.addEventListener('click', async () => {
 | `setStemGainDb(id, db)`, `setStemMute(id, bool)`, `setStemSolo(id, bool)` | Per-stem mix. Any solo plays only soloed stems; mute wins over solo.                                                      |
 | `setProcessor(p \| null)`                                                 | Plugs `{ input, output, latencySeconds?, dispose? }` into the processor slot. `null` = passthrough.                       |
 | `setBypass(bool)` / `bypassed`                                            | `true` = hear A (dry), `false` = hear B (processed). 30 ms linear crossfade, no clicks.                                   |
-| `setMatchingEnabled(bool)` / `getMatchState()`                            | Loudness matching (on by default). Returns `{ enabled, matched, gainDb, targetDb }`.                                      |
+| `setMatchingEnabled(bool)` / `getMatchState()`                            | Loudness matching (on by default). Returns `{ enabled, matched, measuring, gainDb, targetDb }`.                           |
+| `remeasure()`                                                             | Restarts the loudness measurement, holding the current match gain. Call it (debounced) after a parameter change.          |
 | `setMasterVolumeDb(db)` / `masterVolumeDb`                                | Default −12 dB, clamped to ≤ 0 dB. `-Infinity` = silent.                                                                  |
 | `getLevels('pre' \| 'post')`                                              | `{ peakDb, rmsDb }` from AnalyserNodes (max of the two channels), floored at −100 dB.                                     |
 | `limiterReductionDb`                                                      | Latest limiter gain reduction posted by the worklet (about every 50 ms).                                                  |
@@ -53,7 +54,8 @@ button.addEventListener('click', async () => {
 | `close()`                                                                 | Stops playback and closes the context. Create a new engine afterwards.                                                    |
 
 Pure helpers (also exported or importable): `validateStemSet`, `parseManifest`, `stemsForSong`, `loadManifest`
-(`manifest.ts`); `matchGainDb`, `smoothDb`, `integrateMeanSquare`, `matchStep` (`loudness.ts`); `BrickwallLimiter`
+(`manifest.ts`); `matchGainDb`, `accumulate`, `integratedMeanSquare`, `matchStep`, `remeasureState` (`loudness.ts`);
+`createRemeasureScheduler` (`remeasure.ts`); `BrickwallLimiter`
 (`limiter-core.ts`); `effectiveStemGains` (`mix.ts`); `dbToGain`, `gainToDb` (`db.ts`).
 
 ### Gesture rule
@@ -81,20 +83,36 @@ engine.setProcessor({ input: node, output: node, latencySeconds: 0.005 });
 
 `latencySeconds` delays the dry path by the same amount, so the A/B crossfade does not comb-filter. A new processor
 resets the loudness measurement and the match gain to 0 dB (ramped over the A/B crossfade time), so the previous
-demo's gain, up to +24 dB, never carries over. Re-enabling matching does the same.
+demo's gain, up to +24 dB, never carries over. Re-enabling matching does the same. Loading new stems calls
+`remeasure()`.
 
 ## Loudness matching
+
+The match gain is a **static offset**, not an automatic gain control. A controller that follows short-term loudness
+makes the processed path's level follow the dry path's level. That puts the dry signal's macro dynamics back and
+cancels any compression slower than its window (long release, vocal leveling, bus glue), so you cannot tell which level
+changes come from the processor.
 
 - Two analysis taps: the dry bus, and the processor output before the matching gain. Each tap is rough K-weighting
   (native biquads: 38 Hz high-pass and a +4 dB high shelf at 1681 Hz, the BS.1770 shape but not exact coefficients)
   feeding an AnalyserNode (mono down-mix, 2048 samples).
-- Every 50 ms: the block mean square of each tap goes into a one-pole integrator (τ = 0.4 s, short-term window). The
-  target is `matchGainDb(rmsDry, rmsWet) = 20·log10(rmsDry / rmsWet)`, clamped to ±24 dB. The applied gain follows with
-  `smoothDb` (τ = 0.3 s).
-- If either path is below −60 dBFS (silence), the gain is held.
-- `matched` is true when matching is on, both paths are measurable, the target is not at the ±24 dB clamp, and the
-  applied gain is within 1 dB of the target.
-- This is not a calibrated LUFS meter: no gating and no exact filter coefficients. It is meant to remove the
+- Every 50 ms, each tap's block mean square is added, with equal weight, to a cumulative sum since the last
+  (re)measure: **integrated** loudness. Blocks below −60 dBFS are gated out (a simple absolute gate, per path), so
+  silence and stopped playback neither count nor move the gain. A block adds at most 0.25 s of measured time, so a
+  throttled background-tab timer cannot fake a long measurement.
+- **Measuring**: the gain is held (0 dB after `setProcessor`, the previous value after `remeasure()`) until both paths
+  have 3 s of gated material. Three seconds is at least one bar at 80 BPM, and long enough that one loud hit cannot
+  dominate the mean. Then the gain is set to `matchGainDb(rmsDry, rmsWet) = 20·log10(rmsDry / rmsWet)`, clamped to
+  ±24 dB, with one 0.5 s linear glide (sample-accurate, no zipper noise). The state is now **matched**.
+- **Matched**: the gain is held. Integration continues, so the estimate keeps improving, but the gain only moves if the
+  estimate drifts more than 1 dB away, at most once every 5 s, and then with a 3 s ramp. Because the estimate is a
+  cumulative mean, a phrase or a level ride hardly moves it: the gain never follows the music.
+- `remeasure()` restarts the integration, holding the current gain until the new estimate is ready. Demos call it
+  250 ms after the last parameter change (`createRemeasureScheduler`): compression, EQ, convolution, the vocal-chain
+  bench, and each new ear-training round. The synth demos switch matching off (there is no dry signal to match).
+- `getMatchState()`: `measuring` is true while integrating after a reset; `matched` is true once the static gain is
+  applied and not at the ±24 dB clamp. Both are false when matching is off.
+- This is not a calibrated LUFS meter: no relative gate and no exact filter coefficients. It is meant to remove the
   "louder sounds better" bias.
 
 ## Safety limiter
@@ -122,9 +140,10 @@ into one self-contained file, `dist/_astro/limiter.worklet-<hash>.js`, and retur
 
 ## Tests
 
-`npm test` runs `loudness.test.ts`, `limiter-core.test.ts`, `manifest.test.ts`, `mix.test.ts` and `engine.test.ts`.
+`npm test` runs `loudness.test.ts`, `remeasure.test.ts`, `limiter-core.test.ts`, `manifest.test.ts`, `mix.test.ts` and `engine.test.ts`.
 The engine tests use a mock `AudioContext` in `test-support/` to cover the gesture guard, the output chain order,
-synced start and loop points, the processor slot and the crossfade.
+synced start and loop points, the processor slot, the crossfade, and the static match gain (one glide, then no gain
+automation while the dry level rides ±6 dB; `remeasure()` holds the gain until the new estimate is ready).
 
 ## Compressor
 

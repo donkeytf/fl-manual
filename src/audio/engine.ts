@@ -24,6 +24,7 @@ import {
   initialMatchState,
   matchStep,
   meanSquare,
+  remeasureState,
 } from './loudness';
 import { type StemInfo, type StemSetInfo, validateStemSet } from './manifest';
 import { effectiveStemGains } from './mix';
@@ -64,10 +65,13 @@ export interface Levels {
 
 export interface MatchInfo {
   enabled: boolean;
+  /** True once the static match gain is applied (and not clamped at +/-24 dB). */
   matched: boolean;
-  /** Gain currently applied to the processed path, dB. */
+  /** True while integrating after a reset or remeasure() (the held gain is not final). */
+  measuring: boolean;
+  /** Static gain held on the processed path, dB. */
   gainDb: number;
-  /** Target gain, or null while a path is silent. */
+  /** Integrated estimate of the matching gain, or null while measuring. */
   targetDb: number | null;
 }
 
@@ -167,6 +171,11 @@ export interface AudioEngine {
   setProcessor(processor: AudioProcessor | null): void;
   setBypass(bypassed: boolean): void;
   setMatchingEnabled(enabled: boolean): void;
+  /**
+   * Restarts the loudness measurement, holding the current match gain until the new
+   * estimate is ready. Call it (debounced) after changing processor parameters.
+   */
+  remeasure(): void;
   getMatchState(): MatchInfo;
   setMasterVolumeDb(db: number): void;
   getLevels(point: 'pre' | 'post'): Levels;
@@ -370,10 +379,11 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
     if (!(dt > 0)) return; // audio clock not advancing (suspended)
     const dry = readTap(graph.dryAnalysis).ms;
     const wet = readTap(graph.wetAnalysis).ms;
-    const prevGain = match.gainDb;
     match = matchStep(match, dry, wet, dt, matchEnabled, opts.matchOptions);
-    if (Math.abs(match.gainDb - prevGain) > 0.01)
-      smooth(graph.matchGain.gain, dbToGain(match.gainDb), ctx, 0.02);
+    // The gain only changes once per (re)measure, plus rare slow drift corrections; the
+    // linear ramp is sample-accurate, so there is no zipper noise.
+    if (match.rampSec > 0)
+      rampTo(graph.matchGain.gain, dbToGain(match.gainDb), ctx, match.rampSec);
   }
 
   function applyStemGains() {
@@ -533,6 +543,8 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
         };
       });
       stemSet = info;
+      // New material: the processor's loudness change depends on it, so re-measure.
+      match = remeasureState(match);
     },
 
     play() {
@@ -632,7 +644,7 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
       const wasEnabled = matchEnabled;
       matchEnabled = enabled;
       if (!enabled) {
-        match = { ...match, gainDb: 0, matched: false };
+        match = { ...match, gainDb: 0, matched: false, rampSec: 0 };
         if (ctx && graph) smooth(graph.matchGain.gain, 1, ctx, 0.02);
       } else if (!wasEnabled) {
         // re-enabled: start from 0 dB with a fresh measurement window
@@ -642,10 +654,15 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
       }
     },
 
+    remeasure() {
+      match = remeasureState(match);
+    },
+
     getMatchState() {
       return {
         enabled: matchEnabled,
-        matched: match.matched,
+        matched: matchEnabled && match.matched,
+        measuring: matchEnabled && match.phase === 'measuring',
         gainDb: match.gainDb,
         targetDb: match.targetDb,
       };

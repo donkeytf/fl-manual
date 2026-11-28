@@ -26,6 +26,7 @@
 
 import type { AudioEngine, MatchInfo } from '../../audio/engine';
 import type { Manifest, StemInfo } from '../../audio/manifest';
+import { createRemeasureScheduler } from '../../audio/remeasure';
 import type {
   CompressorHandle,
   CompressorNodeOptions,
@@ -280,6 +281,9 @@ export function createCompressionSession(
     masterDb: -12,
   };
   const listeners = new Set<() => void>();
+  // A parameter change alters B's loudness: re-measure the static match offset once the
+  // control settles (setProcessor already resets it when the chain is rebuilt).
+  const remeasure = createRemeasureScheduler(() => engine);
 
   function set(patch: Partial<SessionSnapshot>) {
     snapshot = { ...snapshot, ...patch };
@@ -345,6 +349,7 @@ export function createCompressionSession(
   }
 
   function install(eng: AudioEngine, next: Chain, req: PlayRequest) {
+    remeasure.cancel();
     eng.setProcessor(next); // disposes the previous chain
     chain = next;
     current = req;
@@ -447,6 +452,8 @@ export function createCompressionSession(
       const diff = changedParams(prev, settings);
       if (Object.keys(diff).length > 0) chain.comp.setParams(diff);
       if (settings.mix !== prev.mix) chain.setMix(settings.mix);
+      if (Object.keys(diff).length > 0 || settings.mix !== prev.mix)
+        remeasure.schedule();
       if (settings.matching !== prev.matching)
         engine.setMatchingEnabled(settings.matching);
     },

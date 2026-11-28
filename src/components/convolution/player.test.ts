@@ -27,6 +27,7 @@ const h = vi.hoisted(() => {
     setMasterVolumeDb: vi.fn(),
     play: vi.fn(),
     stop: vi.fn(),
+    remeasure: vi.fn(),
   };
   return { gates, engine, createProc: vi.fn((..._args: unknown[]) => ({})) };
 });
@@ -80,5 +81,31 @@ describe('player.toggle', () => {
     const snap = player.getSnapshot();
     expect(snap.activeId).toBe('demo-d');
     expect(snap.error).toBeNull();
+  });
+});
+
+describe('loudness-match remeasure', () => {
+  it('re-measures 250 ms after the last mix or IR change of the active demo only', async () => {
+    const proc = { setIr: vi.fn(), setMix: vi.fn() };
+    h.createProc.mockReturnValueOnce(proc);
+    h.engine.state = 'running';
+    await player.toggle('demo-r', 'drums-a', Float32Array.of(1), 0.5);
+    vi.useFakeTimers();
+    try {
+      player.setMix('demo-r', 0.6);
+      vi.advanceTimersByTime(200);
+      player.setIr('demo-r', Float32Array.of(1, 0.5));
+      vi.advanceTimersByTime(200);
+      expect(h.engine.remeasure).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(50);
+      expect(h.engine.remeasure).toHaveBeenCalledTimes(1);
+      expect(proc.setMix).toHaveBeenCalledWith(0.6);
+      // another demo's controls do nothing
+      player.setMix('someone-else', 0.1);
+      vi.advanceTimersByTime(1000);
+      expect(h.engine.remeasure).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

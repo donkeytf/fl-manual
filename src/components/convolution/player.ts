@@ -20,6 +20,7 @@ import {
   createConvolutionProcessor,
   type ConvolutionProcessor,
 } from '../../audio/convolution-engine';
+import { createRemeasureScheduler } from '../../audio/remeasure';
 
 export type SourceId = 'vocal-b' | 'drums-a' | 'kick-a';
 
@@ -69,6 +70,8 @@ let snapshot: PlayerSnapshot = {
   errorId: null,
 };
 const listeners = new Set<Listener>();
+/** IR and mix changes alter B's loudness: re-measure the match offset once they settle. */
+const remeasure = createRemeasureScheduler(() => engine);
 /** Token for toggle(): each call takes a new one, and a call that is no longer the latest stops touching state. */
 let toggleSeq = 0;
 
@@ -136,6 +139,7 @@ export const player = {
       const ctx = eng.context;
       if (!ctx) throw new Error('Audio engine did not start.');
       const next = createConvolutionProcessor(ctx, { ir, mix });
+      remeasure.cancel(); // setProcessor resets the measurement itself
       eng.setProcessor(next); // disposes the previous demo's processor
       processor = next;
       eng.setBypass(snapshot.bypassed);
@@ -155,11 +159,15 @@ export const player = {
 
   /** Updates the IR of the active demo (ignored for other demos). */
   setIr(id: string, ir: Float32Array): void {
-    if (snapshot.activeId === id) processor?.setIr(ir);
+    if (snapshot.activeId !== id || !processor) return;
+    processor.setIr(ir);
+    remeasure.schedule();
   },
 
   setMix(id: string, mix: number): void {
-    if (snapshot.activeId === id) processor?.setMix(mix);
+    if (snapshot.activeId !== id || !processor) return;
+    processor.setMix(mix);
+    remeasure.schedule();
   },
 
   /** Switches the source stem of the active demo, keeping the processor. Plays again if it was playing. */

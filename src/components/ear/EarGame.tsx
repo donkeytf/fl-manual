@@ -135,6 +135,9 @@ export function EarGame<R extends Round>(props: {
     }
     if (session.owner !== id) return false;
     rig.current?.apply(next);
+    // New round, new processor settings: re-measure the static loudness-match offset.
+    // Each round starts on A, so the measurement mostly runs while you listen to A.
+    engine.remeasure();
     engine.setBypass(spec.bypassFor('A', next));
     engine.play();
     setListen('A');

@@ -382,6 +382,7 @@
       } from '../../audio';
       import { showAudioError } from '../../components/ui/audio-error-dom';
       import { compressorWorkletUrl } from '../../audio/compressor';
+      import { createRemeasureScheduler } from '../../audio/remeasure';
       import {
         createVocalChain,
         type VocalChainHandle,
@@ -412,6 +413,16 @@
       const audioBase = `${base}audio/`;
       const engine: AudioEngine = createAudioEngine();
       let chain: VocalChainHandle | null = null;
+      // Any chain control changes B's loudness: re-measure the static match offset once
+      // the control settles (not for master volume or the matching toggle itself).
+      const remeasure = createRemeasureScheduler(() => (chain ? engine : null));
+      for (const type of ['input', 'change'])
+        document.addEventListener(type, (e) => {
+          const t = e.target as HTMLElement | null;
+          if (!t || !/^(INPUT|SELECT)$/.test(t.tagName)) return;
+          if (t.id === 'master' || t.id === 'matching') return;
+          remeasure.schedule();
+        });
 
       const status = (msg: string) => ($('status').textContent = msg);
       const fmt = (db: number) =>
@@ -470,6 +481,7 @@
         if (!chain) return;
         await chain.moveStage(id, delta);
         renderOrder();
+        remeasure.schedule();
       }
 
       function bindRange(id: string, apply: (v: number) => void) {

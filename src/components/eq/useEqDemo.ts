@@ -9,6 +9,7 @@ import type { AudioEngine, MatchInfo } from '../../audio/engine';
 import { combinedResponseDb, normalizeForWebAudio } from '../../audio/eq-core';
 import type { EqGraph, GraphBand } from '../../audio/eq-graph';
 import { createBrowserEqGraph } from '../../audio/eq-browser';
+import { createRemeasureScheduler } from '../../audio/remeasure';
 import { audioBase, getManifest, session } from './page-engine';
 import { type StemSelection, resolveSelection } from './stem-selection';
 
@@ -85,12 +86,23 @@ export function useEqDemo(opts: {
     [id],
   );
 
-  // band and solo changes go straight to the native nodes
+  // Band and solo changes go straight to the native nodes. They change B's loudness, so
+  // the static loudness-match offset is re-measured once the control settles.
+  const remeasure = useRef(
+    createRemeasureScheduler(() =>
+      session.owner === id && graph.current ? session.engine() : null,
+    ),
+  );
+  useEffect(() => () => remeasure.current.cancel(), []);
   useEffect(() => {
-    graph.current?.setBands(opts.bands);
+    if (!graph.current) return;
+    graph.current.setBands(opts.bands);
+    remeasure.current.schedule();
   }, [opts.bands]);
   useEffect(() => {
-    graph.current?.setSolo(opts.solo ?? null);
+    if (!graph.current) return;
+    graph.current.setSolo(opts.solo ?? null);
+    remeasure.current.schedule();
   }, [opts.solo]);
 
   // stem changes while running: reload (loadStems drops the old set first) and keep playing
