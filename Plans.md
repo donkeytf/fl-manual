@@ -59,7 +59,7 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 
 | Task | Content | DoD | Depends | Status |
 |------|---------|-----|---------|--------|
-| 4.1 | `[model:sonnet]` `[effort:high]` `[lane:fast]` `[tdd:skip:research]` Research and draft a candidate trick list: vocals, low end, space, width, drums, mastering, FL-specific | `docs/tricks-candidates.md` has ≥ 40 one-line items, each with a source link and known/new/skip checkboxes | 1.1 | cc:TODO |
+| 4.1 | `[model:sonnet]` `[effort:high]` `[lane:fast]` `[tdd:skip:research]` Research and draft a candidate trick list: vocals, low end, space, width, drums, mastering, FL-specific | `docs/tricks-candidates.md` has ≥ 40 one-line items, each with a source link and known/new/skip checkboxes | 1.1 | cc:done [ffc57d7] |
 | 4.2 | `[model:owner]` `[lane:fast]` `[tdd:skip:owner-action]` Owner triage | Every item in 4.1 is ticked known, new or skip | 4.1 | cc:TODO |
 | 4.3 | `[model:opus]` `[effort:medium]` `[lane:gate]` `[tdd:skip:content]` Write the first batch of trick cards (5–8 "new" items, ducked reverb/delay included if marked new) | Each card has every trick-card section from spec §3; build passes | 4.2, 1.4 | cc:TODO |
 
