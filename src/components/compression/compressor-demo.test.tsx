@@ -1,0 +1,111 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import type { CompressionSession, SessionSnapshot } from './session';
+
+vi.mock('./shared-session', () => ({
+  getCompressionSession: () => {
+    throw new Error('tests inject a session');
+  },
+}));
+
+const { CompressorDemo } = await import('./CompressorDemo');
+
+function fakeSession() {
+  const snap: SessionSnapshot = {
+    activeId: null,
+    playing: false,
+    loadingId: null,
+    error: null,
+    errorId: null,
+    bypassed: false,
+    masterDb: -12,
+  };
+  return {
+    subscribe: () => () => {},
+    getSnapshot: () => snap,
+    toggle: vi.fn(async () => {}),
+    start: vi.fn(async () => {}),
+    stop: vi.fn(),
+    update: vi.fn(async () => {}),
+    setBypass: vi.fn(),
+    setMasterDb: vi.fn(),
+    readouts: () => null,
+    scope: () => null,
+  } satisfies CompressionSession;
+}
+
+afterEach(cleanup);
+
+describe('CompressorDemo', () => {
+  it('reveals only the section control and lists the fixed settings', () => {
+    render(<CompressorDemo demo="threshold" session={fakeSession()} />);
+    const sliders = screen
+      .getAllByRole('slider')
+      .map((el) => el.getAttribute('aria-labelledby'));
+    const names = sliders.map(
+      (id) => document.getElementById(id ?? '')?.textContent,
+    );
+    expect(names).toEqual(['Threshold', 'Master volume']);
+    expect(screen.getByText(/Fixed in this demo:.*ratio 4\.0:1/)).toBeTruthy();
+  });
+
+  it('the playground shows every control', () => {
+    render(<CompressorDemo demo="playground" session={fakeSession()} />);
+    for (const label of [
+      'Threshold',
+      'Ratio',
+      'Knee',
+      'Attack',
+      'Release',
+      'Makeup gain',
+      'RMS window',
+      'Lookahead',
+      'Mix (compressed share)',
+    ])
+      expect(screen.getByRole('slider', { name: label }), label).toBeTruthy();
+    expect(screen.getByText('Detection')).toBeTruthy();
+    expect(screen.getByLabelText(/Loudness matching/)).toBeTruthy();
+    expect(screen.getByLabelText(/Sidechain/)).toBeTruthy();
+  });
+
+  it('Play hands the demo id, stem and settings to the shared session', () => {
+    const s = fakeSession();
+    render(<CompressorDemo demo="sidechain" session={s} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(s.toggle).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'sidechain',
+        source: { stem: 'bass_140', keyStem: 'kick_140' },
+      }),
+    );
+  });
+
+  it('a preset updates the settings and shows what to listen for', () => {
+    const s = fakeSession();
+    render(<CompressorDemo demo="ratio" session={s} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Break it: 30:1' }));
+    expect(s.update).toHaveBeenCalledWith(
+      'ratio',
+      expect.objectContaining({ ratio: 30 }),
+    );
+    expect(screen.getByText(/stop getting louder/)).toBeTruthy();
+  });
+
+  it('stem and presets props override the config (task 3.2 hooks)', () => {
+    const s = fakeSession();
+    render(
+      <CompressorDemo
+        demo="knee"
+        stem="drums_140"
+        presets={[{ id: 'p', label: 'Custom', settings: { kneeDb: 3 } }]}
+        session={s}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Custom' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Hard knee/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(s.toggle).toHaveBeenCalledWith(
+      expect.objectContaining({ source: { stem: 'drums_140' } }),
+    );
+  });
+});

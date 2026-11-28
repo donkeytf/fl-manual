@@ -322,5 +322,73 @@
     "long": "It uses the FFT to split the sound into frequency bins many times a second.",
     "seeAlso": ["fft", "frequency-response"],
     "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "ducking",
+    "term": "Ducking",
+    "short": "Turning one sound down automatically whenever another sound plays, usually with a compressor fed from a sidechain.",
+    "long": "The classic case is a bass that dips each time the kick hits, so the two do not fight over the same low end. Music dipping under a voice-over works the same way.",
+    "seeAlso": ["sidechain", "gain-reduction", "pumping"],
+    "lesson": "/concepts/compression/"
+  },
+  {
+    "id": "pumping",
+    "term": "Pumping",
+    "short": "An audible, rhythmic rise and fall in level caused by a compressor turning a sound down and then letting it back up.",
+    "long": "It comes from heavy gain reduction combined with the release timing. On an acoustic recording it is usually a fault; in a lot of dance music it is the effect you are after.",
+    "seeAlso": ["release", "ducking", "gain-reduction"],
+    "lesson": "/concepts/compression/"
+  },
+  {
+    "id": "parallel-compression",
+    "term": "Parallel compression",
+    "short": "Blending a heavily compressed copy of a sound with the uncompressed original, so quiet details come up while the original transients stay intact.",
+    "long": "Also called New York compression. A compressor with a mix control does the same blend inside the plugin. The two paths must be time-aligned, otherwise the blend comb-filters.",
+    "seeAlso": ["wet-dry-mix", "makeup-gain", "transient", "latency"],
+    "lesson": "/concepts/compression/"
+  },
+  {
+    "id": "crest-factor",
+    "term": "Crest factor",
+    "short": "How far a signal's peak level sits above its RMS level, in dB. Spiky sounds such as drums have a high crest factor; sustained sounds have a low one.",
+    "long": "A pure sine wave has a crest factor of about 3 dB. Compression and limiting lower it, which is one reason a squashed track can sound louder at the same peak level.",
+    "seeAlso": ["peak", "rms", "dynamic-range"],
+    "lesson": "/concepts/compression/"
+  },
+  {
+    "id": "time-constant",
+    "term": "Time constant",
+    "short": "The time a smoothing filter needs to cover about 63% (1 − 1/e) of a sudden step. The attack and release of this handbook's teaching compressor are time constants.",
+    "long": "After two time constants about 86% of the step is covered, after three about 95%. Manufacturers define attack and release times in different ways, so the same number of milliseconds does not always mean the same speed on two plugins.",
+    "seeAlso": ["attack", "release"],
+    "lesson": "/concepts/compression/"
+  },
+  {
+    "id": "vca-compressor",
+    "term": "VCA compressor",
+    "short": "A compressor whose gain element is a voltage-controlled amplifier. Typically clean, precise and quick to react.",
+    "seeAlso": ["fet-compressor", "opto-compressor", "vari-mu-compressor"],
+    "lesson": "/concepts/compression/"
+  },
+  {
+    "id": "fet-compressor",
+    "term": "FET compressor",
+    "short": "A compressor that uses a field-effect transistor as its gain element. Known for a very fast attack and an aggressive, coloured sound.",
+    "seeAlso": ["vca-compressor", "opto-compressor", "vari-mu-compressor"],
+    "lesson": "/concepts/compression/"
+  },
+  {
+    "id": "opto-compressor",
+    "term": "Opto compressor",
+    "short": "A compressor that controls gain with a light source shining on a light-dependent resistor. Typically slow and smooth, with timing that changes with the material.",
+    "seeAlso": ["vca-compressor", "fet-compressor", "vari-mu-compressor"],
+    "lesson": "/concepts/compression/"
+  },
+  {
+    "id": "vari-mu-compressor",
+    "term": "Vari-mu compressor",
+    "short": "A valve (tube) compressor whose gain changes by shifting the valve's bias, so the squeeze grows gradually as the signal gets louder. Typically slow and smooth.",
+    "seeAlso": ["vca-compressor", "fet-compressor", "opto-compressor"],
+    "lesson": "/concepts/compression/"
   }
 ]

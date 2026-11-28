@@ -1,0 +1,465 @@
+---
+title: Compression
+description: How a compressor works, one control at a time (threshold, ratio, the transfer curve, attack and release, knee, makeup gain, detection, lookahead, sidechain, parallel compression and limiting), with a live demo on your own stems in every section.
+type: concept
+whyItMatters: A compressor is on almost every track you mix, and it is the easiest processor to misjudge, because it usually makes things louder and louder sounds better. Once you know what each control does to the level over time, you can set one on purpose (to control, to add punch, to make room for the kick) instead of turning knobs until it feels right.
+demos:
+  - dynamic-range
+  - threshold
+  - ratio
+  - transfer-curve
+  - attack-release
+  - knee
+  - makeup
+  - detection
+  - lookahead
+  - sidechain
+  - parallel
+  - limiting
+  - types
+  - playground
+glossary:
+  - dynamic-range
+  - dbfs
+  - crest-factor
+  - threshold
+  - ratio
+  - gain-reduction
+  - transfer-curve
+  - attack
+  - release
+  - time-constant
+  - transient
+  - pumping
+  - knee
+  - makeup-gain
+  - loudness-matching
+  - peak
+  - rms
+  - lookahead
+  - latency
+  - sidechain
+  - ducking
+  - parallel-compression
+  - wet-dry-mix
+  - limiter
+  - vca-compressor
+  - fet-compressor
+  - opto-compressor
+  - vari-mu-compressor
+---
+
+import Term from '../../../components/Term.astro';
+import CompressorDemo from '../../../components/compression/CompressorDemo.tsx';
+
+A compressor is an automatic volume knob. It listens to the level of a sound and turns it down when it gets loud. That is all it does. Everything else (the punch, the glue, the pumping, the "radio-ready" sound) comes from **how much** it turns down, **when**, and **how fast**.
+
+This lesson builds a compressor up one control at a time. Each section reveals one new control in its own demo and keeps the others fixed, so you hear exactly what that control does. The last section puts every control together in a playground.
+
+**How the demos work.** Nothing plays until you press **Play**, and only one demo plays at a time. The sound is your own music: drums, kick and bass from Song A (140 bpm), and the dry lead vocal from Song B (150 bpm). The two songs never play together. Everything goes through a safety limiter (ceiling −1 <Term id="dbfs">dBFS</Term>) and a master volume that starts at −12 dB. The **Hearing: A / B** button switches between the original (A) and the compressed sound (B). It is <Term id="loudness-matching">loudness matched</Term> by default, and the badge next to it tells you when the match has settled, so B can't win just by being louder. Section 7 shows why that matters so much.
+
+## 1. Dynamic range: the distance between loud and quiet
+
+**Why this matters:** compression exists to change dynamic range. If you can't see and hear the range, you can't tell whether a compressor is helping.
+
+<Term id="dynamic-range">Dynamic range</Term> is the distance, in decibels,
+between the loud and the quiet parts of a sound. A drum loop has a big range:
+each hit is loud and the gaps between hits are almost silent. A sustained pad
+has a small one.
+
+A big range sounds alive, but it is hard to place in a mix: the quiet parts get buried and the loud parts poke out. A compressor shrinks the range by turning the loud parts down. Afterwards you can turn the whole thing up, and the quiet parts come up with it.
+
+The demo below shows the level of your drums over the last six seconds, before compression (grey) and after (orange). The "level spread" readout is a rough measure of the range: how far the loudest moments sit above the quieter ones.
+
+<CompressorDemo client:visible demo="dynamic-range" />
+
+:::tip[Try this]
+Press Play and watch the two lines for a few seconds. Choose **Heavy squeeze**: the orange line flattens and the spread shrinks. Now flip **Hearing: A / B**. A has more life, B is more even. Switch the sound to the lead vocal and compare: a vocal's dynamics come from words and phrases, not from hits.
+:::
+
+<details>
+<summary>Deep dive: decibels, and what "range" means in numbers</summary>
+
+A level in decibels is a logarithm of an amplitude ratio: `L = 20·log10(a / a_ref)`. For dBFS the reference is digital full scale, so 0 dBFS is the largest sample value and every real level is negative.
+
+- Halving the amplitude subtracts about 6.02 dB. Ten times the amplitude adds 20 dB.
+- Because it is a ratio, "the range is 20 dB" means the loud parts are 10 times bigger in amplitude than the quiet parts, whatever the absolute level.
+
+Two common ways to put a number on a sound's dynamics:
+
+- **<Term id="crest-factor">Crest factor</Term>:** peak level minus RMS level. A sine wave has about 3 dB; a dry drum loop easily has 12 dB or more. Compression lowers it.
+- **Level spread** (the readout in this demo): the 95th minus the 10th percentile of the 50 ms peak levels over the last six seconds, with anything below −60 dBFS counted as −60. It is a simple, honest stand-in for "how far apart loud and quiet are", not a standard metric.
+
+</details>
+
+## 2. Threshold: where compression starts
+
+**Why this matters:** the threshold decides **which parts** of the sound get turned down. Set it wrong and the compressor either does nothing or squashes everything.
+
+The <Term id="threshold">threshold</Term> is a level line. Anything quieter passes through untouched. Anything louder gets turned down. The amount the compressor turns the sound down at any moment is the <Term id="gain-reduction">gain reduction</Term>, shown on the meter in dB.
+
+On the graph, the horizontal axis is the level going in and the vertical axis is the level coming out. The dashed diagonal is "no change". The vertical line is the threshold: the curve follows the diagonal up to it, then bends.
+
+<CompressorDemo client:visible demo="threshold" />
+
+:::tip[Try this]
+Start the drums and drag the threshold slowly down from 0 dB. Watch the gain reduction meter: nothing happens until the threshold meets the loudest hits (around −6 dBFS here), then the hits start moving the meter. Keep going to −50 dB and the whole loop is squashed. Find the setting where only the snare and kick move the meter by a few dB.
+:::
+
+<details>
+<summary>Deep dive: the gain computer (hard knee)</summary>
+
+The part of a compressor that turns a level into an amount of reduction is called the gain computer. With threshold `T` and ratio `R`, all in dB, and a hard knee:
+
+```text
+output = input                       if input <= T
+output = T + (input − T) / R         if input >  T
+gain reduction = input − output = (input − T)·(1 − 1/R)
+```
+
+Example: `T = −24 dB`, `R = 4`, a hit at −12 dBFS. It is 12 dB over the threshold, so it comes out 12 / 4 = 3 dB over, at −21 dBFS. The gain reduction is 9 dB.
+
+This lesson's compressor uses the gain computer of Giannoulis, Massberg and Reiss, "Digital Dynamic Range Compressor Design: A Tutorial and Analysis" (J. Audio Eng. Soc. 60(6), 2012), eq. (4). Section 6 adds the soft knee from the same equation.
+
+</details>
+
+## 3. Ratio: how hard it pushes back
+
+**Why this matters:** the ratio decides **how much** of the overshoot survives. It is the difference between gentle levelling and a hard ceiling.
+
+The <Term id="ratio">ratio</Term> is how strongly the compressor turns down the part above the threshold. At 2:1, every 2 dB over the threshold comes out as 1 dB over. At 4:1, 4 dB in gives 1 dB out. At ∞:1, nothing gets past the threshold at all.
+
+Ratio only acts on the part above the threshold. A low ratio with a low threshold can do more work than a high ratio with a high threshold, because more of the sound is over the line.
+
+<CompressorDemo client:visible demo="ratio" />
+
+:::tip[Try this]
+Play the vocal at 2:1 and watch the curve: above the threshold its slope is half the diagonal's. Turn the ratio up to 4:1, then to **30:1**. The loud words stop getting louder: belting and talking end up close in level. Notice that past about 10:1 you hear little extra change. Most of the action is in the first few steps.
+:::
+
+<details>
+<summary>Deep dive: ratio as a slope</summary>
+
+Above the threshold the curve is a straight line with slope `1/R`: 1 for 1:1 (no change), 0.5 for 2:1, 0.25 for 4:1, 0 for ∞:1.
+
+The gain reduction for a level `d` dB over the threshold is `d·(1 − 1/R)`. For a peak 18 dB over: 9 dB at 2:1, 13.5 dB at 4:1, 16.2 dB at 10:1, 18 dB at ∞:1. Going from 10:1 to ∞:1 only adds 1.8 dB, which is why very high ratios start to sound alike.
+
+</details>
+
+## 4. The transfer curve: the whole compressor in one picture
+
+**Why this matters:** the <Term id="transfer-curve">transfer curve</Term> is where threshold, ratio, knee and makeup all show up at once. Read it and you know what a compressor will do to any steady level before you hear it.
+
+The dot on the curve is the level of the sound coming in right now. Below the threshold it rides on the diagonal. Above it, the dot sits on the bent part, and the vertical gap between the diagonal and the dot is the gain reduction the curve asks for.
+
+There is a catch: the curve describes steady levels. Real sounds change fast, and the compressor takes time to react (that is section 5). So the meter does not always match the dot. The curve says how much the compressor wants to turn down; the meter shows what it is actually doing.
+
+<CompressorDemo client:visible demo="transfer-curve" />
+
+:::tip[Try this]
+Play the drums and watch the dot jump up the curve on each hit. Lower the threshold and see the bend move left under the dot. Then raise the ratio and see the top of the curve flatten. Compare the size of the dot's gap with the gain reduction meter: on the sharpest hits, the meter shows less than the curve asks for, because the compressor hasn't caught up yet.
+:::
+
+<details>
+<summary>Deep dive: reading levels off the curve</summary>
+
+For a steady input level `x`, the output is `y = f(x) + makeup`, where `f` is the gain computer (sections 2, 3 and 6). Static gain reduction is `x − f(x)`. Every point on the curve is "if a sound sat at this level long enough, this is where it would come out".
+
+The dot here uses the main input's sample peak over the last 50 ms (the worklet's meter report). With RMS detection (section 8) the compressor's own idea of the level is lower than this peak, so the dot then overstates what the detector sees.
+
+</details>
+
+## 5. Attack and release: how fast it reacts and lets go
+
+**Why this matters:** timing is what makes compression sound like punch, like control, or like a mistake. The same threshold and ratio can sound completely different with different attack and release.
+
+<Term id="attack">Attack</Term> is how fast the gain reduction builds up once
+the sound goes over the threshold. <Term id="release">Release</Term> is how fast
+it recovers once the sound drops back.
+
+- A **slow attack** lets the start of each hit (the <Term id="transient">transient</Term>) through before the compressor clamps down. The hit keeps its snap, and often sounds punchier than before, because the body after it is turned down.
+- A **fast attack** catches the transient. The sound gets smoother and further away, and drums lose their click.
+- A **fast release** lets go quickly, so the level jumps back up between hits. Too fast, and the gain follows the waveform itself, which sounds grainy or distorted, especially on bass.
+- A **slow release** keeps the sound turned down long after the loud part. Too slow, and the compressor never recovers before the next hit, so it just sits there squashing everything.
+
+Release timing is also where <Term id="pumping">pumping</Term> comes from: the audible swell as the level comes back up after each hit.
+
+The plot shows a simulated burst 20 dB over the threshold (shaded). The dashed line is the gain reduction the curve asks for; the orange line is what you actually get with the current attack and release.
+
+<CompressorDemo client:visible demo="attack-release" />
+
+:::tip[Try this]
+Play the drums and choose **Slow attack keeps the snap**, then **Fast attack kills the snap**, and listen to the front of each hit. Look at the scope: with the fast attack the orange spikes are shaved off. Then try **Break it: release too fast** and **Break it: release too slow**. Finally, find a release where the gain reduction meter just gets back near 0 dB before the next hit. That is often a good starting point.
+:::
+
+<details>
+<summary>Deep dive: time constants and the α coefficients</summary>
+
+The attack and release here are <Term id="time-constant">time constants</Term> of a one-pole smoother, applied to the gain reduction in dB (after the gain computer). Per sample, with requested reduction `xL` and smoothed reduction `yL`:
+
+```text
+yL[n] = αA·yL[n−1] + (1 − αA)·xL[n]    if xL[n] > yL[n−1]   (attack)
+yL[n] = αR·yL[n−1] + (1 − αR)·xL[n]    otherwise            (release)
+α = exp(−1 / (τ·fs))
+```
+
+`τ` is the time constant in seconds and `fs` the sample rate. At 44.1 kHz and τ = 10 ms, `α = exp(−1/441) ≈ 0.9977`: each sample moves the gain only 0.23% of the remaining way, which is why the change is smooth.
+
+What the numbers mean in practice:
+
+- After one time constant the gain has covered 1 − 1/e ≈ 63% of a step; after three, about 95%.
+- The 10% to 90% rise time is `τ·ln 9 ≈ 2.2·τ`.
+- A 10 dB reduction with a 100 ms release is down to 3.7 dB after 100 ms and about 0.5 dB after 300 ms.
+
+This is the "smooth branching" peak detector from the Giannoulis et al. paper. Manufacturers define attack and release times in different ways (some quote a time constant, some the time to reach a percentage), so 10 ms on one plugin is not necessarily 10 ms on another. Trust your ears and the meter more than the number.
+
+</details>
+
+## 6. Knee: how suddenly it starts
+
+**Why this matters:** the knee decides whether compression switches on audibly at the threshold or fades in. It is the difference between a compressor you hear working and one you don't.
+
+The <Term id="knee">knee</Term> is the shape of the bend around the threshold. With a **hard knee** (0 dB), the ratio jumps from 1:1 to the full ratio exactly at the threshold. With a **soft knee**, the ratio eases in over a range of levels centred on the threshold. A 12 dB knee at a −30 dB threshold starts bending at −36 dB and reaches the full ratio at −24 dB.
+
+A soft knee is forgiving on sounds that hover around the threshold, like a vocal: there is no sudden on/off point. A hard knee gives tighter, more obvious control.
+
+<CompressorDemo client:visible demo="knee" />
+
+:::tip[Try this]
+Play the vocal with a hard knee, then choose **Soft knee (12 dB)**. Watch the curve round off, and notice that the gain reduction meter now moves a little even for words just under the threshold. Then go to **Very wide (24 dB)**: the compressor works on almost everything, but gently.
+:::
+
+<details>
+<summary>Deep dive: the soft-knee gain computer (eq. 4)</summary>
+
+The full gain computer, Giannoulis, Massberg and Reiss (2012), eq. (4), with threshold `T`, ratio `R` and knee width `W`, all in dB:
+
+```text
+y = x                                         if 2(x − T) < −W
+y = x + (1/R − 1)·(x − T + W/2)² / (2W)       if |2(x − T)| <= W
+y = T + (x − T) / R                           if 2(x − T) >  W
+```
+
+The middle line is a parabola that joins the 1:1 line and the compressed line smoothly. `W = 0` skips it: that is the hard knee.
+
+At the threshold itself (`x = T`), a soft knee already gives `(1 − 1/R)·W/8` dB of reduction. For `R = 6` and `W = 12` that is 1.25 dB, where a hard knee gives none.
+
+</details>
+
+## 7. Makeup gain and the loudness trap
+
+**Why this matters:** louder almost always sounds better to the ear. If you compare a compressed sound with the original at different levels, you are judging the volume, not the compression. This is the single most common way compression goes wrong.
+
+Compression turns the loud parts down, so the result is quieter. <Term id="makeup-gain">Makeup gain</Term> is a plain volume boost after the compressor that brings it back up. With makeup, the peaks end up about where they were, and the quiet parts come out louder than before.
+
+That is useful, but it sets a trap. Turn on a compressor, add makeup, and it sounds bigger and better, even if the compression itself made it worse, because it is now louder. The fix is to compare at matched loudness. In these demos the A/B is matched automatically: when **Loudness matching** is on, the B path is turned up or down until it is as loud as A, and the badge shows the correction.
+
+<CompressorDemo client:visible demo="makeup" />
+
+:::tip[Try this]
+With matching on, play the drums and turn makeup gain up and down while flipping A/B. You'll hear almost no difference in loudness: the matcher undoes your makeup (watch the B correction in the badge change). Now choose **Spring the trap**: matching off and +8 dB makeup. Flip A/B. B sounds "better", doesn't it? Turn matching back on, and judge again. What is left is what the compression actually did.
+:::
+
+<details>
+<summary>Deep dive: makeup in dB, and how the matching works</summary>
+
+Makeup is added to the gain in dB after the gain reduction: `gain = makeup − reduction`. Here it is applied with a 5 ms smoother so moving the knob does not click. There is no automatic makeup in this compressor, on purpose: you set it, so you hear what it does.
+
+The matcher measures both paths with a rough loudness weighting (a high-pass at 38 Hz and a +4 dB shelf above 1.7 kHz, the shape of the BS.1770 weighting but not its exact filters). It averages each over about 0.4 s and sets the B gain to `20·log10(rms_A / rms_B)`, limited to ±24 dB, smoothed over about 0.3 s. "Matched" means the applied gain is within 1 dB of that target. It is not a calibrated LUFS meter. It exists to take "louder sounds better" out of the comparison.
+
+When you mix without a matcher, do the same by hand: set the makeup so that bypassing the compressor does not change the loudness.
+
+</details>
+
+## 8. Detection: peak or RMS
+
+**Why this matters:** before a compressor can react, it has to decide how loud the sound is. Peak and RMS detection answer that question differently, and that changes what gets compressed.
+
+A **<Term id="peak">peak</Term>** detector looks at the highest sample level, moment by moment. It sees every transient and reacts to short spikes. An **<Term id="rms">RMS</Term>** detector averages the energy over a short window (the RMS window). It ignores brief spikes and follows the body of the sound, which is closer to how loud it sounds to you.
+
+So peak detection is good at catching hits. RMS detection is good at evening out the overall level of something sustained, like a vocal or a bass line, without jumping at every consonant or pick attack.
+
+The plot shows both detectors on the same test sound: a short, loud click followed by a steady tone.
+
+<CompressorDemo client:visible demo="detection" />
+
+:::tip[Try this]
+Play the drums in **Peak** mode and watch the gain reduction meter jump on each hit. Switch to **RMS (20 ms)**: the meter moves less on the hits and more on the sustained parts. In the plot, the peak trace dives on the click, while the RMS trace barely notices it. Now try **Break it: RMS 300 ms**: the averaging is so slow that the hits slip through untouched.
+:::
+
+<details>
+<summary>Deep dive: what the detectors compute</summary>
+
+The detector works on the main input (or the sidechain, section 10), linked across both channels (the louder channel wins), and returns a level in dB:
+
+```text
+peak:  level = 20·log10(max over channels of |x|)
+RMS:   ms[n] = α·ms[n−1] + (1 − α)·x²[n],   α = exp(−1 / (τ_rms·fs))
+       level = 10·log10(max over channels of ms)
+```
+
+The RMS level of a steady sine wave is 3.01 dB below its peak, so with RMS detection the same threshold catches less. A sound with a high crest factor (drums) is affected much more by the choice than a sound with a low one (a sustained synth).
+
+A peak detector with a fast release follows each cycle of a low note, so the gain wobbles at the note's frequency. That is the distortion you hear when a fast compressor is put on a bass.
+
+</details>
+
+## 9. Lookahead: reacting before the sound arrives
+
+**Why this matters:** even a fast attack needs time, so the very start of a hit can slip through. <Term id="lookahead">Lookahead</Term> lets the compressor see the hit coming and be ready for it.
+
+With lookahead, the compressor delays the audio by a few milliseconds but listens to the undelayed signal. By the time the hit reaches the output, the gain reduction is already in place. The price is <Term id="latency">latency</Term>: everything comes out a little late. A DAW can compensate for that delay so your tracks stay in time, and the A/B here does the same.
+
+This demo uses a fast compressor at 20:1 on the kick. Watch the very first wave of each kick in the scope.
+
+<CompressorDemo client:visible demo="lookahead" />
+
+:::tip[Try this]
+Play the kick with no lookahead and look at the start of each kick in the scope: the first orange peak pokes out above the rest before the gain comes down. Choose **5 ms lookahead** and look again: the first peak is now held down too. Listen with A/B: the lookahead version has less click at the front. Lookahead is a cleaner way to catch peaks than ever-faster attack, which starts to distort.
+:::
+
+<details>
+<summary>Deep dive: lookahead in samples</summary>
+
+The delay is a whole number of samples: `N = round(lookahead_ms · fs / 1000)`. At 44.1 kHz, 5 ms is 220.5, rounded to 221 samples. The detector sees sample `n` while the output is playing sample `n − N`, so reduction starts `N` samples before the audio it applies to.
+
+The compressor reports `N / fs` seconds as its latency, and the demo engine delays the dry (A) path by the same amount, so A and B stay aligned. Without that, switching A/B would jump in time, and blending the two (section 11) would comb-filter.
+
+</details>
+
+## 10. Sidechain and ducking: let another sound do the pushing
+
+**Why this matters:** the kick and the bass fight over the same low frequencies. Turning the bass down for a moment each time the kick hits gives the kick room, without touching the kick at all.
+
+Normally a compressor listens to the sound it is compressing. A <Term id="sidechain">sidechain</Term> lets it listen to a different sound instead. Here the compressor sits on the bass, but its detector listens to the kick. Every kick pushes the bass down for a moment. This is called <Term id="ducking">ducking</Term>. The kick itself is not compressed.
+
+Both sounds come from Song A, so they are in time with each other. You hear the kick and the bass together; the scope shows the bass alone, before and after.
+
+<CompressorDemo client:visible demo="sidechain" />
+
+:::tip[Try this]
+Play and flip A/B. In B, the bass dips under each kick and the kick sounds clearer. Turn the sidechain off: now the bass compresses itself, and the ducking pattern is gone. Turn it back on and change the release: short makes a tight, almost invisible duck; long makes the bass swell back between kicks. Try **Break it: big pump** for the obvious dance-music pumping effect.
+:::
+
+<details>
+<summary>Deep dive: what changes with a sidechain</summary>
+
+Only the detector input changes. The gain computer, attack and release work exactly as before, but on the kick's level, and the resulting gain is applied to the bass. So the threshold now refers to the kick's level: the kick peaks around −6 dBFS here, which is why a threshold well below that gives a deep duck on every hit.
+
+The release sets the shape of the duck: with a 150 ms release, the bass is about 63% recovered 150 ms after the kick drops below the threshold. At 140 bpm a beat lasts 429 ms, so releases much longer than about 150 ms leave the bass still recovering when the next kick arrives.
+
+In a DAW you route the kick (or a copy of it) to the compressor's sidechain input. How that is done differs between plugins; the tool guides cover it.
+
+</details>
+
+## 11. Parallel compression: blend instead of squash
+
+**Why this matters:** heavy compression brings up detail and sustain but flattens transients. <Term id="parallel-compression">Parallel compression</Term> gives you the detail and keeps the transients, by mixing the squashed version under the original.
+
+Instead of compressing the sound itself, you compress a copy hard, turn it up with makeup gain, and blend it with the untouched original. The quiet parts are dominated by the loud, compressed copy, so they come up. The peaks are dominated by the original, so the hits keep their shape.
+
+The mix control sets the blend, the same idea as a <Term id="wet-dry-mix">wet/dry mix</Term>: 0% is the original only, 100% is the compressed copy only.
+
+<CompressorDemo client:visible demo="parallel" />
+
+:::tip[Try this]
+Play the drums at **0%**, then **Break it: 100%**: that is the squashed copy on its own, flat and lifeless. Now go to **50%**. Flip A/B: B is fuller, with more room sound and sustain, but the hits are still there. Watch the scope: the peaks barely change while the space between them fills up.
+:::
+
+<details>
+<summary>Deep dive: why the blend works</summary>
+
+The blend adds amplitudes, not decibels. Here the mix crossfades: `out = (1 − m)·dry + m·compressed`. Take `m = 0.5`, 14 dB of makeup, and a compressed copy that reduces the loudest hits by 20 dB:
+
+- **Quiet part** (below threshold, no reduction): the copy is `10^(14/20) ≈ 5.0` times the original, so `out = 0.5·1 + 0.5·5.0 = 3.0`, about +9.5 dB.
+- **Loud hit** (20 dB of reduction): the copy is `10^(−6/20) ≈ 0.5` times the original, so `out = 0.5·1 + 0.5·0.5 = 0.75`, about −2.5 dB.
+
+The range shrinks by about 12 dB, yet at the peak two thirds of the output is the untouched original, so the transient keeps its shape.
+
+A send-based setup (original at full level, compressed bus added under it) works the same way with different gain staging. Either way, the two paths must be time-aligned: if the compressor adds latency and the dry path is not delayed by the same amount, the blend comb-filters. This demo delays the dry path by the lookahead.
+
+</details>
+
+## 12. Limiting: compression taken to the extreme
+
+**Why this matters:** a <Term id="limiter">limiter</Term> is not a different kind of processor. It is a compressor pushed to the limit, and once you see that, limiter controls stop being mysterious.
+
+Raise the ratio to ∞:1 and nothing can get past the threshold: the curve goes flat. Add a very fast attack and a little lookahead so even the start of a hit is caught, and you have a limiter. The threshold has become a ceiling.
+
+Every demo on this page already runs through one: the safety limiter, with its ceiling at −1 dBFS, sits after every demo and before your speakers.
+
+<CompressorDemo client:visible demo="limiting" />
+
+:::tip[Try this]
+Play the drums with **Compressor (4:1)** and look at the history: the peaks are lowered but still stick out. Choose **Limiter (∞:1)**: the top of the curve goes flat and the orange line is cut off at a fixed level. Now try **Break it: limit 20 dB deep** and listen: a limiter worked this hard stops catching peaks and starts reshaping every hit, which you hear as crunch and flatness.
+:::
+
+<details>
+<summary>Deep dive: the limiter as a gain computer</summary>
+
+With `R = ∞` the gain computer gives `output = T` for every input above `T`: the gain reduction is exactly the overshoot, `input − T`. A limiter is that curve plus timing that never lets the output overshoot: an attack fast enough to follow the signal and lookahead so the reduction is in place before the peak arrives.
+
+The page's safety limiter works that way: 5 ms lookahead (which is also its attack and its latency) and a 100 ms release, with the ceiling at the largest 32-bit float value at or below −1 dBFS. It measures **sample** peaks. After digital-to-analogue conversion, the waveform between samples can rise slightly above −1 dBFS (inter-sample or "true" peaks), usually well under 1 dB on music.
+
+Plugins in your list with "limiter" or "maximizer" in the name: Fruity Limiter, Pro-L 2, Ozone 11 Maximizer and Ozone 11 Vintage Limiter. How each one shapes its attack, release and lookahead is for their tool guides, from their manuals.
+
+</details>
+
+## 13. Compressor types: VCA, FET, opto and vari-mu
+
+**Why this matters:** plugin descriptions and presets talk about "FET", "opto" and "vari-mu" all the time. These names come from the part that turns the gain down in classic hardware, and each family has a typical behaviour you can reproduce with ordinary controls.
+
+The four classic families, as generic behaviour profiles:
+
+- **<Term id="vca-compressor">VCA</Term>** (voltage-controlled amplifier): clean, precise and quick. A neutral, controllable choice for drum buses and mix buses.
+- **<Term id="fet-compressor">FET</Term>** (field-effect transistor): very fast attack, aggressive and coloured. Grabs transients hard; often used on drums and vocals to make them sound forward.
+- **<Term id="opto-compressor">Opto</Term>** (a light and a light-sensitive resistor): slow, smooth timing that changes with the material, often with a long, relaxed release. Popular for gentle levelling of vocals and bass.
+- **<Term id="vari-mu-compressor">Vari-mu</Term>** (a valve whose gain depends on its bias): the ratio rises gradually as the signal gets louder, which behaves like a very wide soft knee, with slow timing. Known as "glue" on mix buses.
+
+The demo plays each family as a set of ordinary settings on the same generic compressor. That captures the timing and the curve. It does not capture the colour: real units, and plugins that model them, also add harmonic distortion and timing that changes with the material in ways this teaching compressor does not model.
+
+<CompressorDemo client:visible demo="types" />
+
+:::tip[Try this]
+Play the vocal and step through the four profiles, flipping A/B on each. Watch how the curve and the envelope plot change: FET reacts almost instantly, vari-mu bends so gradually you can barely see a threshold. Then switch to the drums and do it again. Which one would you put on a drum bus? Which on a vocal that needs to sit still without sounding squeezed?
+:::
+
+**Your plugins, mapped by name only.** The names below come from your FL Studio plugin list (`data/plugins.csv`), which may be out of date. A name only hints at a family. Every mapping here is **to verify** against the plugin's manual in its tool guide.
+
+| Family  | Your plugins that may fit (from the name)                                                                          |
+| ------- | ------------------------------------------------------------------------------------------------------------------ |
+| VCA     | Comp VCA-65 (Arturia): "VCA" in the name. To verify.                                                               |
+| FET     | Comp FET-76 (Arturia): "FET" in the name. To verify.                                                               |
+| Opto    | None has "opto" in its name. Some multi-style compressors may offer an opto-like mode: to verify in their manuals. |
+| Vari-mu | Comp TUBE-STA (Arturia) is a tube design by its name. Whether it behaves like vari-mu: to verify.                  |
+
+Not placed, because the name does not say: Fruity Compressor (bundled with FL), Pro-C 2 and Pro-C 3 (FabFilter, both are in the list), Ozone 11 Dynamics and Ozone 11 Vintage Compressor (iZotope), Bus PEAK and Bus FORCE (Arturia), and OTT (Xfer). Comp DIODE-609 (Arturia) points by its name to a fifth family, the diode bridge, which this lesson does not cover. Maximus and Fruity Multiband Compressor are multiband processors, covered in a later lesson.
+
+## 14. Playground
+
+**Why this matters:** each control makes sense on its own; the skill is hearing how they interact. Here everything is unlocked.
+
+Every control from this lesson is here: threshold, ratio, knee, attack, release, makeup, detection and RMS window, lookahead, sidechain and the parallel mix, plus loudness matching. The transfer curve shows a live dot, the meters show the level before and after, and the scope overlays the waveform before (grey) and after (orange). For the sidechain, choose **Bass with kick on the sidechain** as the sound.
+
+<CompressorDemo client:visible demo="playground" />
+
+:::tip[Try this]
+Pick **Drum punch** and work out why it is punchy (hint: compare its attack with section 5). Pick **Vocal levelling**, switch the sound to the lead vocal, and find out which of its settings you can change without hearing much difference. Then build your own: set the threshold so the meter shows 3 to 6 dB of gain reduction on the loud parts, choose attack for the transients and release for the groove, and judge it only with matching on. Finally, press **Break it: everything wrong** and fix it one control at a time.
+:::
+
+<details>
+<summary>Deep dive: the full signal flow</summary>
+
+Per sample, with both channels linked:
+
+1. **Detect:** the sidechain if it is on and connected, otherwise the main input. Peak or RMS level in dB (section 8).
+2. **Gain computer:** the static curve turns that level into a requested reduction (sections 2, 3, 6; eq. (4) of Giannoulis et al. 2012).
+3. **Smooth:** attack and release, in dB, on the requested reduction (section 5).
+4. **Makeup:** add the makeup gain (section 7).
+5. **Apply:** multiply the audio, delayed by the lookahead (section 9), by the resulting gain.
+
+Then, outside the compressor: the parallel blend with the time-aligned dry signal (section 11), the loudness-matched A/B, the −1 dBFS safety limiter (section 12) and the master volume.
+
+The <Term id="gain-reduction">gain reduction</Term> meter shows the deepest reduction in each 50 ms report, without makeup. The In and Out meters show the main stem's peak and RMS over the last 93 ms (4096 samples), before and after the compressor and the blend.
+
+</details>
