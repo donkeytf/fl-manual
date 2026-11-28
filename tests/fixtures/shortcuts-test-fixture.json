@@ -1,0 +1,22 @@
+{
+  "_comment": "TEST FIXTURE ONLY. Fake entries to exercise the UI. Not FL Studio shortcut data.",
+  "entries": [
+    {
+      "id": "fx-1",
+      "keys": ["Ctrl", "Q"],
+      "action": "Fixture action one",
+      "window": "Global",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/fixture.htm"
+    },
+    {
+      "id": "fx-2",
+      "keys": ["Alt"],
+      "mouse": "Alt + drag",
+      "action": "Fixture action two",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/fixture.htm"
+    }
+  ]
+}
