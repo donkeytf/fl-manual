@@ -35,7 +35,7 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 | 1.3 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:skip:tooling]` Lint, format and test baseline (lint+format tool, Vitest), plus a CI workflow running lint, format check, test and build | `npm run lint`, `npm run format:check`, `npm test` and `npm run build` all exit 0 locally | 1.2 | cc:done [9070762] |
 | 1.4 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Content schemas for the 5 content types (spec §3). Tool guides require `pluginVersion`, `sources` and `verifiedInFL`; a sample page for each type | A test fixture of a tool guide missing `pluginVersion` fails the build; all 5 sample pages build | 1.2 | cc:TODO |
 | 1.5 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Glossary collection plus a hover-card component usable in any page | Hovering or focusing a glossary term shows its definition (component test); a missing glossary term fails the build | 1.4 | cc:TODO |
-| 1.6 | `[model:sonnet]` `[effort:low]` `[lane:release]` `[tdd:skip:infra]` Create a private GitHub repo and push; add the Pages deploy workflow, disabled until public | CI goes green on GitHub for the pushed commit; the deploy workflow file is present and gated (manual trigger or disabled) | 1.3 | cc:TODO |
+| 1.6 | `[model:sonnet]` `[effort:low]` `[lane:release]` `[tdd:skip:infra]` Create a private GitHub repo and push; add the Pages deploy workflow, disabled until public | CI goes green on GitHub for the pushed commit; the deploy workflow file is present and gated (manual trigger or disabled) | 1.3 | cc:done [ee0cf5f] |
 
 ## Phase 2: Audio pipeline and interactive core (Required)
 
