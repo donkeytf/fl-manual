@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { contentTypeSchema } from '../../content/schemas';
-import { PENDING_LOCATION, SYNTH_GUIDE_CONCEPTS } from './guide-concepts';
+import { NOT_IN_MANUAL, SYNTH_GUIDE_CONCEPTS } from './guide-concepts';
 
 const root = resolve(__dirname, '../../..');
 const read = (p: string) => readFileSync(resolve(root, p), 'utf8');
@@ -69,11 +69,14 @@ const GUIDES = [
     file: 'src/content/docs/tool-guides/vital.mdx',
     pluginName: 'Vital',
     pluginVersion: 'Vital: unknown',
+    manual: 'community manual',
   },
   {
     file: 'src/content/docs/tool-guides/serum-2.mdx',
     pluginName: 'Serum 2',
-    pluginVersion: 'Serum 2 (current)',
+    pluginVersion:
+      'Serum 2 2.0.18 (the version the owner-supplied User Guide describes; owner build unconfirmed)',
+    manual: 'User Guide',
   },
 ];
 
@@ -105,20 +108,34 @@ describe.each(GUIDES)('$pluginName tool guide', (g) => {
     });
   });
 
-  it('every location is either pending or backed by an official source in the same row', () => {
+  it('every location cites a manual page in the same row, or reads "not in manual"; none is pending', () => {
     const sourceUrls = (fm.sources as { url: string }[]).map((s) => s.url);
+    const cite = new RegExp(`^${g.manual} p\\. \\d+`);
     for (const r of conceptRows(src)) {
       const [, , location, , source] = r;
       expect(location.length).toBeGreaterThan(0);
-      if (location === PENDING_LOCATION) continue;
+      expect(location.toLowerCase(), `${r[0]}: still pending`).not.toContain(
+        'pending',
+      );
+      expect(source.toLowerCase(), `${r[0]}: still pending`).not.toContain(
+        'pending',
+      );
+      expect(source, `${r[0]}: needs a "${g.manual} p. N" citation`).toMatch(
+        cite,
+      );
+      // Any link in the source cell must be one of the page's declared sources.
       const links = [...source.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map(
         (m) => m[1],
       );
-      expect(
-        links.length,
-        `${r[0]}: a filled location needs a source link`,
-      ).toBeGreaterThan(0);
       for (const l of links) expect(sourceUrls).toContain(l);
+    }
+    expect(src).not.toMatch(/pending/i);
+  });
+
+  it('marks a not-in-manual row exactly, and only where no location is given', () => {
+    for (const r of conceptRows(src)) {
+      if (r[2] === NOT_IN_MANUAL) continue;
+      expect(r[2].toLowerCase()).not.toContain('not in manual');
     }
   });
 });
@@ -137,11 +154,32 @@ describe('lesson anchors', () => {
 });
 
 describe('Vital guide', () => {
-  it('fills no location: there is no official manual to source them from', () => {
-    for (const r of conceptRows(
-      read('src/content/docs/tool-guides/vital.mdx'),
-    )) {
-      expect(r[2]).toBe(PENDING_LOCATION);
-    }
+  const src = read('src/content/docs/tool-guides/vital.mdx');
+  const fm = frontmatter(src);
+
+  it('labels the third-party manual in the caution and in sources', () => {
+    expect(src).toContain(
+      'Locations below come from a third-party community manual',
+    );
+    expect(src).toContain('not from Vital Audio. Verify in Vital.');
+    const titles = (fm.sources as { title: string }[]).map((s) => s.title);
+    expect(titles).toContain(
+      'Vital user manual (third-party community manual, owner-supplied PDF)',
+    );
+  });
+
+  it('never cites the community manual as vendor documentation', () => {
+    expect(src).toMatch(/Vital Audio did not publish this manual/);
+  });
+});
+
+describe('Serum 2 guide', () => {
+  const src = read('src/content/docs/tool-guides/serum-2.mdx');
+  const fm = frontmatter(src);
+
+  it('lists the owner-supplied User Guide in sources and drops the dagger marks', () => {
+    const titles = (fm.sources as { title: string }[]).map((s) => s.title);
+    expect(titles).toContain('Serum 2 User Guide (PDF, owner-supplied copy)');
+    expect(src).not.toContain('†');
   });
 });

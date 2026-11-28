@@ -4,7 +4,8 @@
  * concept name in the first cell. synth-guides.test.ts checks this.
  */
 
-export const PENDING_LOCATION = 'pending: source from the official manual';
+/** Location cell for a concept the guide's manual does not cover. No row may read "pending". */
+export const NOT_IN_MANUAL = 'not in manual';
 
 export interface GuideConcept {
   /** First cell of the table row. */
