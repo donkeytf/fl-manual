@@ -12,6 +12,6 @@ import raw from '../../../../docs/tricks-candidates.md?raw';
 
 Go through the candidate tricks and mark each one **Known** (you already use it), **New** (you want a trick card) or **Skip**. The source of truth is `docs/tricks-candidates.md`.
 
-Marks are written to that file only when this site runs with `npm run dev`. On the built site they stay in this browser, and you can copy or download the updated markdown.
+Marks are written to that file only when this site runs with `npm run dev`. On the built site they stay in this browser, and you can copy or download the updated markdown. Under `npm run dev:lan` the save endpoint is reachable from your local network, and it can only change trick statuses in `docs/tricks-candidates.md`.
 
 <TrickTriage client:load raw={raw} />

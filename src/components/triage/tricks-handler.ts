@@ -18,6 +18,49 @@ const json = (status: number, value: unknown): HandlerResult => ({
   body: JSON.stringify(value),
 });
 
+/** Maximum request body size; the plugin answers 413 and destroys the request beyond it. */
+export const MAX_BODY_BYTES = 10_000;
+
+type Headers = Record<string, string | string[] | undefined>;
+
+const header = (h: Headers, name: string): string => {
+  const v = h[name];
+  return (Array.isArray(v) ? v[0] : v) ?? '';
+};
+
+/**
+ * Cross-site write guard, run before the body is read. Returns a rejection or null.
+ * Requiring application/json forces a CORS preflight for cross-site pages, which the
+ * server never answers with permissive CORS headers.
+ */
+export function checkRequest(
+  method: string,
+  headers: Headers,
+): HandlerResult | null {
+  if (header(headers, 'sec-fetch-site') === 'cross-site')
+    return json(403, { error: 'cross-site request refused' });
+  const origin = header(headers, 'origin');
+  if (origin !== '') {
+    let originHost: string | null = null;
+    try {
+      originHost = new URL(origin).host;
+    } catch {
+      /* unparsable (e.g. "null") is refused below */
+    }
+    if (originHost === null || originHost !== header(headers, 'host'))
+      return json(403, { error: 'origin mismatch' });
+  }
+  if (method === 'POST') {
+    const type = header(headers, 'content-type')
+      .split(';')[0]
+      .trim()
+      .toLowerCase();
+    if (type !== 'application/json')
+      return json(415, { error: 'content-type must be application/json' });
+  }
+  return null;
+}
+
 export function handleTricksRequest(
   method: string,
   rawBody: string,

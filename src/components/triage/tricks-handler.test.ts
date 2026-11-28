@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { handleTricksRequest, TRICKS_ROUTE } from './tricks-handler';
+import {
+  checkRequest,
+  handleTricksRequest,
+  MAX_BODY_BYTES,
+  TRICKS_ROUTE,
+} from './tricks-handler';
 
 const MD = [
   '## A',
@@ -68,5 +73,70 @@ describe('dev-only plugin', () => {
   it('applies only to the dev server (serve), never to build', async () => {
     const { triagePlugin } = await import('./triage-plugin');
     expect(triagePlugin().apply).toBe('serve');
+  });
+});
+
+describe('checkRequest', () => {
+  const ok = {
+    'content-type': 'application/json',
+    host: 'localhost:4321',
+    origin: 'http://localhost:4321',
+  };
+
+  it('allows a same-origin JSON POST', () => {
+    expect(checkRequest('POST', ok)).toBeNull();
+  });
+
+  it('allows a JSON POST with charset and no Origin header', () => {
+    expect(
+      checkRequest('POST', {
+        host: 'localhost:4321',
+        'content-type': 'application/json; charset=utf-8',
+      }),
+    ).toBeNull();
+  });
+
+  it('rejects non-JSON content types with 415', () => {
+    for (const ct of ['text/plain', 'application/x-www-form-urlencoded', '']) {
+      expect(checkRequest('POST', { ...ok, 'content-type': ct })?.status).toBe(
+        415,
+      );
+    }
+    const { 'content-type': _ct, ...none } = ok;
+    expect(checkRequest('POST', none)?.status).toBe(415);
+  });
+
+  it('rejects Sec-Fetch-Site: cross-site with 403', () => {
+    expect(
+      checkRequest('POST', { ...ok, 'sec-fetch-site': 'cross-site' })?.status,
+    ).toBe(403);
+  });
+
+  it('allows Sec-Fetch-Site: same-origin and none', () => {
+    for (const v of ['same-origin', 'none']) {
+      expect(checkRequest('POST', { ...ok, 'sec-fetch-site': v })).toBeNull();
+    }
+  });
+
+  it('rejects an Origin whose host differs from Host with 403', () => {
+    expect(
+      checkRequest('POST', { ...ok, origin: 'https://evil.example' })?.status,
+    ).toBe(403);
+    expect(checkRequest('POST', { ...ok, origin: 'null' })?.status).toBe(403);
+    expect(
+      checkRequest('POST', { ...ok, origin: 'http://localhost:9999' })?.status,
+    ).toBe(403);
+  });
+
+  it('applies the origin checks to GET too, but not the content type', () => {
+    expect(checkRequest('GET', { host: 'a:1' })).toBeNull();
+    expect(
+      checkRequest('GET', { host: 'a:1', origin: 'https://evil.example' })
+        ?.status,
+    ).toBe(403);
+  });
+
+  it('exposes a body cap', () => {
+    expect(MAX_BODY_BYTES).toBeGreaterThan(0);
   });
 });
