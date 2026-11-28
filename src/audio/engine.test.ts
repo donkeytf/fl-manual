@@ -1,0 +1,276 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  type AudioEngine,
+  type EngineOptions,
+  GestureRequiredError,
+  createAudioEngine,
+} from './engine';
+import type { StemInfo } from './manifest';
+import {
+  MockAudioContext,
+  type MockBufferSource,
+  type MockGain,
+  type MockNode,
+  MockWorkletNode,
+  fakeStemFetch,
+} from './test-support/mock-audio-context';
+
+function stem(id: string, song: 'A' | 'B'): StemInfo {
+  return {
+    id,
+    file: `${id}.wav`,
+    song,
+    bpm: song === 'A' ? 140 : 150,
+    bars: 8,
+    barsConfirmed: true,
+    lengthSamples: song === 'A' ? 604800 : 564480,
+    sampleRate: 44100,
+    channels: 2,
+    dryWet: 'dry',
+    peakDbfs: -6,
+    gainDb: 0,
+  };
+}
+
+let gesture = false;
+const fetchCalls: string[] = [];
+let engine: AudioEngine;
+
+function makeEngine(extra: Partial<EngineOptions> = {}) {
+  return createAudioEngine({
+    limiterModuleUrl: '/limiter.js',
+    AudioContextCtor: MockAudioContext as unknown as typeof AudioContext,
+    AudioWorkletNodeCtor: MockWorkletNode as unknown as typeof AudioWorkletNode,
+    hasUserActivation: () => gesture,
+    fetch: fakeStemFetch(604800, fetchCalls) as unknown as typeof fetch,
+    ...extra,
+  });
+}
+
+function ctx(): MockAudioContext {
+  return engine.context as unknown as MockAudioContext;
+}
+
+function sources(): MockBufferSource[] {
+  return ctx().nodes.filter((n) => n.kind === 'source') as MockBufferSource[];
+}
+
+beforeEach(() => {
+  gesture = false;
+  fetchCalls.length = 0;
+  MockAudioContext.instances = [];
+});
+
+afterEach(async () => {
+  await engine?.close();
+});
+
+describe('gesture guard', () => {
+  it('does not create an AudioContext when the engine is created', () => {
+    engine = makeEngine();
+    expect(MockAudioContext.instances).toHaveLength(0);
+    expect(engine.context).toBeNull();
+    expect(engine.state).toBe('idle');
+  });
+
+  it('start() outside a user gesture rejects and creates no AudioContext', async () => {
+    engine = makeEngine();
+    await expect(engine.start()).rejects.toBeInstanceOf(GestureRequiredError);
+    expect(MockAudioContext.instances).toHaveLength(0);
+    expect(engine.state).toBe('idle');
+  });
+
+  it('start() inside a gesture creates and resumes the context synchronously, then loads the limiter', async () => {
+    engine = makeEngine();
+    gesture = true;
+    const p = engine.start();
+    // created and resumed before the first await, i.e. still inside the gesture handler
+    expect(MockAudioContext.instances).toHaveLength(1);
+    expect(MockAudioContext.instances[0].resumeCalls).toBe(1);
+    await p;
+    expect(engine.state).toBe('running');
+    expect(ctx().addModuleCalls).toEqual(['/limiter.js']);
+    // decoded stems are not resampled when the context runs at the stems' rate
+    expect(ctx().options).toEqual({
+      sampleRate: 44100,
+      latencyHint: 'interactive',
+    });
+  });
+
+  it('a second start() reuses the context', async () => {
+    engine = makeEngine();
+    gesture = true;
+    await engine.start();
+    await engine.start();
+    expect(MockAudioContext.instances).toHaveLength(1);
+  });
+
+  it('play() and loadStems() before start() throw', async () => {
+    engine = makeEngine();
+    expect(() => engine.play()).toThrow(/start/);
+    await expect(engine.loadStems([stem('a', 'A')], '/audio/')).rejects.toThrow(
+      /start/,
+    );
+  });
+});
+
+describe('output chain', () => {
+  it('limiter -> master volume -> destination is the only path to the speakers', async () => {
+    engine = makeEngine();
+    gesture = true;
+    await engine.start();
+    const c = ctx();
+    const intoDestination = c.nodes.filter((n) =>
+      n.outputs.includes(c.destination),
+    );
+    expect(intoDestination).toHaveLength(1);
+    const master = intoDestination[0] as MockGain;
+    expect(master.kind).toBe('gain');
+    const intoMaster = c.nodes.filter((n) => n.outputs.includes(master));
+    expect(intoMaster).toHaveLength(1);
+    const limiter = intoMaster[0] as MockWorkletNode;
+    expect(limiter).toBeInstanceOf(MockWorkletNode);
+    expect(limiter.name).toBe('fl-safety-limiter');
+    expect(limiter.options).toMatchObject({
+      processorOptions: { ceilingDb: -1 },
+    });
+  });
+
+  it('master volume defaults to -12 dB and cannot go above 0 dB', async () => {
+    engine = makeEngine();
+    gesture = true;
+    await engine.start();
+    expect(engine.masterVolumeDb).toBe(-12);
+    engine.setMasterVolumeDb(10);
+    expect(engine.masterVolumeDb).toBe(0);
+    engine.setMasterVolumeDb(-Infinity);
+    expect(engine.masterVolumeDb).toBe(-Infinity);
+  });
+
+  it('getLevels() reports a floor for silence', async () => {
+    engine = makeEngine();
+    gesture = true;
+    await engine.start();
+    expect(engine.getLevels('pre')).toEqual({ peakDb: -100, rmsDb: -100 });
+    expect(engine.getLevels('post')).toEqual({ peakDb: -100, rmsDb: -100 });
+  });
+});
+
+describe('stem loading and synced playback', () => {
+  it('refuses a stem set that mixes songs before fetching anything', async () => {
+    engine = makeEngine();
+    gesture = true;
+    await engine.start();
+    await expect(
+      engine.loadStems(
+        [stem('bass_140', 'A'), stem('kick_150', 'B')],
+        '/audio/',
+      ),
+    ).rejects.toThrow(/must never play together/);
+    expect(fetchCalls).toHaveLength(0);
+  });
+
+  it('starts all sources at the same future time with exact loop points', async () => {
+    engine = makeEngine();
+    gesture = true;
+    await engine.start();
+    await engine.loadStems(
+      [stem('bass_140', 'A'), stem('drums_140', 'A'), stem('kick_140', 'A')],
+      '/audio/',
+    );
+    expect(fetchCalls).toEqual([
+      '/audio/bass_140.wav',
+      '/audio/drums_140.wav',
+      '/audio/kick_140.wav',
+    ]);
+    engine.play();
+    const src = sources();
+    expect(src).toHaveLength(3);
+    const when = src[0].startCalls[0][0];
+    expect(when).toBeGreaterThan(ctx().currentTime);
+    expect(when - ctx().currentTime).toBeLessThan(0.25);
+    for (const s of src) {
+      expect(s.startCalls).toEqual([[when, 0]]);
+      expect(s.loop).toBe(true);
+      expect(s.loopStart).toBe(0);
+      expect(s.loopEnd).toBe(604800 / 44100);
+    }
+    expect(engine.isPlaying).toBe(true);
+  });
+
+  it('loading a new song stops the old sources so two songs never overlap', async () => {
+    engine = makeEngine();
+    gesture = true;
+    await engine.start();
+    await engine.loadStems([stem('bass_140', 'A')], '/audio/');
+    engine.play();
+    const old = sources()[0];
+    await engine.loadStems([stem('kick_150', 'B')], '/audio/');
+    expect(old.stopCalls.length).toBe(1);
+    expect(engine.isPlaying).toBe(false);
+    expect(engine.loadedStems.map((s) => s.id)).toEqual(['kick_150']);
+  });
+
+  it('stop() stops every source; setLoop(false) updates live sources', async () => {
+    engine = makeEngine();
+    gesture = true;
+    await engine.start();
+    await engine.loadStems(
+      [stem('bass_140', 'A'), stem('kick_140', 'A')],
+      '/audio/',
+    );
+    engine.play();
+    engine.setLoop(false);
+    for (const s of sources()) expect(s.loop).toBe(false);
+    engine.stop();
+    for (const s of sources()) expect(s.stopCalls).toHaveLength(1);
+    expect(engine.isPlaying).toBe(false);
+  });
+});
+
+describe('processor slot and A/B', () => {
+  it('routes the processed path through the plugged-in processor and back out', async () => {
+    engine = makeEngine();
+    gesture = true;
+    await engine.start();
+    const c = ctx();
+    const input = c.createGain();
+    const output = c.createGain();
+    input.connect(output);
+    engine.setProcessor({ input, output } as unknown as Parameters<
+      AudioEngine['setProcessor']
+    >[0]);
+    const feeders = c.nodes.filter((n) => n.outputs.includes(input));
+    expect(feeders).toHaveLength(1);
+    expect(output.outputs.length).toBe(1);
+    engine.setProcessor(null);
+    expect(c.nodes.filter((n) => n.outputs.includes(input))).toHaveLength(0);
+    expect(output.outputs).toHaveLength(0);
+  });
+
+  it('crossfades instead of switching instantly and exposes matching state', async () => {
+    engine = makeEngine();
+    gesture = true;
+    await engine.start();
+    expect(engine.getMatchState()).toMatchObject({
+      enabled: true,
+      matched: false,
+      gainDb: 0,
+    });
+    engine.setBypass(true);
+    expect(engine.bypassed).toBe(true);
+    const ramps = ctx()
+      .nodes.filter(
+        (n): n is MockNode & { gain: MockGain['gain'] } => n.kind === 'gain',
+      )
+      .flatMap((n) => n.gain.events.filter((e) => e.type === 'linear'));
+    expect(ramps.length).toBeGreaterThanOrEqual(2);
+    for (const r of ramps) expect(r.time).toBeGreaterThan(ctx().currentTime);
+    engine.setMatchingEnabled(false);
+    expect(engine.getMatchState()).toMatchObject({
+      enabled: false,
+      matched: false,
+      gainDb: 0,
+    });
+  });
+});

@@ -1,0 +1,359 @@
+---
+// Dev-only test bench for the audio engine (src/audio). Vanilla TS, no UI framework.
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Audio engine test bench</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 46rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.4;
+      }
+      fieldset {
+        margin: 0 0 1rem;
+        border: 1px solid #8885;
+        border-radius: 6px;
+      }
+      fieldset:disabled {
+        opacity: 0.5;
+      }
+      button {
+        font: inherit;
+        padding: 0.3rem 0.8rem;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        margin: 0.4rem 0;
+      }
+      .badge {
+        padding: 0.1rem 0.5rem;
+        border-radius: 999px;
+        background: #8883;
+        font-size: 0.9em;
+      }
+      .badge[data-state='matched'] {
+        background: #2a7d2a;
+        color: white;
+      }
+      .badge[data-state='measuring'] {
+        background: #b07a00;
+        color: white;
+      }
+      .meter {
+        display: grid;
+        grid-template-columns: 4rem 1fr 12rem;
+        gap: 0.5rem;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+      }
+      meter {
+        width: 100%;
+      }
+      .note {
+        font-size: 0.85em;
+      }
+      #status {
+        min-height: 1.4em;
+        color: #b00;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      td {
+        padding: 0.15rem 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Audio engine test bench</h1>
+    <p>
+      Signal path: stems, then A/B (dry or processed, loudness-matched), then
+      safety limiter (−1 dBFS), then master volume. Song A (140 bpm) and Song B
+      (150 bpm) never play together.
+    </p>
+    <p id="status" role="status"></p>
+
+    <fieldset>
+      <legend>1. Start</legend>
+      <div class="row">
+        <button id="start" type="button">Start audio</button>
+        <span id="engine-state" class="badge">idle</span>
+      </div>
+    </fieldset>
+
+    <fieldset id="transport" disabled>
+      <legend>2. Song and transport</legend>
+      <div class="row">
+        <label
+          ><input type="radio" name="song" value="A" checked /> Song A (140 bpm)</label
+        >
+        <label
+          ><input type="radio" name="song" value="B" /> Song B (150 bpm)</label
+        >
+        <button id="load" type="button">Load song</button>
+      </div>
+      <div class="row">
+        <button id="play" type="button">Play</button>
+        <button id="stop" type="button">Stop</button>
+        <label><input id="loop" type="checkbox" checked /> Loop</label>
+        <span id="song-info"></span>
+      </div>
+      <table id="stems"></table>
+    </fieldset>
+
+    <fieldset id="ab" disabled>
+      <legend>3. Processor and A/B</legend>
+      <div class="row">
+        <label
+          >Test processor
+          <select id="processor">
+            <option value="none">None (passthrough)</option>
+            <option value="gain6" selected>Gain +6 dB</option>
+            <option value="shelf">High shelf +9 dB at 3 kHz</option>
+            <option value="lowpass">Low-pass 1 kHz</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <button id="bypass" type="button" aria-pressed="false"
+          >Hearing: B (processed)</button
+        >
+        <label
+          ><input id="matching" type="checkbox" checked /> Loudness matching</label
+        >
+        <span id="matched" class="badge" data-state="off">not matched</span>
+        <span id="match-gain"></span>
+      </div>
+    </fieldset>
+
+    <fieldset id="out" disabled>
+      <legend>4. Output</legend>
+      <div class="row">
+        <label for="master">Master volume</label>
+        <input
+          id="master"
+          type="range"
+          min="-60"
+          max="0"
+          step="1"
+          value="-12"
+        />
+        <span id="master-value">−12 dB</span>
+      </div>
+      <div class="meter">
+        <span>Pre</span><meter id="pre-meter" min="-60" max="0" value="-60"
+        ></meter><span id="pre-text"></span>
+      </div>
+      <div class="meter">
+        <span>Post</span><meter id="post-meter" min="-60" max="0" value="-60"
+        ></meter><span id="post-text"></span>
+      </div>
+      <div class="row">
+        <span>Limiter gain reduction: <span id="gr">0.0</span> dB</span>
+      </div>
+      <p class="note">
+        Pre = before the limiter. Post = after the limiter, before master volume
+        (peak never above −1 dBFS).
+      </p>
+    </fieldset>
+
+    <script>
+      import {
+        type AudioEngine,
+        type AudioProcessor,
+        type Manifest,
+        type Song,
+        createAudioEngine,
+        loadManifest,
+        stemsForSong,
+      } from '../../audio';
+
+      const $ = <T extends HTMLElement>(id: string) =>
+        document.getElementById(id) as T;
+      const base = import.meta.env.BASE_URL.endsWith('/')
+        ? import.meta.env.BASE_URL
+        : `${import.meta.env.BASE_URL}/`;
+      const audioBase = `${base}audio/`;
+
+      const engine: AudioEngine = createAudioEngine();
+      let manifest: Manifest | null = null;
+
+      function status(msg: string) {
+        $('status').textContent = msg;
+      }
+      function fmt(db: number) {
+        return db <= -100 ? '−∞' : db.toFixed(1).replace('-', '−');
+      }
+
+      function makeProcessor(
+        kind: string,
+        ctx: AudioContext,
+      ): AudioProcessor | null {
+        if (kind === 'gain6') {
+          const g = ctx.createGain();
+          g.gain.value = 10 ** (6 / 20);
+          return { input: g, output: g };
+        }
+        if (kind === 'shelf' || kind === 'lowpass') {
+          const f = ctx.createBiquadFilter();
+          if (kind === 'shelf') {
+            f.type = 'highshelf';
+            f.frequency.value = 3000;
+            f.gain.value = 9;
+          } else {
+            f.type = 'lowpass';
+            f.frequency.value = 1000;
+          }
+          return { input: f, output: f };
+        }
+        return null;
+      }
+
+      function applyProcessor() {
+        if (!engine.context) return;
+        engine.setProcessor(
+          makeProcessor(
+            $<HTMLSelectElement>('processor').value,
+            engine.context,
+          ),
+        );
+      }
+
+      function renderStems() {
+        const table = $<HTMLTableElement>('stems');
+        table.replaceChildren();
+        for (const s of engine.stemStates) {
+          const info = engine.loadedStems.find((x) => x.id === s.id);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td></td><td><label><input type="checkbox" data-k="mute"> mute</label></td>
+            <td><label><input type="checkbox" data-k="solo"> solo</label></td>
+            <td><input type="range" min="-30" max="6" step="1" value="0" data-k="gain" aria-label="gain"></td>
+            <td data-k="gainText">0 dB</td>`;
+          (tr.firstElementChild as HTMLElement).textContent =
+            `${s.id} (${info?.dryWet ?? '?'})`;
+          tr.querySelector<HTMLInputElement>('[data-k=mute]')!.addEventListener(
+            'change',
+            (e) =>
+              engine.setStemMute(s.id, (e.target as HTMLInputElement).checked),
+          );
+          tr.querySelector<HTMLInputElement>('[data-k=solo]')!.addEventListener(
+            'change',
+            (e) =>
+              engine.setStemSolo(s.id, (e.target as HTMLInputElement).checked),
+          );
+          tr.querySelector<HTMLInputElement>('[data-k=gain]')!.addEventListener(
+            'input',
+            (e) => {
+              const db = Number((e.target as HTMLInputElement).value);
+              engine.setStemGainDb(s.id, db);
+              tr.querySelector('[data-k=gainText]')!.textContent = `${db} dB`;
+            },
+          );
+          table.append(tr);
+        }
+      }
+
+      async function loadSong() {
+        if (!manifest) return;
+        const song = (
+          document.querySelector('input[name=song]:checked') as HTMLInputElement
+        ).value as Song;
+        status(`Loading Song ${song}…`);
+        try {
+          await engine.loadStems(stemsForSong(manifest, song), audioBase);
+          const set = engine.stemSet;
+          $('song-info').textContent = set
+            ? `Song ${set.song}: ${set.bpm} bpm, ${set.bars} bars, ${set.loopSeconds.toFixed(3)} s loop`
+            : '';
+          renderStems();
+          status('');
+        } catch (err) {
+          status(
+            `Could not load stems: ${(err as Error).message}. Did you run "node scripts/prep-stems.mjs <rawdir>"?`,
+          );
+        }
+      }
+
+      $('start').addEventListener('click', async () => {
+        try {
+          await engine.start(); // must stay the first await inside this click handler
+          $('engine-state').textContent =
+            `running at ${engine.context?.sampleRate} Hz`;
+          for (const id of ['transport', 'ab', 'out'])
+            $<HTMLFieldSetElement>(id).disabled = false;
+          $<HTMLButtonElement>('start').disabled = true;
+          applyProcessor();
+          manifest = await loadManifest(`${audioBase}manifest.json`);
+          await loadSong();
+          requestAnimationFrame(renderMeters);
+        } catch (err) {
+          status(`Could not start audio: ${(err as Error).message}`);
+        }
+      });
+
+      $('load').addEventListener('click', loadSong);
+      $('play').addEventListener('click', () => {
+        try {
+          engine.play();
+        } catch (err) {
+          status((err as Error).message);
+        }
+      });
+      $('stop').addEventListener('click', () => engine.stop());
+      $<HTMLInputElement>('loop').addEventListener('change', (e) =>
+        engine.setLoop((e.target as HTMLInputElement).checked),
+      );
+      $('processor').addEventListener('change', applyProcessor);
+      $('bypass').addEventListener('click', () => {
+        engine.setBypass(!engine.bypassed);
+        const b = $('bypass');
+        b.textContent = engine.bypassed
+          ? 'Hearing: A (dry, bypassed)'
+          : 'Hearing: B (processed)';
+        b.setAttribute('aria-pressed', String(engine.bypassed));
+      });
+      $<HTMLInputElement>('matching').addEventListener('change', (e) =>
+        engine.setMatchingEnabled((e.target as HTMLInputElement).checked),
+      );
+      $<HTMLInputElement>('master').addEventListener('input', (e) => {
+        const db = Number((e.target as HTMLInputElement).value);
+        engine.setMasterVolumeDb(db === -60 ? -Infinity : db);
+        $('master-value').textContent = db === -60 ? 'off' : `${fmt(db)} dB`;
+      });
+
+      function renderMeters() {
+        for (const point of ['pre', 'post'] as const) {
+          const l = engine.getLevels(point);
+          $<HTMLMeterElement>(`${point}-meter`).value = Math.max(-60, l.peakDb);
+          $(`${point}-text`).textContent =
+            `peak ${fmt(l.peakDb)} / rms ${fmt(l.rmsDb)} dBFS`;
+        }
+        $('gr').textContent = fmt(engine.limiterReductionDb);
+        const m = engine.getMatchState();
+        const badge = $('matched');
+        const s = !m.enabled ? 'off' : m.matched ? 'matched' : 'measuring';
+        badge.dataset.state = s;
+        badge.textContent =
+          s === 'off'
+            ? 'matching off'
+            : s === 'matched'
+              ? 'matched'
+              : 'not matched yet';
+        $('match-gain').textContent = m.enabled
+          ? `B gain ${m.gainDb >= 0 ? '+' : ''}${fmt(m.gainDb)} dB`
+          : '';
+        if (engine.state === 'running') requestAnimationFrame(renderMeters);
+      }
+    </script>
+  </body>
+</html>
