@@ -1,1 +1,2500 @@
-{ "entries": [] }
+{
+  "entries": [
+    {
+      "id": "global-001",
+      "keys": ["Ctrl", "Alt", "Z"],
+      "action": "Undo step-by-step",
+      "window": "Global",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Alt/Opt+Z"
+    },
+    {
+      "id": "global-002",
+      "keys": ["Ctrl", "Z"],
+      "action": "Undo/Redo last edit",
+      "window": "Global",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Z"
+    },
+    {
+      "id": "window-navigation-001",
+      "keys": ["Enter"],
+      "action": "Toggle Max/Min Playlist",
+      "window": "Window Navigation",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Enter"
+    },
+    {
+      "id": "window-navigation-002",
+      "keys": ["Esc"],
+      "action": "Closes a window",
+      "window": "Window Navigation",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Esc"
+    },
+    {
+      "id": "window-navigation-003",
+      "keys": ["F1"],
+      "action": "This Help",
+      "window": "Window Navigation",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "F1"
+    },
+    {
+      "id": "window-navigation-004",
+      "keys": ["F5"],
+      "action": "Toggle Playlist",
+      "window": "Window Navigation",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "F5"
+    },
+    {
+      "id": "window-navigation-005",
+      "keys": ["F6"],
+      "action": "Toggle Step Sequencer",
+      "window": "Window Navigation",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "F6"
+    },
+    {
+      "id": "window-navigation-006",
+      "keys": ["F7"],
+      "action": "Toggle Piano roll",
+      "window": "Window Navigation",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "F7"
+    },
+    {
+      "id": "window-navigation-007",
+      "keys": ["F8"],
+      "action": "Open Plugin Picker",
+      "window": "Window Navigation",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "F8"
+    },
+    {
+      "id": "window-navigation-008",
+      "keys": ["F9"],
+      "action": "Show/hide Mixer",
+      "window": "Window Navigation",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "F9"
+    },
+    {
+      "id": "window-navigation-009",
+      "keys": ["F10"],
+      "action": "Show/hide MIDI settings",
+      "window": "Window Navigation",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "F10"
+    },
+    {
+      "id": "window-navigation-010",
+      "keys": ["F11"],
+      "action": "Show/hide song info window",
+      "window": "Window Navigation",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "F11"
+    },
+    {
+      "id": "window-navigation-011",
+      "keys": ["F12"],
+      "action": "Close all windows",
+      "window": "Window Navigation",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "F12"
+    },
+    {
+      "id": "window-navigation-012",
+      "keys": ["Tab"],
+      "action": "Cycle nested windows",
+      "window": "Window Navigation",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Tab"
+    },
+    {
+      "id": "window-navigation-013",
+      "keys": ["Alt", "F8"],
+      "action": "Show/hide Sample Browser",
+      "window": "Window Navigation",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+F8"
+    },
+    {
+      "id": "window-navigation-014",
+      "keys": ["Ctrl", "Shift", "H"],
+      "action": "Arrange windows",
+      "window": "Window Navigation",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Shift+H"
+    },
+    {
+      "id": "file-001",
+      "keys": ["Alt", "0,1..9"],
+      "action": "Open recent files 0..9",
+      "window": "File",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+0,1..9"
+    },
+    {
+      "id": "file-002",
+      "keys": ["Ctrl", "N"],
+      "action": "Save new version",
+      "window": "File",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+N"
+    },
+    {
+      "id": "file-003",
+      "keys": ["Ctrl", "O"],
+      "action": "Open file",
+      "window": "File",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+O"
+    },
+    {
+      "id": "file-004",
+      "keys": ["Ctrl", "R"],
+      "action": "Export wave file",
+      "window": "File",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+R"
+    },
+    {
+      "id": "file-005",
+      "keys": ["Ctrl", "S"],
+      "action": "Save file",
+      "window": "File",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+S"
+    },
+    {
+      "id": "file-006",
+      "keys": ["Ctrl", "Shift", "H"],
+      "action": "(Re)arrange windows",
+      "window": "File",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Shift+H"
+    },
+    {
+      "id": "file-007",
+      "keys": ["Ctrl", "Shift", "M"],
+      "action": "Export MIDI file",
+      "window": "File",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Shift+M"
+    },
+    {
+      "id": "file-008",
+      "keys": ["Ctrl", "Shift", "R"],
+      "action": "Export mp3 file",
+      "window": "File",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Shift+R"
+    },
+    {
+      "id": "file-009",
+      "keys": ["Ctrl", "Shift", "S"],
+      "action": "Save As...",
+      "window": "File",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Shift+S"
+    },
+    {
+      "id": "pattern-selector-001",
+      "keys": ["1..9"],
+      "action": "Select patterns 1..9",
+      "window": "Pattern Selector",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "1..9"
+    },
+    {
+      "id": "pattern-selector-002",
+      "keys": ["+"],
+      "action": "Next pattern",
+      "window": "Pattern Selector",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "+"
+    },
+    {
+      "id": "pattern-selector-003",
+      "keys": ["-"],
+      "action": "Previous pattern",
+      "window": "Pattern Selector",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "-"
+    },
+    {
+      "id": "pattern-selector-004",
+      "keys": ["Ctrl", "F4"],
+      "action": "Next empty pattern",
+      "window": "Pattern Selector",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+F4"
+    },
+    {
+      "id": "pattern-selector-005",
+      "keys": ["F2"],
+      "action": "Open name editor for selected pattern. Repeated presses randomly choose colors.",
+      "window": "Pattern Selector",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "F2"
+    },
+    {
+      "id": "pattern-selector-006",
+      "keys": ["F4"],
+      "action": "Next empty pattern with naming dialog",
+      "window": "Pattern Selector",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "F4"
+    },
+    {
+      "id": "channel-rack-step-sequencer-001",
+      "keys": ["1...9, 0"],
+      "action": "Mute/Unmute first 10 Channels",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "1...9, 0"
+    },
+    {
+      "id": "channel-rack-step-sequencer-002",
+      "keys": ["Down-Arrow"],
+      "action": "Select Channel below",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Down-Arrow"
+    },
+    {
+      "id": "channel-rack-step-sequencer-003",
+      "keys": ["Page Down"],
+      "action": "Select previous Channel Group",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Page Down"
+    },
+    {
+      "id": "channel-rack-step-sequencer-004",
+      "keys": ["Page Up"],
+      "action": "Select next Channel Group",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Page Up"
+    },
+    {
+      "id": "channel-rack-step-sequencer-005",
+      "keys": ["Up-Arrow"],
+      "action": "Select Channel above",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Up-Arrow"
+    },
+    {
+      "id": "channel-rack-step-sequencer-006",
+      "keys": ["Alt", "C"],
+      "action": "Clone selected Channels",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+C"
+    },
+    {
+      "id": "channel-rack-step-sequencer-007",
+      "keys": ["Alt", "Del"],
+      "action": "Delete selected Channel/s",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Del"
+    },
+    {
+      "id": "channel-rack-step-sequencer-008",
+      "keys": ["Alt", "Down-Arrow"],
+      "action": "Moves the selected Channel/s down",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Down-Arrow"
+    },
+    {
+      "id": "channel-rack-step-sequencer-009",
+      "keys": ["Alt", "G"],
+      "action": "Group selected Channels",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+G"
+    },
+    {
+      "id": "channel-rack-step-sequencer-010",
+      "keys": ["Alt", "M"],
+      "action": "Toggle Mixer Track Selectors",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+M"
+    },
+    {
+      "id": "channel-rack-step-sequencer-011",
+      "keys": ["Alt", "U"],
+      "action": "Unzip selected Channel/s",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+U"
+    },
+    {
+      "id": "channel-rack-step-sequencer-012",
+      "keys": ["Alt", "Up-Arrow"],
+      "action": "Moves the selected Channel/s up",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Up-Arrow"
+    },
+    {
+      "id": "channel-rack-step-sequencer-013",
+      "keys": ["Alt", "Z"],
+      "action": "Zip selected Channel/s",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Z"
+    },
+    {
+      "id": "channel-rack-step-sequencer-014",
+      "keys": ["Ctrl", "1..9,0"],
+      "action": "Solo/UnSolo first 10 Channels",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+1..9,0"
+    },
+    {
+      "id": "channel-rack-step-sequencer-015",
+      "keys": ["Ctrl", "Alt", "R"],
+      "action": "Force restretch of all Audio Clip Channels",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Alt/Opt+R"
+    },
+    {
+      "id": "channel-rack-step-sequencer-016",
+      "keys": ["Ctrl", "C"],
+      "action": "Copy Channel Steps/Score",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+C"
+    },
+    {
+      "id": "channel-rack-step-sequencer-017",
+      "keys": ["Ctrl", "L"],
+      "action": "Route selected Channel/s to free mixer track/s",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+L"
+    },
+    {
+      "id": "channel-rack-step-sequencer-018",
+      "keys": ["Ctrl", "V"],
+      "action": "Paste Channel Steps/Score",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+V"
+    },
+    {
+      "id": "channel-rack-step-sequencer-019",
+      "keys": ["Ctrl", "X"],
+      "action": "Cut Channel Steps/Score",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+X"
+    },
+    {
+      "id": "channel-rack-step-sequencer-020",
+      "keys": ["Ctrl", "Enter/Cmd", "Return"],
+      "action": "Focus Playlist",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl+Enter/Cmd+Return"
+    },
+    {
+      "id": "channel-rack-step-sequencer-021",
+      "keys": ["Shift", "Ctrl", "Left-Arrow"],
+      "action": "Shift Steps Left",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Ctrl/Cmd+Left-Arrow"
+    },
+    {
+      "id": "channel-rack-step-sequencer-022",
+      "keys": ["Shift", "Ctrl", "Right-Arrow"],
+      "action": "Shift Steps Right",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Ctrl/Cmd+Right-Arrow"
+    },
+    {
+      "id": "channel-rack-step-sequencer-023",
+      "keys": ["Shift", "Down-Arrow"],
+      "action": "Moves Channel selection Down",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Down-Arrow"
+    },
+    {
+      "id": "channel-rack-step-sequencer-024",
+      "keys": ["Shift"],
+      "action": "Changes the selected Pattern",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Mouse-wheel (on the Title Bar)",
+      "mouse": "Shift + Mouse-wheel (on the Title Bar)"
+    },
+    {
+      "id": "channel-rack-step-sequencer-025",
+      "keys": ["Shift"],
+      "action": "Moves Selected Channel Up/Down",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Mouse-wheel",
+      "mouse": "Shift + Mouse-wheel"
+    },
+    {
+      "id": "channel-rack-step-sequencer-026",
+      "keys": ["Shift", "Up-Arrow"],
+      "action": "Moves Channel selection Up",
+      "window": "Channel Rack & Step Sequencer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Up-Arrow"
+    },
+    {
+      "id": "record-playback-transport-001",
+      "keys": ["0 (NumPad)"],
+      "action": "Fast forward",
+      "window": "Record/Playback/Transport",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "0 (NumPad)"
+    },
+    {
+      "id": "record-playback-transport-002",
+      "keys": ["* (NumPad)"],
+      "action": "Next bar (Song mode)",
+      "window": "Record/Playback/Transport",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "* (NumPad)"
+    },
+    {
+      "id": "record-playback-transport-003",
+      "keys": ["/ (NumPad)"],
+      "action": "Previous bar (Song mode)",
+      "window": "Record/Playback/Transport",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "/ (NumPad)"
+    },
+    {
+      "id": "record-playback-transport-004",
+      "keys": ["L"],
+      "action": "Switch Pattern/Song mode",
+      "window": "Record/Playback/Transport",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "L"
+    },
+    {
+      "id": "record-playback-transport-005",
+      "keys": ["R"],
+      "action": "Switch On/Off recording",
+      "window": "Record/Playback/Transport",
+      "task": "recording",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "R"
+    },
+    {
+      "id": "record-playback-transport-006",
+      "keys": ["Backspace"],
+      "action": "Toggle Line/None Snap",
+      "window": "Record/Playback/Transport",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Backspace"
+    },
+    {
+      "id": "record-playback-transport-007",
+      "keys": ["Space"],
+      "action": "Start/Stop Playback",
+      "window": "Record/Playback/Transport",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Space"
+    },
+    {
+      "id": "record-playback-transport-008",
+      "keys": ["Ctrl", "B"],
+      "action": "Toggle blend notes",
+      "window": "Record/Playback/Transport",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+B"
+    },
+    {
+      "id": "record-playback-transport-009",
+      "keys": ["Ctrl", "E"],
+      "action": "Toggle Step Edit mode",
+      "window": "Record/Playback/Transport",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+E"
+    },
+    {
+      "id": "record-playback-transport-010",
+      "keys": ["Ctrl", "H"],
+      "action": "Stop sound (panic)",
+      "window": "Record/Playback/Transport",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+H"
+    },
+    {
+      "id": "record-playback-transport-011",
+      "keys": ["Ctrl", "I"],
+      "action": "Toggle wait for input to start recording",
+      "window": "Record/Playback/Transport",
+      "task": "recording",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+I"
+    },
+    {
+      "id": "record-playback-transport-012",
+      "keys": ["Ctrl", "M"],
+      "action": "Toggle metronome",
+      "window": "Record/Playback/Transport",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+M"
+    },
+    {
+      "id": "record-playback-transport-013",
+      "keys": ["Ctrl", "P"],
+      "action": "Toggle recording metronome precount",
+      "window": "Record/Playback/Transport",
+      "task": "recording",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+P"
+    },
+    {
+      "id": "record-playback-transport-014",
+      "keys": ["Ctrl", "Space"],
+      "action": "Start/Pause Playback",
+      "window": "Record/Playback/Transport",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Space"
+    },
+    {
+      "id": "record-playback-transport-015",
+      "keys": ["Ctrl", "T"],
+      "action": "Toggle typing keypad to piano keypad",
+      "window": "Record/Playback/Transport",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+T"
+    },
+    {
+      "id": "playlist-001",
+      "keys": ["5"],
+      "action": "Zoom on selection",
+      "window": "Playlist",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "5"
+    },
+    {
+      "id": "playlist-002",
+      "keys": ["6"],
+      "action": "Zoom on Performance Clips",
+      "window": "Playlist",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "6"
+    },
+    {
+      "id": "playlist-003",
+      "keys": ["7"],
+      "action": "Transpose down",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "7"
+    },
+    {
+      "id": "playlist-004",
+      "keys": ["8"],
+      "action": "Transpose up",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "8"
+    },
+    {
+      "id": "playlist-005",
+      "keys": ["9"],
+      "action": "Reverse (Audio Clips)",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "9"
+    },
+    {
+      "id": "playlist-006",
+      "keys": ["B"],
+      "action": "Paint tool",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "B"
+    },
+    {
+      "id": "playlist-007",
+      "keys": ["C"],
+      "action": "Slice tool",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "C"
+    },
+    {
+      "id": "playlist-008",
+      "keys": ["D"],
+      "action": "Delete tool",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "D"
+    },
+    {
+      "id": "playlist-009",
+      "keys": ["E"],
+      "action": "Select tool",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "E"
+    },
+    {
+      "id": "playlist-010",
+      "keys": ["P"],
+      "action": "Draw tool (pencil)",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "P"
+    },
+    {
+      "id": "playlist-011",
+      "keys": ["S"],
+      "action": "Slip edit tool",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "S"
+    },
+    {
+      "id": "playlist-012",
+      "keys": ["T"],
+      "action": "Mute tool",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "T"
+    },
+    {
+      "id": "playlist-013",
+      "keys": ["Y"],
+      "action": "Playback tool",
+      "window": "Playlist",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Y"
+    },
+    {
+      "id": "playlist-014",
+      "keys": ["Z"],
+      "action": "Zoom tool",
+      "window": "Playlist",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Z"
+    },
+    {
+      "id": "playlist-015",
+      "keys": ["Alt"],
+      "action": "Bypass snap",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt"
+    },
+    {
+      "id": "playlist-016",
+      "keys": ["Backspace"],
+      "action": "Toggle Global Snap",
+      "window": "Playlist",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Backspace"
+    },
+    {
+      "id": "playlist-017",
+      "keys": ["Del"],
+      "action": "Delete selected clip/pattern source data",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Del"
+    },
+    {
+      "id": "playlist-018",
+      "keys": [],
+      "action": "Open properties",
+      "window": "Playlist",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Double Left-click on clip/pattern",
+      "mouse": "Double Left-click on clip/pattern"
+    },
+    {
+      "id": "playlist-019",
+      "keys": [],
+      "action": "Activates the Mute tool",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Double Right-Click",
+      "mouse": "Double Right-Click"
+    },
+    {
+      "id": "playlist-020",
+      "keys": ["Home"],
+      "action": "Move playback marker to start",
+      "window": "Playlist",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Home"
+    },
+    {
+      "id": "playlist-021",
+      "keys": ["Insert Key"],
+      "action": "Slice Clip at cursor position",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Insert Key"
+    },
+    {
+      "id": "playlist-022",
+      "keys": [],
+      "action": "Activates the Delete tool",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Right-Click",
+      "mouse": "Right-Click"
+    },
+    {
+      "id": "playlist-023",
+      "keys": ["Alt", "/\\*"],
+      "action": "Jump to Next/Previous song marker",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+/\\*"
+    },
+    {
+      "id": "playlist-024",
+      "keys": ["Alt", "G"],
+      "action": "Ungroup selection",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+G"
+    },
+    {
+      "id": "playlist-025",
+      "keys": ["Alt"],
+      "action": "Grouped Tracks Mute switches - Mute/Unmute all",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Left-Click",
+      "mouse": "Alt + Left-Click"
+    },
+    {
+      "id": "playlist-026",
+      "keys": ["Alt", "M"],
+      "action": "Mute selection",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+M"
+    },
+    {
+      "id": "playlist-027",
+      "keys": ["Alt", "P"],
+      "action": "Open the Picker Panel",
+      "window": "Playlist",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+P"
+    },
+    {
+      "id": "playlist-028",
+      "keys": ["Alt"],
+      "action": "Audition the clip selected",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Right-Click",
+      "mouse": "Alt + Right-Click"
+    },
+    {
+      "id": "playlist-029",
+      "keys": ["Alt", "Right-Shift"],
+      "action": "Engage snap free 'Slice Mode'",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Right-Shift"
+    },
+    {
+      "id": "playlist-030",
+      "keys": ["Alt", "Shift", "M"],
+      "action": "Unmute selection",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Shift+M"
+    },
+    {
+      "id": "playlist-031",
+      "keys": ["Alt", "T"],
+      "action": "Add Time marker",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+T"
+    },
+    {
+      "id": "playlist-032",
+      "keys": ["Ctrl", "A"],
+      "action": "Select All",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+A"
+    },
+    {
+      "id": "playlist-033",
+      "keys": ["Ctrl", "Alt", "C"],
+      "action": "Consolidate selected Clips starting from first Clip",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Alt/Opt+C"
+    },
+    {
+      "id": "playlist-034",
+      "keys": ["Ctrl", "Alt", "G"],
+      "action": "Grid Color",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Alt/Opt+G"
+    },
+    {
+      "id": "playlist-035",
+      "keys": ["Ctrl", "Alt", "Home"],
+      "action": "Toggle Resizing from Left",
+      "window": "Playlist",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Alt/Opt+Home"
+    },
+    {
+      "id": "playlist-036",
+      "keys": ["Ctrl", "Alt", "Shift", "C"],
+      "action": "Consolidate selected Clips from start of Playlist",
+      "window": "Playlist",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Alt/Opt+Shift+C"
+    },
+    {
+      "id": "playlist-037",
+      "keys": ["Ctrl", "B"],
+      "action": "Duplicate selection to the right",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+B"
+    },
+    {
+      "id": "playlist-038",
+      "keys": ["Ctrl", "C"],
+      "action": "Copy selection",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+C"
+    },
+    {
+      "id": "playlist-039",
+      "keys": ["Ctrl", "D"],
+      "action": "Deselect selection",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+D"
+    },
+    {
+      "id": "playlist-040",
+      "keys": ["Ctrl", "Del"],
+      "action": "Delete space according to timeline selection",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Del"
+    },
+    {
+      "id": "playlist-041",
+      "keys": ["Ctrl", "F8"],
+      "action": "Open Project Picker",
+      "window": "Playlist",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+F8"
+    },
+    {
+      "id": "playlist-042",
+      "keys": ["Ctrl", "Ins"],
+      "action": "Add space according to timeline selection",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Ins"
+    },
+    {
+      "id": "playlist-043",
+      "keys": ["Ctrl", "Left-Arrow/Right-Arrow"],
+      "action": "Select time before/after selection",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Left-Arrow/Right-Arrow"
+    },
+    {
+      "id": "playlist-044",
+      "keys": ["Ctrl"],
+      "action": "Select",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Left-click",
+      "mouse": "Ctrl + Left-click"
+    },
+    {
+      "id": "playlist-045",
+      "keys": ["Ctrl", "P"],
+      "action": "Toggle Performance Mode",
+      "window": "Playlist",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+P"
+    },
+    {
+      "id": "playlist-046",
+      "keys": ["Ctrl"],
+      "action": "Zoom on selection",
+      "window": "Playlist",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Right-Click",
+      "mouse": "Ctrl + Right-Click"
+    },
+    {
+      "id": "playlist-047",
+      "keys": ["Ctrl", "Shift"],
+      "action": "Add to selection",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Shift+Left-click",
+      "mouse": "Ctrl + Shift + Left-click"
+    },
+    {
+      "id": "playlist-048",
+      "keys": ["Ctrl", "Shift"],
+      "action": "Zoom to selected Clip",
+      "window": "Playlist",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Shift+Right-Click",
+      "mouse": "Ctrl + Shift + Right-Click"
+    },
+    {
+      "id": "playlist-049",
+      "keys": ["Ctrl", "T"],
+      "action": "Add Time Marker",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+T"
+    },
+    {
+      "id": "playlist-050",
+      "keys": ["Ctrl", "V"],
+      "action": "Paste selection",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+V"
+    },
+    {
+      "id": "playlist-051",
+      "keys": ["Ctrl", "X"],
+      "action": "Cut selection",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+X"
+    },
+    {
+      "id": "playlist-052",
+      "keys": ["Ctrl", "Enter/Cmd", "Return"],
+      "action": "Select time around selection",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl+Enter/Cmd+Return"
+    },
+    {
+      "id": "playlist-053",
+      "keys": ["Left-Shift"],
+      "action": "Change resize mode to ripple editing",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Left-Shift+Left-click",
+      "mouse": "Left-Shift + Left-click"
+    },
+    {
+      "id": "playlist-054",
+      "keys": ["Left-Shift"],
+      "action": "Pan view",
+      "window": "Playlist",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Left-Shift+Right-Click",
+      "mouse": "Left-Shift + Right-Click"
+    },
+    {
+      "id": "playlist-055",
+      "keys": [],
+      "action": "Pan view (hold & drag)",
+      "window": "Playlist",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Middle-Mouse-Click",
+      "mouse": "Middle-Mouse-Click"
+    },
+    {
+      "id": "playlist-056",
+      "keys": [],
+      "action": "Open Playlist Context Tool Menu",
+      "window": "Playlist",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Middle-Mouse-Click+Right-Click",
+      "mouse": "Middle-Mouse-Click + Right-Click"
+    },
+    {
+      "id": "playlist-057",
+      "keys": ["PgUp/PgDown"],
+      "action": "Zoom in/Zoom out",
+      "window": "Playlist",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "PgUp/PgDown"
+    },
+    {
+      "id": "playlist-058",
+      "keys": ["Right-Alt"],
+      "action": "Mute selected",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Right-Alt/Opt+Left-click",
+      "mouse": "Right-Alt + Left-click"
+    },
+    {
+      "id": "playlist-059",
+      "keys": ["Right-Alt"],
+      "action": "Quantize selected",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Right-Alt/Opt+Right-Click",
+      "mouse": "Right-Alt + Right-Click"
+    },
+    {
+      "id": "playlist-060",
+      "keys": ["Right-Alt", "Right-Shift"],
+      "action": "Vertical Slice clip",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Right-Alt/Opt+Right-Shift+Left-click",
+      "mouse": "Right-Alt + Right-Shift + Left-click"
+    },
+    {
+      "id": "playlist-061",
+      "keys": ["Right-Shift"],
+      "action": "Slice clip/pattern",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Right-Shift+Left-click",
+      "mouse": "Right-Shift + Left-click"
+    },
+    {
+      "id": "playlist-062",
+      "keys": ["Right-Shift"],
+      "action": "Slice & delete smallest part",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Right-Shift+Right-Click",
+      "mouse": "Right-Shift + Right-Click"
+    },
+    {
+      "id": "playlist-063",
+      "keys": ["Shift", "0 (zero)"],
+      "action": "Center Playlist to play-head position",
+      "window": "Playlist",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift + 0 (zero)"
+    },
+    {
+      "id": "playlist-064",
+      "keys": ["Shift", "1 to 3"],
+      "action": "Horizontal Zoom levels 1 to 3",
+      "window": "Playlist",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift + 1 to 3"
+    },
+    {
+      "id": "playlist-065",
+      "keys": ["Shift", "4"],
+      "action": "Horizontal Zoom, show all",
+      "window": "Playlist",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift + 4"
+    },
+    {
+      "id": "playlist-066",
+      "keys": ["Shift", "5"],
+      "action": "Zoom to selection",
+      "window": "Playlist",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift + 5"
+    },
+    {
+      "id": "playlist-067",
+      "keys": ["Shift", "6"],
+      "action": "Fit Performance Zone",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift + 6"
+    },
+    {
+      "id": "playlist-068",
+      "keys": ["Shift"],
+      "action": "Re-order Clip Tracks",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift + Mouse-wheel (Track area)",
+      "mouse": "Shift + Mouse-wheel (Track area)"
+    },
+    {
+      "id": "playlist-069",
+      "keys": ["Shift", "Alt"],
+      "action": "Nudge Clip position",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Alt/Opt + Mouse-wheel (on Clips)",
+      "mouse": "Shift + Alt + Mouse-wheel (on Clips)"
+    },
+    {
+      "id": "playlist-070",
+      "keys": ["Shift", "Alt", "T"],
+      "action": "Set a Time Signature",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Alt/Opt+T"
+    },
+    {
+      "id": "playlist-071",
+      "keys": ["Shift", "C"],
+      "action": "Select all Clips by source",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+C"
+    },
+    {
+      "id": "playlist-072",
+      "keys": ["Shift", "G"],
+      "action": "Group selected Clips",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+G"
+    },
+    {
+      "id": "playlist-073",
+      "keys": ["Shift", "I"],
+      "action": "Invert selection",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+I"
+    },
+    {
+      "id": "playlist-074",
+      "keys": ["Shift", "Left-Arrow/Right-Arrow"],
+      "action": "Move selection Left/Right",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Left-Arrow/Right-Arrow"
+    },
+    {
+      "id": "playlist-075",
+      "keys": ["Shift"],
+      "action": "Clone selection",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Left-click (on clip/pattern)",
+      "mouse": "Shift + Left-click (on clip/pattern)"
+    },
+    {
+      "id": "playlist-076",
+      "keys": ["Shift", "M"],
+      "action": "Switch stretch mode",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+M"
+    },
+    {
+      "id": "playlist-077",
+      "keys": ["Shift", "Q"],
+      "action": "Quick quantize Clip start times",
+      "window": "Playlist",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Q"
+    },
+    {
+      "id": "playlist-078",
+      "keys": ["Shift", "Up-Arrow/Down-Arrow"],
+      "action": "Move selection Up/Down",
+      "window": "Playlist",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Up-Arrow/Down-Arrow"
+    },
+    {
+      "id": "piano-roll-001",
+      "keys": ["B"],
+      "action": "Paint tool",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "B"
+    },
+    {
+      "id": "piano-roll-002",
+      "keys": ["C"],
+      "action": "Slice tool",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "C"
+    },
+    {
+      "id": "piano-roll-003",
+      "keys": ["D"],
+      "action": "Delete tool",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "D"
+    },
+    {
+      "id": "piano-roll-004",
+      "keys": ["E"],
+      "action": "Select tool",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "E"
+    },
+    {
+      "id": "piano-roll-005",
+      "keys": ["F"],
+      "action": "Show next property in event lane",
+      "window": "Piano roll",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "F"
+    },
+    {
+      "id": "piano-roll-006",
+      "keys": ["G"],
+      "action": "Select the Channel above",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "G"
+    },
+    {
+      "id": "piano-roll-007",
+      "keys": ["H"],
+      "action": "Select the Channel above with note data",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "H"
+    },
+    {
+      "id": "piano-roll-008",
+      "keys": ["J"],
+      "action": "Select the Channel below with note data",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "J"
+    },
+    {
+      "id": "piano-roll-009",
+      "keys": ["K"],
+      "action": "Select the Channel below",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "K"
+    },
+    {
+      "id": "piano-roll-010",
+      "keys": ["M"],
+      "action": "Keyboard view mode (toggle)",
+      "window": "Piano roll",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "M"
+    },
+    {
+      "id": "piano-roll-011",
+      "keys": ["O"],
+      "action": "Portamento (toggle)",
+      "window": "Piano roll",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "O"
+    },
+    {
+      "id": "piano-roll-012",
+      "keys": ["P"],
+      "action": "Draw tool (pencil)",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "P"
+    },
+    {
+      "id": "piano-roll-013",
+      "keys": ["S"],
+      "action": "Slide note (toggle)",
+      "window": "Piano roll",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "S"
+    },
+    {
+      "id": "piano-roll-014",
+      "keys": ["T"],
+      "action": "Mute tool",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "T"
+    },
+    {
+      "id": "piano-roll-015",
+      "keys": ["Y"],
+      "action": "Playback tool",
+      "window": "Piano roll",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Y"
+    },
+    {
+      "id": "piano-roll-016",
+      "keys": ["Z"],
+      "action": "Zoom tool",
+      "window": "Piano roll",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Z"
+    },
+    {
+      "id": "piano-roll-017",
+      "keys": ["Alt"],
+      "action": "Bypass snap",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt"
+    },
+    {
+      "id": "piano-roll-018",
+      "keys": ["Backspace"],
+      "action": "Global Snap (toggle)",
+      "window": "Piano roll",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Backspace"
+    },
+    {
+      "id": "piano-roll-019",
+      "keys": ["Del"],
+      "action": "Delete selected",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Del"
+    },
+    {
+      "id": "piano-roll-020",
+      "keys": [],
+      "action": "Open note properties",
+      "window": "Piano roll",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Double Left-click on note",
+      "mouse": "Double Left-click on note"
+    },
+    {
+      "id": "piano-roll-021",
+      "keys": [],
+      "action": "Swap to Ghost Channel",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Double Right-Click on Ghost note",
+      "mouse": "Double Right-Click on Ghost note"
+    },
+    {
+      "id": "piano-roll-022",
+      "keys": ["PgUp/PgDown"],
+      "action": "Zoom in/Zoom out",
+      "window": "Piano roll",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "PgUp/PgDown"
+    },
+    {
+      "id": "piano-roll-023",
+      "keys": [],
+      "action": "Delete Selected Note/s",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Right-Click",
+      "mouse": "Right-Click"
+    },
+    {
+      "id": "piano-roll-024",
+      "keys": ["Alt", "A"],
+      "action": "Arpeggiator",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+A"
+    },
+    {
+      "id": "piano-roll-025",
+      "keys": ["Alt", "Arrow keys"],
+      "action": "Nudge position",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Arrow keys"
+    },
+    {
+      "id": "piano-roll-026",
+      "keys": ["Alt", "B"],
+      "action": "View note helpers",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+B"
+    },
+    {
+      "id": "piano-roll-027",
+      "keys": ["Alt", "C"],
+      "action": "Change color of selected note/s",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+C"
+    },
+    {
+      "id": "piano-roll-028",
+      "keys": ["Alt", "E"],
+      "action": "Riff machine",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+E"
+    },
+    {
+      "id": "piano-roll-029",
+      "keys": ["Alt", "F"],
+      "action": "Flam",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+F"
+    },
+    {
+      "id": "piano-roll-030",
+      "keys": ["Alt", "G"],
+      "action": "Ungroup selected notes",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+G"
+    },
+    {
+      "id": "piano-roll-031",
+      "keys": ["Alt", "K"],
+      "action": "Open Limit tool",
+      "window": "Piano roll",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+K"
+    },
+    {
+      "id": "piano-roll-032",
+      "keys": ["Alt", "L"],
+      "action": "Open Articulate tool",
+      "window": "Piano roll",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+L"
+    },
+    {
+      "id": "piano-roll-033",
+      "keys": ["Alt", "M"],
+      "action": "Mute selection",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+M"
+    },
+    {
+      "id": "piano-roll-034",
+      "keys": ["Alt"],
+      "action": "Change selected note property",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Mouse-wheel",
+      "mouse": "Alt + Mouse-wheel"
+    },
+    {
+      "id": "piano-roll-035",
+      "keys": ["Alt", "N"],
+      "action": "Switch waveform helper view",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+N"
+    },
+    {
+      "id": "piano-roll-036",
+      "keys": ["Alt", "O"],
+      "action": "Open LFO tool",
+      "window": "Piano roll",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+O"
+    },
+    {
+      "id": "piano-roll-037",
+      "keys": ["Alt", "Q"],
+      "action": "Quantize",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Q"
+    },
+    {
+      "id": "piano-roll-038",
+      "keys": ["Alt", "R"],
+      "action": "Open Randomize tool",
+      "window": "Piano roll",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+R"
+    },
+    {
+      "id": "piano-roll-039",
+      "keys": ["Alt", "S"],
+      "action": "Open Strum tool",
+      "window": "Piano roll",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+S"
+    },
+    {
+      "id": "piano-roll-040",
+      "keys": ["Alt", "Shift", "M"],
+      "action": "Unmute selection",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Shift+M"
+    },
+    {
+      "id": "piano-roll-041",
+      "keys": ["Alt", "U"],
+      "action": "Open Chop tool",
+      "window": "Piano roll",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+U"
+    },
+    {
+      "id": "piano-roll-042",
+      "keys": ["Alt", "V"],
+      "action": "Ghost Channels ON/OFF",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+V"
+    },
+    {
+      "id": "piano-roll-043",
+      "keys": ["Alt", "W"],
+      "action": "Open Claw Machine tool",
+      "window": "Piano roll",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+W"
+    },
+    {
+      "id": "piano-roll-044",
+      "keys": ["Alt", "X"],
+      "action": "Open Scale Levels tool",
+      "window": "Piano roll",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+X"
+    },
+    {
+      "id": "piano-roll-045",
+      "keys": ["Alt", "Y"],
+      "action": "Open Score Flipper tool",
+      "window": "Piano roll",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Y"
+    },
+    {
+      "id": "piano-roll-046",
+      "keys": ["Ctrl", "A"],
+      "action": "Select All",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+A"
+    },
+    {
+      "id": "piano-roll-047",
+      "keys": ["Ctrl", "Alt", "G"],
+      "action": "Grid Color",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Alt/Opt+G"
+    },
+    {
+      "id": "piano-roll-048",
+      "keys": ["Ctrl", "Alt", "Home"],
+      "action": "Allow resizing from left",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Alt/Opt+Home"
+    },
+    {
+      "id": "piano-roll-049",
+      "keys": ["Ctrl", "B"],
+      "action": "Duplicate selection to right",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+B"
+    },
+    {
+      "id": "piano-roll-050",
+      "keys": ["Ctrl", "C"],
+      "action": "Copy selection",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+C"
+    },
+    {
+      "id": "piano-roll-051",
+      "keys": ["Ctrl", "D"],
+      "action": "Deselect selection",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+D"
+    },
+    {
+      "id": "piano-roll-052",
+      "keys": ["Ctrl", "Delete"],
+      "action": "Delete space equal to selection",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Delete"
+    },
+    {
+      "id": "piano-roll-053",
+      "keys": ["Ctrl", "G"],
+      "action": "Glue selected notes",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+G"
+    },
+    {
+      "id": "piano-roll-054",
+      "keys": ["Ctrl", "I"],
+      "action": "Insert current controller value",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+I"
+    },
+    {
+      "id": "piano-roll-055",
+      "keys": ["Ctrl", "Insert"],
+      "action": "Insert space equal to selection",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Insert"
+    },
+    {
+      "id": "piano-roll-056",
+      "keys": ["Ctrl", "L"],
+      "action": "Quick legato",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+L"
+    },
+    {
+      "id": "piano-roll-057",
+      "keys": ["Ctrl", "Left-Arrow/Right-Arrow"],
+      "action": "Select time before or after selection",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Left-Arrow/Right-Arrow"
+    },
+    {
+      "id": "piano-roll-058",
+      "keys": ["Ctrl"],
+      "action": "Select",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Left-click",
+      "mouse": "Ctrl + Left-click"
+    },
+    {
+      "id": "piano-roll-059",
+      "keys": ["Ctrl", "M"],
+      "action": "Import MIDI file",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+M"
+    },
+    {
+      "id": "piano-roll-060",
+      "keys": ["Ctrl", "Opt", "Q"],
+      "action": "Quick Quantize",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Opt+Q"
+    },
+    {
+      "id": "piano-roll-061",
+      "keys": ["Ctrl", "Return"],
+      "action": "Select time around selection",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Return"
+    },
+    {
+      "id": "piano-roll-062",
+      "keys": ["Ctrl"],
+      "action": "Zoom on selection",
+      "window": "Piano roll",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Right-Click",
+      "mouse": "Ctrl + Right-Click"
+    },
+    {
+      "id": "piano-roll-063",
+      "keys": ["Ctrl", "Shift"],
+      "action": "Add to selection",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Shift+Left-click",
+      "mouse": "Ctrl + Shift + Left-click"
+    },
+    {
+      "id": "piano-roll-064",
+      "keys": ["Ctrl", "U"],
+      "action": "Quick Chop",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+U"
+    },
+    {
+      "id": "piano-roll-065",
+      "keys": ["Ctrl", "Up-Arrow/Down-Arrow"],
+      "action": "Transpose selection 1 Octave",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Up-Arrow/Down-Arrow"
+    },
+    {
+      "id": "piano-roll-066",
+      "keys": ["Ctrl", "V"],
+      "action": "Paste selection",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+V"
+    },
+    {
+      "id": "piano-roll-067",
+      "keys": ["Ctrl", "X"],
+      "action": "Cut selection",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+X"
+    },
+    {
+      "id": "piano-roll-068",
+      "keys": ["Draw tool", "Shift"],
+      "action": "Extend note length",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Draw tool + Shift"
+    },
+    {
+      "id": "piano-roll-069",
+      "keys": ["Left-Alt"],
+      "action": "Audio preview",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Left-Alt/Opt+Right-Click",
+      "mouse": "Left-Alt + Right-Click"
+    },
+    {
+      "id": "piano-roll-070",
+      "keys": ["Left-Shift"],
+      "action": "Add and resize notes",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Left-Shift+Left-click",
+      "mouse": "Left-Shift + Left-click"
+    },
+    {
+      "id": "piano-roll-071",
+      "keys": ["Left-Shift"],
+      "action": "Pan view",
+      "window": "Piano roll",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Left-Shift+Right-Click",
+      "mouse": "Left-Shift + Right-Click"
+    },
+    {
+      "id": "piano-roll-072",
+      "keys": [],
+      "action": "Pan view (hold & drag)",
+      "window": "Piano roll",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Middle-Mouse-Click",
+      "mouse": "Middle-Mouse-Click"
+    },
+    {
+      "id": "piano-roll-073",
+      "keys": [],
+      "action": "Open Piano roll Context Tool Menu",
+      "window": "Piano roll",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Middle-Mouse-Click+Right-Click",
+      "mouse": "Middle-Mouse-Click + Right-Click"
+    },
+    {
+      "id": "piano-roll-074",
+      "keys": ["Right-Alt"],
+      "action": "Quantize selected",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Right-Alt/Opt+Right-Click",
+      "mouse": "Right-Alt + Right-Click"
+    },
+    {
+      "id": "piano-roll-075",
+      "keys": ["Right-Shift"],
+      "action": "Slice notes",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Right-Shift+Left-click",
+      "mouse": "Right-Shift + Left-click"
+    },
+    {
+      "id": "piano-roll-076",
+      "keys": ["Right-Shift"],
+      "action": "Slice notes & delete smallest part",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Right-Shift+Right-Click",
+      "mouse": "Right-Shift + Right-Click"
+    },
+    {
+      "id": "piano-roll-077",
+      "keys": ["Shift", "0 (zero)"],
+      "action": "Center Playlist to play-head position",
+      "window": "Piano roll",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift + 0 (zero)"
+    },
+    {
+      "id": "piano-roll-078",
+      "keys": ["Shift", "1 to 3"],
+      "action": "Horizontal Zoom levels 1 to 3",
+      "window": "Piano roll",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift + 1 to 3"
+    },
+    {
+      "id": "piano-roll-079",
+      "keys": ["Shift", "4"],
+      "action": "Horizontal Zoom, show all",
+      "window": "Piano roll",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift + 4"
+    },
+    {
+      "id": "piano-roll-080",
+      "keys": ["Shift", "5"],
+      "action": "Zoom to selection",
+      "window": "Piano roll",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift + 5"
+    },
+    {
+      "id": "piano-roll-081",
+      "keys": ["Shift"],
+      "action": "Re-order Clip Tracks",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift + Mouse-wheel (Track area)",
+      "mouse": "Shift + Mouse-wheel (Track area)"
+    },
+    {
+      "id": "piano-roll-082",
+      "keys": ["Shift", "Alt"],
+      "action": "Nudge notes on mouse-over",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Alt/Opt + Mouse-wheel (On notes)",
+      "mouse": "Shift + Alt + Mouse-wheel (On notes)"
+    },
+    {
+      "id": "piano-roll-083",
+      "keys": ["Shift", "Alt"],
+      "action": "Nudge Clip position",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Alt/Opt+Mouse-wheel (on Clips)",
+      "mouse": "Shift + Alt + Mouse-wheel (on Clips)"
+    },
+    {
+      "id": "piano-roll-084",
+      "keys": ["Shift", "Alt", "T"],
+      "action": "Set a Time Signature",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Alt/Opt+T"
+    },
+    {
+      "id": "piano-roll-085",
+      "keys": ["Shift", "C"],
+      "action": "Select by color",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+C"
+    },
+    {
+      "id": "piano-roll-086",
+      "keys": ["Shift", "Ctrl", "V"],
+      "action": "Paste from MIDI clipboard",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Ctrl/Cmd+V"
+    },
+    {
+      "id": "piano-roll-087",
+      "keys": ["Shift", "D"],
+      "action": "Discard selected note lengths",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+D"
+    },
+    {
+      "id": "piano-roll-088",
+      "keys": ["Shift", "F"],
+      "action": "Cycle through note properties",
+      "window": "Piano roll",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+F"
+    },
+    {
+      "id": "piano-roll-089",
+      "keys": ["Shift", "G"],
+      "action": "Group selected",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+G"
+    },
+    {
+      "id": "piano-roll-090",
+      "keys": ["Shift", "H"],
+      "action": "Select next Channel with notes",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+H"
+    },
+    {
+      "id": "piano-roll-091",
+      "keys": ["Shift", "I"],
+      "action": "Invert selection",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+I"
+    },
+    {
+      "id": "piano-roll-092",
+      "keys": ["Shift", "K"],
+      "action": "Select the next Channel",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+K"
+    },
+    {
+      "id": "piano-roll-093",
+      "keys": ["Shift", "L-Arrow/R-Arrow"],
+      "action": "Move selection Left/Right",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+L-Arrow/R-Arrow"
+    },
+    {
+      "id": "piano-roll-094",
+      "keys": ["Shift"],
+      "action": "Clone selection",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+L-Click",
+      "mouse": "Shift + L-Click"
+    },
+    {
+      "id": "piano-roll-095",
+      "keys": ["Shift", "M"],
+      "action": "Select groups of notes at random",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+M"
+    },
+    {
+      "id": "piano-roll-096",
+      "keys": ["Shift", "N"],
+      "action": "Turn off selected chord",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+N"
+    },
+    {
+      "id": "piano-roll-097",
+      "keys": ["Shift", "R"],
+      "action": "Select at random",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+R"
+    },
+    {
+      "id": "piano-roll-098",
+      "keys": ["Shift", "Up/Down-Arrow"],
+      "action": "Move selection Up/Down",
+      "window": "Piano roll",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Up/Down-Arrow"
+    },
+    {
+      "id": "mixer-001",
+      "keys": ["S"],
+      "action": "Solo Current track",
+      "window": "Mixer",
+      "task": "mixing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "S"
+    },
+    {
+      "id": "mixer-002",
+      "keys": ["Alt", "L"],
+      "action": "Select the Channels Linked to the selected mixer track",
+      "window": "Mixer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+L"
+    },
+    {
+      "id": "mixer-003",
+      "keys": ["Alt", "Left-Arrow/Right-Arrow"],
+      "action": "Move selected mixer track/s Left/Right",
+      "window": "Mixer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Left-Arrow/Right-Arrow"
+    },
+    {
+      "id": "mixer-004",
+      "keys": ["Alt", "R"],
+      "action": "Render Armed tracks to .wav",
+      "window": "Mixer",
+      "task": "mixing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+R"
+    },
+    {
+      "id": "mixer-005",
+      "keys": ["Alt", "S"],
+      "action": "Alt Solo - Activate Current track and all tracks Routed TO/FROM It",
+      "window": "Mixer",
+      "task": "mixing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+S"
+    },
+    {
+      "id": "mixer-006",
+      "keys": ["Alt", "W"],
+      "action": "Toggle Peak-meter 'Wave' view",
+      "window": "Mixer",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+W"
+    },
+    {
+      "id": "mixer-007",
+      "keys": ["Ctrl", "A"],
+      "action": "Select all mixer tracks",
+      "window": "Mixer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+A"
+    },
+    {
+      "id": "mixer-008",
+      "keys": ["Ctrl", "L"],
+      "action": "Link selected Channels to selected mixer track",
+      "window": "Mixer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+L"
+    },
+    {
+      "id": "mixer-009",
+      "keys": ["Ctrl", "Shift"],
+      "action": "Select multiple mixer tracks",
+      "window": "Mixer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Shift+Left-Click",
+      "mouse": "Ctrl + Shift + Left-Click"
+    },
+    {
+      "id": "mixer-010",
+      "keys": ["Ctrl", "Shift", "S"],
+      "action": "Save Mixer track state",
+      "window": "Mixer",
+      "task": "file",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl/Cmd+Shift+S"
+    },
+    {
+      "id": "mixer-011",
+      "keys": ["Ctrl", "Enter/Ctrl", "Return"],
+      "action": "Show/hide the mixer track properties",
+      "window": "Mixer",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl+Enter/Ctrl+Return"
+    },
+    {
+      "id": "mixer-012",
+      "keys": ["F2"],
+      "action": "Rename selected mixer track",
+      "window": "Mixer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "F2"
+    },
+    {
+      "id": "mixer-013",
+      "keys": ["Shift"],
+      "action": "Move selected mixer track/s Left/Right",
+      "window": "Mixer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift + mouse-wheel",
+      "mouse": "Shift + mouse-wheel"
+    },
+    {
+      "id": "mixer-014",
+      "keys": ["Shift", "Ctrl", "L"],
+      "action": "Link selected Channels STARTING From selected mixer track",
+      "window": "Mixer",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Ctrl/Cmd+L"
+    },
+    {
+      "id": "browser-001",
+      "keys": ["Enter/Return"],
+      "action": "Replace channel with item from Browser",
+      "window": "Browser",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Enter/Return"
+    },
+    {
+      "id": "browser-002",
+      "keys": ["Ctrl", "Alt"],
+      "action": "Replace channel with item from Browser",
+      "window": "Browser",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Ctrl + Alt + Click",
+      "mouse": "Ctrl + Alt + Click"
+    },
+    {
+      "id": "browser-003",
+      "keys": [],
+      "action": "Start playback from cursor position",
+      "window": "Browser",
+      "task": "playback",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Right-Click/Shift+Left-Click",
+      "mouse": "Right-Click/Shift + Left-Click"
+    },
+    {
+      "id": "browser-004",
+      "keys": ["Shift", "Arrow Up/Down"],
+      "action": "Step through items with preview",
+      "window": "Browser",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Arrow Up/Down"
+    },
+    {
+      "id": "browser-005",
+      "keys": ["Shift"],
+      "action": "Select multiple items in Browser",
+      "window": "Browser",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Shift+Left-Click",
+      "mouse": "Shift + Left-Click"
+    },
+    {
+      "id": "miscellaneous-001",
+      "keys": ["F3"],
+      "action": "Open tool selector for active window",
+      "window": "Miscellaneous",
+      "task": "view",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "F3"
+    },
+    {
+      "id": "miscellaneous-002",
+      "keys": [],
+      "action": "Multi-select menu options",
+      "window": "Miscellaneous",
+      "task": "navigation",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Right-Click",
+      "mouse": "Right-Click"
+    },
+    {
+      "id": "miscellaneous-003",
+      "keys": ["Alt", "Ctrl", "Space"],
+      "action": "Add a long space when entering text",
+      "window": "Miscellaneous",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Ctrl/Cmd+Space"
+    },
+    {
+      "id": "miscellaneous-004",
+      "keys": ["Alt", "Number-Pad 2-6"],
+      "action": "Change octave of typing keyboard",
+      "window": "Miscellaneous",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Number-Pad 2-6"
+    },
+    {
+      "id": "miscellaneous-005",
+      "keys": ["Alt", "Shift", "Space"],
+      "action": "Add a short space when entering text",
+      "window": "Miscellaneous",
+      "task": "editing",
+      "source": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm",
+      "raw": "Alt/Opt+Shift+Space"
+    }
+  ]
+}

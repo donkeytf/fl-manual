@@ -2,16 +2,21 @@
 // Every entry must cite the Image-Line online manual page it came from (spec.md section 8).
 import { z } from 'astro/zod';
 
-export const MANUAL_BASE = 'https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/';
+export const MANUAL_BASE =
+  'https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/';
 
 export const SHORTCUT_WINDOWS = [
   'Global',
-  'Channel rack',
-  'Piano roll',
+  'Window Navigation',
+  'File',
+  'Pattern Selector',
+  'Channel Rack & Step Sequencer',
   'Playlist',
+  'Piano roll',
   'Mixer',
   'Browser',
-  'Other',
+  'Record/Playback/Transport',
+  'Miscellaneous',
 ] as const;
 
 export const SHORTCUT_TASKS = [
@@ -36,9 +41,12 @@ export const shortcutEntrySchema = z
     task: z.enum(SHORTCUT_TASKS),
     /** Online manual page this entry was taken from. */
     source: z.url().refine((u) => u.startsWith(MANUAL_BASE), {
-      message: 'source must be a page of the Image-Line FL Studio online manual',
+      message:
+        'source must be a page of the Image-Line FL Studio online manual',
     }),
     note: z.string().min(1).optional(),
+    /** The key text exactly as written on the manual page (Ctrl/Cmd and Alt/Opt forms). */
+    raw: z.string().min(1).optional(),
   })
   .refine((v) => v.keys.length > 0 || v.mouse !== undefined, {
     message: 'an entry needs keys or a mouse modifier',
@@ -46,9 +54,12 @@ export const shortcutEntrySchema = z
 
 export const shortcutsFileSchema = z
   .object({ entries: z.array(shortcutEntrySchema) })
-  .refine((f) => new Set(f.entries.map((x) => x.id)).size === f.entries.length, {
-    message: 'entry ids must be unique',
-  });
+  .refine(
+    (f) => new Set(f.entries.map((x) => x.id)).size === f.entries.length,
+    {
+      message: 'entry ids must be unique',
+    },
+  );
 
 export type ShortcutEntry = z.infer<typeof shortcutEntrySchema>;
 export type ShortcutWindow = ShortcutEntry['window'];
