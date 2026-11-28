@@ -1,0 +1,27 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+
+const data = Astro.locals.starlightRoute.entry.data;
+const isDraftGuide = data.type === 'tool-guide' && data.verifiedInFL === false;
+---
+
+<Default {...Astro.props}><slot /></Default>
+{
+  isDraftGuide && (
+    <aside class="draft-banner" role="note" aria-label="Draft status">
+      <strong>Draft — not yet verified in FL.</strong> The owner has not signed
+      off this guide (<code>verifiedInFL: false</code>). Treat details as
+      unconfirmed.
+    </aside>
+  )
+}
+
+<style>
+  .draft-banner {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    border-inline-start: 0.25rem solid var(--sl-color-orange);
+    background-color: var(--sl-color-orange-low);
+    color: var(--sl-color-text);
+  }
+</style>
