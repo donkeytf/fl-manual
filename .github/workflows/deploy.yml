@@ -1,0 +1,43 @@
+# GitHub Pages deploy for the Astro build.
+#
+# GATED: this workflow stays disabled until the repo goes public (task 12.1).
+# To enable: set repository variable PAGES_ENABLED=true and enable Pages
+# (Settings > Pages > Source: GitHub Actions). Until then it only runs via
+# manual workflow_dispatch, and the job is skipped unless PAGES_ENABLED is true.
+#
+# NOTE: at that time Astro `site` / `base` must be set in astro.config.mjs
+# for Pages (e.g. site: https://<owner>.github.io, base: /<repo>).
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.PAGES_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
