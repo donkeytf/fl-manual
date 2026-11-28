@@ -1,0 +1,260 @@
+---
+title: Convolution and impulse responses
+description: How a convolution reverb works, built up from one click (impulse responses, echoes, rooms, reverb tails, pre-delay, IR length versus CPU and latency, and creative IRs), with live demos.
+type: concept
+whyItMatters: Convolution is the idea behind every "load an IR" plugin, and behind a lot of reverb and speaker or room modelling. Once you see that an impulse response is just a recording of what a space does to one click, the controls (pre-delay, length, wet/dry) stop being mysterious, and you can tell which ones cost CPU and which do not.
+demos:
+  - impulse-click
+  - copies
+  - echo
+  - room
+  - reverb-tail
+  - pre-delay
+  - ir-length
+  - creative-irs
+  - draw-your-own
+  - playground
+glossary:
+  - impulse-response
+  - convolution
+  - early-reflections
+  - reverb-tail
+  - rt60
+  - pre-delay
+  - wet-dry-mix
+  - fft
+  - latency
+  - partitioned-convolution
+  - loudness-matching
+  - dbfs
+---
+
+import Term from '../../../components/Term.astro';
+import ConvolutionViz from '../../../components/convolution/ConvolutionViz.tsx';
+import ConvolutionLab from '../../../components/convolution/ConvolutionLab.tsx';
+
+A convolution reverb sounds like a real room because it is built from a recording of a real room. This lesson builds that idea up from a single click, one idea per section. Every section has a demo and a "try this".
+
+**How the audio demos work.** Nothing plays until you press **Play**. The sound is your own music: the dry lead vocal from Song B (150 bpm) or the drums and kick from Song A (140 bpm). They are never played together. The impulse responses (IRs) are generated in your browser by the maths in this lesson; no IR files are loaded. Everything goes through a safety limiter at −1 dBFS and a master volume (starts at −12 dB). The **Hearing: A / B** button compares the original with the convolved sound, and is <Term id="loudness-matching">loudness matched</Term> so the louder one does not win just by being louder.
+
+## 1. The impulse response: what comes back from one click
+
+Clap your hands once in an empty hall and listen. The echoing sound that follows is how that hall treats a single, very short sound. That sound is the hall's <Term id="impulse-response">impulse response</Term>. A digital "click" is one sample of value 1 with silence around it, the shortest sound there is.
+
+The key idea: if you know what a system does to one click, you know what it does to every sound, because any sound is just a long string of clicks of different sizes. The next section shows how.
+
+<ConvolutionViz mode="impulse" client:visible />
+
+The top row is the input: one click at sample 0. The second row is the impulse response (the system). The bottom row is the output. Feeding a click in returns the impulse response itself.
+
+:::tip[Try this]
+Switch the impulse response between "Single impulse", "Echo" and "Smear". With "Single impulse" the output is the same click you put in: this system does nothing. With "Echo" the output is the click plus a quieter click 3 samples later. What you see in the bottom row is always the same as the second row.
+:::
+
+## 2. Convolution: every sample triggers a scaled copy
+
+Real sounds are not one click. A sound is thousands of samples per second, each with its own size. <Term id="convolution">Convolution</Term> says: **every input sample triggers a copy of the impulse response, scaled by that sample's value and starting at that sample's position. The output is all the copies added up.**
+
+<ConvolutionViz mode="copies" client:visible />
+
+Sample 0 (value 1) starts a full-size copy at 0. Sample 2 (value 0.5) starts a half-size copy at 2. The output is the sum. If the input has N samples and the impulse response has M, the output has N + M − 1 samples: the last input sample still has a whole copy to play out.
+
+:::tip[Try this]
+Drag "Samples processed" from 0 up to 8 and watch the copies appear one at a time. Then click an input sample to change it (0, 1, 0.5 or −0.5) and see its copy change size, or flip upside down for −0.5. Finally set the impulse response to "Single impulse": every copy is a single click, so the output equals the input.
+:::
+
+<details>
+<summary>Deep dive: the formula</summary>
+
+The picture above is this sum, where x is the input, h is the impulse response and y is the output:
+
+```text
+y[n] = x[0]·h[n] + x[1]·h[n − 1] + x[2]·h[n − 2] + …
+     = sum over k of x[k] · h[n − k]
+```
+
+Two facts make convolution so useful. It is **linear**: a sound twice as loud gives an output twice as loud, and the output of two sounds played together is the two outputs added. It is **time-invariant**: the same click gives the same response whenever it happens. The lesson's tests check these properties, plus that a single impulse of value 1 changes nothing and that an impulse N samples late delays the sound by N samples.
+
+Done this way, with the loop above, the work is one multiply-add per pair of (input sample, IR sample). That is the cost problem in section 7.
+
+</details>
+
+## 3. An echo is the simplest impulse response
+
+An impulse response that is just a few clicks is an echo. One click at the start (the direct sound), then a quieter click a little later (the echo), then a quieter one again. Convolving with it plays the sound, then a copy of it after the delay time, and so on. The delay in samples is `time × sample rate`, so 250 ms at 44,100 samples per second is 11,025 samples.
+
+<ConvolutionLab
+  id="echo"
+  client:visible
+  kinds={['echo']}
+  controls={['delay', 'repeats', 'feedback']}
+  initial={{ delayMs: 215, repeats: 3, feedback: 0.5 }}
+  defaultSource="drums-a"
+  defaultMix={0.5}
+/>
+
+:::tip[Try this]
+With the drums selected (Song A, 140 bpm) an eighth note is 60 ÷ 140 ÷ 2 = 0.2143 s. The delay is already at 215 ms, so the echoes land on the groove. Press Play, then change the delay and hear the echoes drift off the beat. Switch the source to the lead vocal (Song B, 150 bpm): an eighth note is now exactly 200 ms. Set the delay to 200 and compare the two.
+:::
+
+## 4. A room is lots of echoes
+
+A room is the same idea with many more clicks. The sound goes straight to your ear (the direct sound) and also bounces off the walls, floor and ceiling first. The first few bounces arrive as separate, clearly timed copies: the <Term id="early-reflections">early reflections</Term>. They are how the ear judges how big the space is. Later the bounces pile up into a smooth wash (next section).
+
+The pattern in the demo (about 11 reflections over 68 ms, alternating polarity, falling in level) is made up for this lesson. It is not measured from a real room.
+
+<ConvolutionLab
+  id="room"
+  client:visible
+  kinds={['room']}
+  controls={['roomSize']}
+  initial={{ roomSize: 1, rt60: 0.35, damping: 0.5 }}
+  defaultSource="vocal-b"
+  defaultMix={0.4}
+/>
+
+:::tip[Try this]
+Press Play on the vocal and drag "Room size" from 0.5× to 3×. Watch the spikes in the picture spread out in time and listen to the space getting larger. Then switch the source to the drums and compare: the same room, a different sound.
+:::
+
+## 5. The reverb tail and RT60
+
+After the early reflections there are far too many bounces to hear individually. They blur into a <Term id="reverb-tail">reverb tail</Term>: in the IR it looks like noise under a steadily falling envelope. How long it takes to die away is the <Term id="rt60">RT60</Term>: the time for the level to fall by 60 dB.
+
+The demo makes the tail with noise multiplied by an envelope that is exactly 60 dB down at the RT60 you set. The figure under the picture is measured from the finished IR (by integrating its energy backwards), so you can check the setting really did what it says. Damping rounds off the highs in the tail: real tails usually get darker as they fade, because the air and soft surfaces absorb highs.
+
+<ConvolutionLab
+  id="reverb-tail"
+  client:visible
+  kinds={['tail']}
+  controls={['rt60', 'damping']}
+  initial={{ rt60: 1.5, damping: 0.4, preDelayMs: 0 }}
+  defaultSource="drums-a"
+  defaultMix={0.35}
+  showRt60
+/>
+
+:::tip[Try this]
+Set RT60 to 0.3 s and play the drums: a tight, small space. Set it to 3 s: the snare now rings across the next beats. Compare the "measured RT60" line with the slider. Then raise Damping and hear the tail get darker without getting longer.
+:::
+
+## 6. Pre-delay: keep the front of the sound clean
+
+<Term id="pre-delay">Pre-delay</Term> is silence added before the tail starts.
+The dry sound arrives alone first, and the reverb begins a moment later. On a
+vocal this often keeps the words clear: the consonants are not smeared by reverb
+that starts at the same instant.
+
+<ConvolutionLab
+  id="pre-delay"
+  client:visible
+  kinds={['room']}
+  controls={['preDelay', 'rt60']}
+  initial={{ roomSize: 1, rt60: 1.8, damping: 0.5, preDelayMs: 0 }}
+  defaultSource="vocal-b"
+  defaultMix={0.45}
+/>
+
+:::tip[Try this]
+Play the vocal with pre-delay at 0 ms, then drag it up to about 50 ms. In the IR picture the whole room moves right and a gap opens at the start. Listen to the front of each phrase get clearer. Keep going to 150 ms: it starts to sound like a separate echo, not a space. The <Term id="wet-dry-mix">wet/dry mix</Term> slider also matters: pre-delay is easiest to hear at a higher wet level.
+:::
+
+## 7. IR length, CPU and latency
+
+A longer IR means a longer tail, and also more work. Done directly (section 2), every output sample needs one multiply-add per IR sample. A 0.5 s IR at 44,100 Hz is 22,050 samples, so about 0.97 billion multiply-adds per second. A 4 s IR needs about 7.8 billion. Cost grows in step with length.
+
+<ConvolutionLab
+  id="ir-length"
+  client:visible
+  kinds={['tail']}
+  controls={['rt60', 'maxLength']}
+  initial={{ rt60: 3.5, maxLength: 4, damping: 0.3 }}
+  defaultSource="vocal-b"
+  defaultMix={0.4}
+  showCost
+/>
+
+:::tip[Try this]
+With RT60 at 3.5 s, drag "IR length (cut off)" down from 4 s to 1 s. Watch the cost figure fall and the tail get chopped off (it is faded out over its last 20 ms, so it does not click). In a real convolver, shortening the IR is the first thing to try when a reverb costs too much CPU. Which part of the tail would you miss most?
+:::
+
+Practical convolvers, including the browser's built-in one used in these demos, avoid the slow loop and use the <Term id="fft">FFT</Term> instead. The <Term id="latency">latency</Term> side is a separate trade-off.
+
+<details>
+<summary>Deep dive: FFT and partitioned convolution</summary>
+
+**FFT convolution.** Convolving two signals in the time domain is the same as multiplying their spectra, point by point, in the frequency domain. The FFT turns samples into a spectrum and back in about N·log N steps instead of N². For a long IR this is a huge saving.
+
+**Why the naive version has latency.** An FFT works on a block. If you convolve with one block as long as the whole input plus the IR, you cannot start until all the input has been recorded. For live use you need to work on short blocks, and a block of B samples cannot be output until all B have arrived: that is latency of at least B samples.
+
+**Partitioned convolution.** The fix is to cut the IR into pieces (partitions), take the FFT of each piece once, and then, for every short block of input, multiply its spectrum by each piece's spectrum and add the results with the right delays. The block size, not the IR length, sets the latency. The cost is more spectrum multiplications as the IR gets longer. Some designs use short pieces first and longer pieces later, so the first part of the tail comes quickly while the rest uses bigger, cheaper FFTs. This is the general idea; how any particular plugin splits things up is not covered here.
+
+**What it means in practice.** Length mostly costs CPU. Latency is mostly set by the processing block size, not the IR length, so a long IR does not by itself mean a long delay. A convolution plugin that offers a quality or buffer setting is usually trading CPU against latency.
+
+</details>
+
+## 8. Creative IRs
+
+Nothing says an IR has to be a room. An IR is any sound you convolve with, and the output is "your sound, played through that sound". Three ideas to try, all generated in the demo:
+
+- **Reversed tail.** Play a reverb tail backwards and it swells up to the hit instead of fading after it. This is the classic "reverse reverb" sound.
+- **Tuned comb.** A row of evenly spaced, decaying clicks is an echo so fast the repeats blur into a pitch. The spacing sets the pitch: 220 Hz repeats every 1/220 s. The sound now rings at that note.
+- **Anything else.** A recorded clap, a metal plate or a short sample can be loaded as an IR in convolution plugins (what Fruity Convolver supports is on the tool guide, once it is sourced). The result is the sound of playing your material through that object.
+
+<ConvolutionLab
+  id="creative-irs"
+  client:visible
+  kinds={['reverse', 'comb']}
+  controls={['rt60', 'damping', 'comb', 'feedback']}
+  initial={{
+    kind: 'reverse',
+    rt60: 1.2,
+    damping: 0.4,
+    combHz: 220,
+    feedback: 0.8,
+  }}
+  defaultSource="drums-a"
+  defaultMix={0.5}
+/>
+
+:::tip[Try this]
+Choose "Reversed tail" and play the drums: each hit is preceded by a swell. Switch to "Tuned comb" and sweep "Pitch": the drums ring at the note you choose. The comb rings loudly at its pitch, so keep an eye on the safety limiter note and the master volume.
+:::
+
+### Draw your own
+
+Every spike in an IR is one echo. Draw some and you have built a convolution effect by hand. Click or drag in the drawing area to set the height of each spike; a spike below the line flips the sound upside down. Taps are 10 ms apart.
+
+<ConvolutionLab
+  id="draw-your-own"
+  client:visible
+  kinds={['drawn']}
+  defaultSource="kick-a"
+  defaultMix={0.6}
+/>
+
+:::tip[Try this]
+Press Play on the kick and load "Decaying flutter": the kick turns into a fast burst of its own copies. Then clear it and draw three spikes yourself, spaced the same distance apart: you have made a rhythmic echo, exactly like section 3.
+:::
+
+## Playground
+
+Everything together. Pick any kind of IR, shape it, change the source and the wet/dry mix, and compare with the A/B button.
+
+<ConvolutionLab
+  id="playground"
+  client:visible
+  kinds={['identity', 'echo', 'room', 'tail', 'reverse', 'comb', 'drawn']}
+  initial={{ kind: 'room', rt60: 1.4, damping: 0.4, roomSize: 1 }}
+  defaultSource="vocal-b"
+  defaultMix={0.4}
+  showCost
+/>
+
+:::tip[Try this]
+Pick a goal and get there by ear: a tight room for the drums, a long dark hall for the vocal with enough pre-delay to keep the words clear, a slap echo timed to 150 bpm, a pitched ring on the kick. Then press the A/B button and check you actually improved it, not just made it bigger.
+:::
+
+## Where to next
+
+To see which control in Fruity Convolver does what, go to the [Fruity Convolver guide](../../tool-guides/fruity-convolver/). It is a skeleton: it lists which concepts from this lesson need to be mapped to controls, and says plainly that the mapping is still waiting for the manual.

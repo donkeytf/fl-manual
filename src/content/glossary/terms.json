@@ -114,5 +114,83 @@
     "term": "Transient",
     "short": "The short, sharp burst at the start of a sound, such as the hit of a drum or the pluck of a string.",
     "seeAlso": ["attack", "peak"]
+  },
+  {
+    "id": "impulse-response",
+    "term": "Impulse response",
+    "short": "The sound a system gives back when you feed it one single, very short click (an impulse). It is a complete fingerprint of what that system does to any sound, whether the system is a room, a speaker or a filter.",
+    "long": "Record a room after a clap or a starter pistol and you have captured its impulse response. Convolving any other sound with that recording makes the sound seem to be played in that room.",
+    "seeAlso": ["convolution", "early-reflections", "reverb-tail", "rt60"],
+    "lesson": "/concepts/convolution/"
+  },
+  {
+    "id": "convolution",
+    "term": "Convolution",
+    "short": "Applying an impulse response to a sound: every sample of the sound triggers a copy of the impulse response, scaled by that sample, and all the copies are added together.",
+    "long": "If the sound has N samples and the impulse response has M samples, the result has N + M - 1 samples. Convolving with a single-sample impulse of value 1 changes nothing; convolving with an impulse that comes N samples late just delays the sound by N samples.",
+    "seeAlso": ["impulse-response", "fft", "partitioned-convolution"],
+    "lesson": "/concepts/convolution/"
+  },
+  {
+    "id": "early-reflections",
+    "term": "Early reflections",
+    "short": "The first distinct echoes of a sound off the walls, floor and ceiling of a room, arriving within roughly the first 50 to 100 milliseconds after the direct sound.",
+    "long": "They are what tells the ear how big the space is and where the source sits in it, before the dense wash of the reverb tail takes over.",
+    "seeAlso": ["reverb-tail", "pre-delay", "impulse-response"],
+    "lesson": "/concepts/convolution/"
+  },
+  {
+    "id": "reverb-tail",
+    "term": "Reverb tail",
+    "short": "The dense, smooth fade-out of a sound in a space, made of so many overlapping reflections that they can no longer be heard as separate echoes.",
+    "long": "Its length is usually described by the RT60. In an impulse response it looks like noise under a steadily falling envelope.",
+    "seeAlso": ["rt60", "early-reflections", "impulse-response"],
+    "lesson": "/concepts/convolution/"
+  },
+  {
+    "id": "rt60",
+    "term": "RT60",
+    "short": "The time a reverb tail takes to fall by 60 dB. It is the standard measure of how long a space rings.",
+    "long": "Small rooms are often a few tenths of a second; large halls can be several seconds. A fall of 60 dB is roughly the point where the sound has sunk into silence.",
+    "seeAlso": ["reverb-tail", "impulse-response", "dbfs"],
+    "lesson": "/concepts/convolution/"
+  },
+  {
+    "id": "pre-delay",
+    "term": "Pre-delay",
+    "short": "A short gap between the dry sound and the start of the reverb, in milliseconds.",
+    "long": "With some pre-delay the dry sound arrives clean before the reverb begins, which keeps vocals and transients clear while still leaving the space around them.",
+    "seeAlso": ["reverb-tail", "early-reflections", "wet-dry-mix"],
+    "lesson": "/concepts/convolution/"
+  },
+  {
+    "id": "wet-dry-mix",
+    "term": "Wet/dry mix",
+    "short": "The balance between the original untreated sound (dry) and the processed sound (wet) in what an effect outputs.",
+    "long": "At 0% wet you hear only the original; at 100% wet only the effect. Reverbs and delays on a send are usually run fully wet.",
+    "seeAlso": ["pre-delay", "loudness-matching"]
+  },
+  {
+    "id": "fft",
+    "term": "FFT",
+    "short": "Fast Fourier transform: a fast way to turn a block of samples into its frequencies and back again.",
+    "long": "Convolving in the time domain takes a multiply-add for every pair of samples. Multiplying the frequency spectra instead, which the FFT makes cheap, gives the same result with far less work for long impulse responses.",
+    "seeAlso": ["convolution", "partitioned-convolution"],
+    "lesson": "/concepts/convolution/"
+  },
+  {
+    "id": "latency",
+    "term": "Latency",
+    "short": "The delay between a sound going into a process and the result coming out, measured in milliseconds or samples.",
+    "long": "Plugins that need to look ahead or work on blocks of samples add latency. A host can compensate for it so that tracks stay aligned.",
+    "seeAlso": ["lookahead", "partitioned-convolution"]
+  },
+  {
+    "id": "partitioned-convolution",
+    "term": "Partitioned convolution",
+    "short": "A way to run a long convolution by cutting the impulse response into pieces and processing each piece with FFTs, so the first output appears after a short block instead of after the whole impulse response.",
+    "long": "The short first pieces keep latency low, while the longer later pieces keep the processing cost low.",
+    "seeAlso": ["convolution", "fft", "latency"],
+    "lesson": "/concepts/convolution/"
   }
 ]
