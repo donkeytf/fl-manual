@@ -547,5 +547,59 @@
     "short": "What a synth does when you play more notes than it has voices: it cuts off one of the sounding notes (often the oldest) to free a voice for the new one.",
     "seeAlso": ["polyphony"],
     "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "pitch-correction",
+    "term": "Pitch correction",
+    "short": "Processing that moves out-of-tune notes toward target pitches, either automatically toward the notes of a scale or by hand on a pitch display. Used lightly it fixes tuning; used hard it also removes natural scoops and vibrato.",
+    "seeAlso": ["pitch-center", "retune-speed", "cent"]
+  },
+  {
+    "id": "pitch-center",
+    "term": "Pitch center",
+    "short": "The single pitch that best represents a note, its centre of gravity, separate from any wobble, vibrato or slide inside it. Correcting a note usually means moving its pitch center, not flattening everything around it.",
+    "seeAlso": ["pitch-modulation", "pitch-drift", "cent"]
+  },
+  {
+    "id": "pitch-modulation",
+    "term": "Pitch modulation",
+    "short": "Fast, usually intentional variation in a note's pitch, such as vibrato or a trill. Not to be confused with the synthesizer sense of modulation (an LFO or envelope moving a setting).",
+    "seeAlso": ["vibrato", "pitch-drift", "modulation"]
+  },
+  {
+    "id": "vibrato",
+    "term": "Vibrato",
+    "short": "A regular, fairly fast back-and-forth variation in the pitch of a held note, usually intentional, which a singer or player uses to add warmth and life.",
+    "seeAlso": ["pitch-modulation", "lfo", "retune-speed"]
+  },
+  {
+    "id": "pitch-drift",
+    "term": "Pitch drift",
+    "short": "Slow wandering of a note's pitch, usually unintentional and a sign of an unsteady sung or played line. Slower than vibrato, so it can be reduced without touching the vibrato.",
+    "seeAlso": ["pitch-center", "pitch-modulation"]
+  },
+  {
+    "id": "pitch-transition",
+    "term": "Pitch transition",
+    "short": "The glide, scoop or slide in pitch as one note leads into the next. Pitch correctors can treat it as part of the performance and keep it, or snap straight from one pitch to the other.",
+    "seeAlso": ["pitch-center", "retune-speed"]
+  },
+  {
+    "id": "retune-speed",
+    "term": "Retune speed",
+    "short": "How quickly a pitch corrector pulls a note onto its target pitch. A very fast setting jumps there at once and also removes vibrato and slides; a slower one lets natural pitch movement through.",
+    "seeAlso": ["pitch-correction", "vibrato", "pitch-transition"]
+  },
+  {
+    "id": "formant",
+    "term": "Formant",
+    "short": "A band of the spectrum that a voice or instrument body emphasises, set by the shape of the vocal tract or resonant body. Formants shape vowel sounds and the sense of a singer's size, so shifting pitch without handling them can make a voice sound unnatural.",
+    "seeAlso": ["pitch-correction", "harmonic"]
+  },
+  {
+    "id": "ara",
+    "term": "ARA",
+    "short": "Audio Random Access, an extension to plugin formats that lets a DAW share a track's whole audio, tempo and pitch information with a plugin ahead of playback. Without it a plugin sees only the audio playing at that moment and the passage must be recorded into it first.",
+    "seeAlso": ["pitch-correction"]
   }
 ]
