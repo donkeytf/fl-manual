@@ -192,5 +192,135 @@
     "long": "The short first pieces keep latency low, while the longer later pieces keep the processing cost low.",
     "seeAlso": ["convolution", "fft", "latency"],
     "lesson": "/concepts/convolution/"
+  },
+  {
+    "id": "eq",
+    "term": "EQ (equalizer)",
+    "short": "A processor that turns parts of the frequency range up or down, for example adding weight around 100 Hz or removing harshness around 4 kHz.",
+    "long": "An EQ is built from bands. Each band is a filter with a type (bell, shelf, high-pass and so on), a frequency, a gain and usually a Q.",
+    "seeAlso": [
+      "frequency-response",
+      "bell-filter",
+      "shelf-filter",
+      "high-pass-filter",
+      "q-factor"
+    ],
+    "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "frequency-response",
+    "term": "Frequency response",
+    "short": "A curve showing how much a processor turns each frequency up or down, drawn with frequency (low to high, left to right) against gain in decibels.",
+    "long": "An EQ curve is a frequency response. A flat line at 0 dB means the processor leaves every frequency alone.",
+    "seeAlso": ["eq", "phase-shift"],
+    "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "q-factor",
+    "term": "Q",
+    "short": "How narrow or wide a filter band is. A high Q affects a narrow slice of frequencies; a low Q affects a wide area.",
+    "long": "Q is the centre frequency divided by the bandwidth. A Q of about 1.4 covers roughly one octave, a Q of about 0.7 roughly two octaves. On high-pass and low-pass filters, a Q above about 0.7 adds a resonant bump at the cutoff.",
+    "seeAlso": ["bandwidth", "bell-filter", "octave"],
+    "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "bandwidth",
+    "term": "Bandwidth",
+    "short": "The width of the frequency range a filter band affects, often given in octaves. Wider bandwidth means a lower Q.",
+    "seeAlso": ["q-factor", "octave"],
+    "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "octave",
+    "term": "Octave",
+    "short": "A doubling of frequency, for example 100 Hz to 200 Hz, or 1 kHz to 2 kHz. Hearing is roughly logarithmic, so every octave sounds like a similar-sized step.",
+    "long": "This is why EQ plots use a logarithmic frequency axis: each octave takes the same width on screen.",
+    "seeAlso": ["bandwidth", "filter-slope"],
+    "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "high-pass-filter",
+    "term": "High-pass filter",
+    "short": "A filter that lets frequencies above its cutoff through and turns down everything below it. Also called a low cut.",
+    "long": "Its slope sets how quickly it turns things down below the cutoff, for example 12 or 24 dB per octave.",
+    "seeAlso": ["low-pass-filter", "filter-slope", "eq"],
+    "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "low-pass-filter",
+    "term": "Low-pass filter",
+    "short": "A filter that lets frequencies below its cutoff through and turns down everything above it. Also called a high cut.",
+    "seeAlso": ["high-pass-filter", "filter-slope", "eq"],
+    "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "filter-slope",
+    "term": "Filter slope",
+    "short": "How steeply a high-pass or low-pass filter turns down frequencies past its cutoff, in dB per octave. 12 dB/oct is gentle; 48 dB/oct is close to a wall.",
+    "long": "Each basic two-pole filter stage gives 12 dB per octave; steeper slopes chain several stages. Steeper slopes also shift phase more around the cutoff.",
+    "seeAlso": ["high-pass-filter", "low-pass-filter", "octave", "phase-shift"],
+    "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "shelf-filter",
+    "term": "Shelf filter",
+    "short": "An EQ band that raises or lowers everything below (low shelf) or above (high shelf) a frequency by the same amount, like a step.",
+    "seeAlso": ["bell-filter", "eq"],
+    "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "bell-filter",
+    "term": "Bell filter",
+    "short": "An EQ band that boosts or cuts a region around a centre frequency, with a bell-shaped curve. Also called a peaking or peak filter.",
+    "long": "Its three controls are frequency (where), gain (how much) and Q (how wide).",
+    "seeAlso": ["q-factor", "notch-filter", "shelf-filter"],
+    "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "notch-filter",
+    "term": "Notch filter",
+    "short": "A very narrow filter that removes one frequency almost completely and leaves the rest alone, used for hums, whistles and single ringing resonances.",
+    "seeAlso": ["bell-filter", "q-factor"],
+    "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "masking",
+    "term": "Masking",
+    "short": "When a louder sound hides a quieter one that shares the same frequencies. A loud bass can make a kick drum lose its low-end punch even though the kick has not changed.",
+    "long": "The usual fix is to give each sound its own space: cut a little of one where the other needs to be heard, or duck one when the other plays.",
+    "seeAlso": ["eq", "sidechain", "dynamic-eq"],
+    "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "phase-shift",
+    "term": "Phase shift",
+    "short": "A small, frequency-dependent time delay that ordinary EQ filters add around the frequencies they change. It is part of how they work, and usually inaudible on its own.",
+    "long": "It matters most when the EQ'd signal is mixed with an un-EQ'd copy of itself, for example in parallel processing or on multi-mic recordings, where it can cause comb filtering.",
+    "seeAlso": ["frequency-response", "filter-slope"],
+    "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "dynamic-eq",
+    "term": "Dynamic EQ",
+    "short": "An EQ band whose gain changes with the level of the signal in that band: for example, it cuts harshness only when the harsh frequencies get loud.",
+    "long": "It works like a compressor that only listens to, and only acts on, one frequency region. Threshold, ratio, attack and release mean the same as on a compressor.",
+    "seeAlso": ["eq", "threshold", "ratio", "masking"],
+    "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "biquad",
+    "term": "Biquad",
+    "short": "The small two-pole digital filter that most EQ bands are built from. One biquad can be a bell, a shelf, a notch or a 12 dB/oct high-pass or low-pass filter.",
+    "long": "Its five numbers (coefficients) are usually computed with the formulas in Robert Bristow-Johnson's Audio EQ Cookbook, which is also what the Web Audio BiquadFilterNode uses.",
+    "seeAlso": ["eq", "filter-slope"],
+    "lesson": "/concepts/eq/"
+  },
+  {
+    "id": "spectrum-analyser",
+    "term": "Spectrum analyser",
+    "short": "A display that shows how much energy a sound has at each frequency, right now. It helps you find where things are, but your ears decide what to change.",
+    "long": "It uses the FFT to split the sound into frequency bins many times a second.",
+    "seeAlso": ["fft", "frequency-response"],
+    "lesson": "/concepts/eq/"
   }
 ]

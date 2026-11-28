@@ -1,0 +1,281 @@
+---
+title: EQ (equalization)
+description: How EQ works, one control at a time (frequency, gain, Q, filter types, cut versus boost and the loudness trap, cleaning up a dry vocal, masking, phase and dynamic EQ), with live demos and a five-band playground.
+type: concept
+whyItMatters: EQ is the tool you reach for most, and the easiest one to fool yourself with. Knowing what each control really does, where things live in the spectrum, and why a boost always "sounds better" at first lets you make moves you can defend, instead of chasing curves that only sound better because they are louder.
+demos:
+  - eq-frequency
+  - eq-gain
+  - eq-q
+  - eq-types
+  - eq-phase
+  - eq-loudness
+  - eq-vocal
+  - eq-masking
+  - eq-dynamic
+  - eq-playground
+glossary:
+  - eq
+  - frequency-response
+  - octave
+  - spectrum-analyser
+  - bell-filter
+  - q-factor
+  - bandwidth
+  - high-pass-filter
+  - low-pass-filter
+  - filter-slope
+  - shelf-filter
+  - notch-filter
+  - biquad
+  - phase-shift
+  - loudness-matching
+  - masking
+  - dynamic-eq
+  - threshold
+  - ratio
+  - attack
+  - release
+  - sidechain
+  - limiter
+  - dbfs
+---
+
+import Term from '../../../components/Term.astro';
+import {
+  FrequencyDemo,
+  GainDemo,
+  QDemo,
+  FilterTypesDemo,
+  LoudnessTrapDemo,
+  VocalCleanupDemo,
+  DynamicEqDemo,
+} from '../../../components/eq/demos.tsx';
+import { MaskingDemo } from '../../../components/eq/MaskingDemo.tsx';
+import { PhasePlot } from '../../../components/eq/PhasePlot.tsx';
+import { EqPlayground } from '../../../components/eq/EqPlayground.tsx';
+
+An <Term id="eq">EQ</Term> turns parts of the frequency range up or down. That is all it does, but each band has three or four controls, and each control changes what you hear in its own way. This lesson takes them one at a time. Every section has one demo and at least one "try this". The maths is optional and sits in collapsed "deep dive" boxes.
+
+**How the demos work.** Nothing plays until you press **Play**. The sound is your own music: stems from Song A (140 bpm) or from Song B (150 bpm), never both at once, because the two songs have different tempos. Everything goes through a safety <Term id="limiter">limiter</Term> with a ceiling of −1 <Term id="dbfs">dBFS</Term> and a master volume that starts at −12 dB. Only one demo on the page plays at a time; starting another stops the first. **A: bypass / B: EQ** compares the original with the EQ'd sound, and is <Term id="loudness-matching">loudness matched</Term> so that the louder one does not win just by being louder. The badge shows when the match has settled.
+
+The curves are the real <Term id="frequency-response">frequency response</Term> of the filters you hear: the plot asks the browser's own filters for their response, so what you see is what you hear.
+
+## 1. Frequency: what lives where
+
+The horizontal axis of every EQ is frequency, from about 20 Hz (the lowest rumble you can hear) to 20 kHz (the top of young ears). It is drawn on a logarithmic scale: each <Term id="octave">octave</Term> (a doubling, such as 100 Hz to 200 Hz) gets the same width, because that is roughly how we hear pitch. The middle of the plot is around 630 Hz, not 10 kHz.
+
+Different parts of a sound live in different regions. The labels on the plot are rough, overlapping zones, not rules:
+
+- **Sub (20–60 Hz):** felt more than heard. The lowest part of kicks and sub-bass.
+- **Bass (60–250 Hz):** weight and warmth. The body of kick and bass, the bottom of most instruments.
+- **Low mids (250–500 Hz):** fullness, and the "muddy" or "boxy" zone when too many sounds pile up there.
+- **Mids (500 Hz–2 kHz):** the core of most instruments and voices. Small changes here are very noticeable.
+- **Upper mids (2–6 kHz):** presence, attack and clarity; also where harshness and ear fatigue live.
+- **Air (6–20 kHz):** sizzle, breath, cymbals, sibilance ("s" sounds).
+
+The quickest way to learn this is to exaggerate it: a narrow, loud boost that you sweep across the spectrum. The grey line is a <Term id="spectrum-analyser">spectrum analyser</Term> of what is playing.
+
+<FrequencyDemo client:visible />
+
+:::tip[Try this]
+Press Play, then drag the handle (or the **Frequency** slider) slowly from left to right. Name what jumps out in each zone: where does the kick get its thump, where does the bass get its growl, where do the hi-hats suddenly hiss? Then use the presets to jump between zones and see whether you can guess the zone with your eyes closed.
+:::
+
+:::tip[Try this]
+Watch the analyser while the music plays. Most of the energy sits on the left, in the lows. That is normal: low frequencies carry much more energy than high ones for the same perceived loudness, which is why the analyser is a guide and your ears decide.
+:::
+
+## 2. Gain: how much
+
+**Gain** is how far a band turns its region up (a boost, positive dB) or down (a cut, negative dB). This demo is a single <Term id="bell-filter">bell</Term> at 2.5 kHz on the Song A synths. Only the gain changes.
+
+Decibels are logarithmic: +6 dB is about double the amplitude, and +12 dB is about four times. A 1–3 dB move is a normal, gentle EQ move. Anything over 6 dB is a big statement.
+
+<GainDemo client:visible />
+
+:::tip[Try this]
+Step through +3, +6 and +12 dB, then −6 and −12 dB, and A/B each one. At +3 dB the change is small but clear on A/B. At +12 dB the synths sound honky and thin at the same time. Now find the smallest boost you can reliably hear on A/B. That number is worth knowing: your EQ moves rarely need to be much bigger.
+:::
+
+## 3. Q and bandwidth: how wide
+
+<Term id="q-factor">Q</Term> sets how wide the band is. A **low Q** (0.3 to 1)
+is a broad, gentle hill that changes the overall colour. A **high Q** (4 and up)
+is a narrow spike that touches only a thin slice.
+<Term id="bandwidth">Bandwidth</Term> says the same thing in octaves: Q 1.4 is
+about one octave wide, Q 0.7 about two. The Q knob shows both.
+
+Wide moves sound musical and natural; narrow moves sound surgical. Narrow cuts are fine (they remove one problem), but narrow boosts tend to sound like a ringing whistle.
+
+<QDemo client:visible />
+
+:::tip[Try this]
+Keep the +9 dB boost and turn Q from 0.5 up to 12. The wide setting changes the whole drum kit's tone; the narrow one picks out a single ring. Now drag the handle while Q is 12: you are "searching" for a resonance, which is exactly how you will look for problem frequencies in section 6. Scroll the mouse wheel over the handle to change Q without the knob.
+:::
+
+<details>
+<summary>Deep dive: Q, bandwidth and the bell's maths</summary>
+
+For a bell band the bandwidth is measured between the two points where the boost is half its dB size (between the −3 dB points for band-pass and notch filters). Q and bandwidth in octaves (BW) are related by:
+
+```text
+1/Q = 2 · sinh( ln(2)/2 · BW )        BW = (2 / ln 2) · asinh( 1 / (2Q) )
+Q 0.667 ≈ 2 octaves · Q 1.414 ≈ 1 octave · Q 2.87 ≈ half an octave
+```
+
+The bell itself is one <Term id="biquad">biquad</Term> filter. With A = 10^(gain/40), w0 = 2π·f0/fs and α = sin(w0)/(2Q), its coefficients from Robert Bristow-Johnson's Audio EQ Cookbook are:
+
+```text
+b0 = 1 + α·A    b1 = −2·cos(w0)    b2 = 1 − α·A
+a0 = 1 + α/A    a1 = −2·cos(w0)    a2 = 1 − α/A
+```
+
+At exactly f0 the response equals the gain you set, at every Q. The lesson's tests check this to within 0.01 dB.
+
+</details>
+
+## 4. Filter types: high-pass, low-pass, shelf, bell, notch
+
+The band's **type** sets the shape of the curve:
+
+- **<Term id="high-pass-filter">High-pass</Term>** (low cut): removes everything below the cutoff. The workhorse for clearing rumble and mud from parts that don't need lows.
+- **<Term id="low-pass-filter">Low-pass</Term>** (high cut): removes everything above the cutoff. Darkens, softens, pushes things back.
+- **<Term id="shelf-filter">Low and high shelf</Term>:** raise or lower everything below or above a frequency by the same amount, like a step. Good for broad "more weight" or "less brightness" moves.
+- **Bell** (peaking): a hill or a dip around a centre frequency, with Q setting its width. The most common band.
+- **<Term id="notch-filter">Notch</Term>:** a very narrow, very deep cut for a single hum or whistle.
+- **Band-pass:** keeps only a region around the frequency. Rare in mixing, but it is the "telephone" effect, and it is how "solo band" listening works in the playground below.
+
+High-pass and low-pass filters also have a <Term id="filter-slope">slope</Term>: how fast they turn down past the cutoff, in dB per octave. 12 dB/oct is gentle, 24 is firm, 48 is nearly a wall. At the cutoff frequency itself a standard (Butterworth) filter is always 3 dB down, whatever the slope.
+
+<FilterTypesDemo client:visible />
+
+:::tip[Try this]
+Pick **High-pass 120 Hz, 12 dB/oct** and A/B it: the kick and bass lose weight but stay present. Now switch to **48 dB/oct** at the same frequency: the low end goes almost completely, and the cutoff becomes a cliff. Then sweep the high-pass frequency up slowly until you can just hear the low end thinning out. That point is a useful landmark: a cutoff just below it keeps the sound intact.
+:::
+
+:::tip[Try this]
+Compare **Low shelf +6 dB at 150 Hz** with a bell at the same frequency (choose **Bell**, gain +6). The shelf lifts everything below, the bell only lifts a region. Then try the **Notch** and listen for how little it changes the overall sound, even though the cut is very deep.
+:::
+
+<details>
+<summary>Deep dive: how the browser builds these filters (and where its Q differs)</summary>
+
+Every band in this lesson is a native Web Audio `BiquadFilterNode`. Its formulas follow the Audio EQ Cookbook, with three differences in how the parameters are read. They matter if you ever compare the numbers with another EQ:
+
+- **High-pass and low-pass:** the node's `Q` is in **dB**, not a plain number. A plain Q of 0.7071 (the flat Butterworth shape) is `Q = −3.01` on the node; the node's default `Q = 1` is a plain Q of about 1.12, a small resonant bump at the cutoff.
+- **Bell, notch and band-pass:** `Q` is the plain cookbook Q. Band-pass is the cookbook's "constant 0 dB peak" version.
+- **Shelves:** the node ignores `Q`. The shelf slope is fixed at the cookbook's S = 1 (the same as Q = 0.7071), so shelves with a resonant overshoot are not possible here. That is why the shelf bands have no Q knob.
+
+This follows the Web Audio 1.0 specification text; later drafts have discussed letting Q shape the shelves, so a future browser could differ. The playground plots the curve by asking the nodes themselves, so any such difference would show up on screen rather than be hidden. Slopes above 12 dB/oct chain two or four biquads with Butterworth Q values (0.54 and 1.31 for 24 dB/oct).
+
+</details>
+
+<details>
+<summary>Deep dive: phase, the side effect every EQ curve has</summary>
+
+Ordinary ("minimum-phase") EQ filters do not only change level. Around every frequency they change, they also delay some frequencies slightly more than others. This is called <Term id="phase-shift">phase shift</Term>. The plot below shows the magnitude (top) and the phase (bottom, in degrees) of one filter. Phase moves most around the cutoff or centre frequency, and steeper slopes and higher Q move it more.
+
+<PhasePlot client:visible />
+
+On a single track, phase shift is usually inaudible: you hear the level change, not the tiny timing shift. It matters when the EQ'd signal is mixed with an un-EQ'd copy of itself, such as a parallel chain, a duplicated track, or several microphones on one source. There the shifted copy partly cancels the original at some frequencies (comb filtering). "Linear-phase" EQs avoid the shift, at the cost of latency and a soft "pre-ringing" before sharp transients.
+
+Try this: set a high-pass at 100 Hz and switch between 12, 24 and 48 dB/oct while watching the phase line. Then pick a bell and compare Q 0.5 with Q 8 at +12 dB. Notice that a 0 dB bell has no phase shift at all: no level change, no phase change.
+
+</details>
+
+## 5. Cut versus boost, and the loudness trap
+
+Almost any tonal change can be made two ways. "More lows and highs" and "fewer mids" give a similar balance, but the first makes the track **louder** and the second makes it **quieter**.
+
+That matters because we hear louder as better: fuller, brighter, more exciting. A boost wins a quick A/B even when it is not an improvement, just because it raised the level. This is the loudness trap, and it is why every demo here is <Term id="loudness-matching">loudness matched</Term>: the engine measures both sides and turns the EQ'd side up or down until they are roughly equally loud. The match uses a rough loudness weighting, not a calibrated meter, but it is close enough to remove the bias.
+
+<LoudnessTrapDemo client:visible />
+
+:::tip[Try this]
+Choose **Boost the ends**, untick **Loudness matching** and A/B a few times. B probably sounds better. Now tick matching again, wait for the badge to say **Matched**, and A/B again. Is it still better, or just different? Then try **Cut the middle** with matching on: compare it with the boosted version. They are close in tone, but the cut version did not need any extra level, which leaves more headroom.
+:::
+
+:::tip[Try this]
+With matching on, watch the number in the badge: that is how much the engine had to turn B down (or up) to match A. Compare it for **Boost the ends** and **Cut the middle**. That number is the size of the "free" improvement the trap would have given you.
+:::
+
+## 6. Subtractive EQ on a dry lead vocal
+
+**Subtractive EQ** means fixing a sound by taking away what is in the way rather than adding what seems to be missing. On a dry vocal the usual first moves are:
+
+1. **A <Term id="high-pass-filter">high-pass filter</Term>** to remove rumble, handling noise and low-end the voice doesn't use. Sweep it up until the voice starts to thin, then back off a little.
+2. **Search and cut:** set a narrow <Term id="bell-filter">bell</Term> to a big boost, sweep it slowly to find the spot that sounds worst (boxy, honky, ringing or harsh), then turn that boost into a modest cut.
+
+This demo is the Song B dry lead vocal, on its own. Boosting to search exaggerates everything, so keep the master volume moderate while you sweep.
+
+<VocalCleanupDemo client:visible />
+
+:::tip[Try this]
+Press Play, then **1. Search**. Drag the search band slowly between about 200 Hz and 5 kHz and stop where the voice sounds most unpleasant (it may be subtle on a well-recorded vocal). Press **2. Cut what you found** to flip that spot to −5 dB, leave the frequency where you found it, and A/B. If the cut version sounds clearer at matched loudness, you have found a real problem. If it only sounds thinner, the spot was not a problem: return to **Flat**.
+:::
+
+:::tip[Try this]
+Raise the high-pass slowly and watch the analyser: the lowest part of the vocal's spectrum drops away. Find the highest cutoff where you still don't hear a change on A/B. That is your safe high-pass for this voice.
+:::
+
+## 7. Masking: kick versus bass
+
+<Term id="masking">Masking</Term> is when a louder sound hides a quieter one in
+the same frequency region. Kick and bass are the classic pair: both live in the
+lows, and the louder one at each moment covers the other. A kick can lose its
+punch without being changed at all, just because the bass got louder.
+
+This demo plays only the Song A kick and bass. Listen to each one alone and the plot captures its spectrum as a coloured line; then listen to both and see where the lines overlap.
+
+<MaskingDemo client:visible />
+
+:::tip[Try this]
+Press Play and choose **Kick only** for a few bars, then **Bass only**, then **Both**. The blue (kick) and red (bass) lines show where each one has its energy, and the region where both are high is where they fight. Now, with **Both**, raise the **Bass level** to +6 dB and listen to the kick: its thump fades into the bass even though the kick has not changed. Lower the bass to −6 dB and the kick comes back.
+:::
+
+This demo has no EQ on purpose: its EQ slot would process the kick and the bass together, and a fix only works when it is applied to one of them. In a mix you would put the EQ on the bass's own mixer track and make a small, moderate-Q cut where the kick's blue line peaks, so the kick has its own space. If the two only clash when the kick hits, a <Term id="dynamic-eq">dynamic EQ</Term> band or <Term id="sidechain">sidechain</Term> ducking on the bass makes that cut only while the kick plays.
+
+## 8. Dynamic EQ: a band that moves with the music
+
+A static EQ band is always on. A <Term id="dynamic-eq">dynamic EQ</Term> band only acts when its own frequency region gets loud, like a compressor that listens to, and works on, one slice of the spectrum. It has the familiar compressor controls: <Term id="threshold">threshold</Term>, <Term id="ratio">ratio</Term>, <Term id="attack">attack</Term> and <Term id="release">release</Term>, plus a **range** that caps how far it can cut.
+
+Here it is a bell at 6 kHz on the Song B dry vocal: the region where harsh consonants and sibilance live. A band-pass filter feeds the detector, so only that region's level decides the cut. The dashed line is the band's static setting; the solid line moves as the band cuts, and the meter shows the cut in dB.
+
+<DynamicEqDemo client:visible />
+
+:::tip[Try this]
+Press Play and lower the **Threshold** until the **Band cut** meter flickers on the loudest syllables only, not all the time. A/B it: the bright, harsh moments soften, but the quiet passages keep their air. Now press **Static: always −6 dB** and compare: the static cut dulls the whole vocal, including the parts that were fine. That difference is the reason dynamic EQ exists.
+:::
+
+<details>
+<summary>Deep dive: the detector maths</summary>
+
+The detector follows the band-passed signal's peak level with a two-speed envelope follower, then applies the same hard-knee gain computer as the compressor in this handbook:
+
+```text
+x     = max over channels of |band-passed sample|
+env   = α·env + (1 − α)·x     α = attack coefficient when x rises, release coefficient when it falls
+        α = exp(−1 / (τ · fs)), τ = attack or release time
+level = 20·log10(env)
+cut   = min(range, max(0, (level − threshold) · (1 − 1/ratio)))
+band gain = static gain − cut
+```
+
+The cut runs in an AudioWorklet, off the main thread, and is added to the bell filter's gain at audio rate. Its tests check the step response (1 − 1/e after one time constant), the gain computer and the range limit.
+
+</details>
+
+## 9. Playground
+
+Everything together: up to five <Term id="eq">EQ</Term> bands on any stems of one song. Drag the numbered handles (left and right for frequency, up and down for gain), scroll over a handle to change its <Term id="q-factor">Q</Term>, or double-click empty space to add a band. Keyboard: Tab to a handle, then arrows move it (Shift for bigger steps), plus and minus change Q, and Delete removes it. **Solo this band** lets you hear only the region the selected band works on. Tick **Dynamic** on a bell to make it a dynamic band. The dashed grey line is the <Term id="spectrum-analyser">spectrum</Term> before the EQ, the solid one after.
+
+<EqPlayground client:visible />
+
+:::tip[Try this]
+Pick **Song B** with only the lead vocal and build a full vocal EQ from this lesson: a high-pass, one search-and-cut, a gentle high shelf for air, and a dynamic bell on any harshness. Then A/B with matching on. If it is not clearly better at the same loudness, remove bands until it is. Then switch to **Song A**, pick only kick and bass, and see whether a bell on the shared low end helps or just thins both.
+:::
+
+:::tip[Try this]
+Solo each band while the music plays. If a band's solo sounds like nothing useful, that band is probably not doing much useful either.
+:::
