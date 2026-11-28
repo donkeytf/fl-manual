@@ -53,14 +53,14 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 |------|---------|-----|---------|--------|
 | 3.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Lesson text and structure: dynamic range → threshold → ratio → transfer curve → attack/release → knee → makeup gain and the loudness trap → detection → lookahead → sidechain/ducking → parallel → limiting as extreme compression → compressor types (VCA/FET/opto/vari-mu, mapped to the owner's plugins) → playground | Every section has one demo, at least one "try this" and glossary links; deep-dive boxes are collapsed by default; build passes | 2.4, 2.5, 1.5 | cc:done [d6b1360] |
 | 3.2 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:skip:content]` Wire the demos to the stems (kick, drums, bass, dry lead vocal), plus "break it" presets | Every demo plays owner audio; every "break it" preset stays ≤ −1 dBFS (automated check) | 3.1, 2.2 | cc:done [e2243cb] |
-| 3.3 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:skip:review]` Owner review, then fixes | Owner marks the lesson approved in Plans.md | 3.2 | cc:TODO |
+| 3.3 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:skip:review]` Owner review, then fixes | Owner marks the lesson approved in Plans.md | 3.2 | cc:done (owner approved 2026-11-29) |
 
 ## Phase 4: Trick discovery (Required; runs in parallel with Phases 2–3)
 
 | Task | Content | DoD | Depends | Status |
 |------|---------|-----|---------|--------|
 | 4.1 | `[model:sonnet]` `[effort:high]` `[lane:fast]` `[tdd:skip:research]` Research and draft a candidate trick list: vocals, low end, space, width, drums, mastering, FL-specific | `docs/tricks-candidates.md` has ≥ 40 one-line items, each with a source link and known/new/skip checkboxes | 1.1 | cc:done [ffc57d7] |
-| 4.2 | `[model:owner]` `[lane:fast]` `[tdd:skip:owner-action]` Owner triage | Every item in 4.1 is ticked known, new or skip | 4.1 | cc:TODO |
+| 4.2 | `[model:owner]` `[lane:fast]` `[tdd:skip:owner-action]` Owner triage | Every item in 4.1 is ticked known, new or skip | 4.1 | cc:done (owner triaged 2026-11-29: 22 known, 37 new, 2 skip) |
 | 4.3 | `[model:opus]` `[effort:medium]` `[lane:gate]` `[tdd:skip:content]` Write the first batch of trick cards (5–8 "new" items, ducked reverb/delay included if marked new) | Each card has every trick-card section from spec §3; build passes | 4.2, 1.4 | cc:TODO |
 
 ## Phase 5: Multiband and the Maximus guide (Required)
@@ -110,7 +110,7 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 | 10.1 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Ear-training mini-games (which band was boosted, compressed or not) | Game logic tests pass | 5.1, 8.1 | cc:done [3e1e953] (owner browser check pending) |
 | 10.2 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Piano Roll scripts, only if cheap: chord labels as markers, velocity tools | Script logic tested outside FL; runs in FL 26 (owner check) | - | cc:done [ba65238] (owner FL check pending) |
 | 10.3 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Orchestral humanizer Piano Roll script (low priority) | Same as 10.2 | 10.2 | cc:done [c1bb654] (owner FL check pending) |
-| 11.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:planning]` Genre-focused theory and composition lessons, to be planned separately | Separate plan approved | Phase 8 | cc:TODO |
+| 11.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:planning]` Genre-focused theory and composition lessons, to be planned separately. Owner 2026-11-29: first topic is chord progressions and basic functional harmony; needs a discussion before planning | Separate plan approved | Phase 8 | cc:TODO |
 | 12.1 | `[model:sonnet]` `[effort:low]` `[lane:release]` `[tdd:skip:release]` Go public: choose a licence, get the owner's OK for each stem, enable Pages | Owner approvals recorded; the public site loads | Phase 6 | cc:TODO |
 
 ## Phase 13: Owner feedback fixes (Required, added 2026-11-28)
