@@ -1,0 +1,21 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import UiDemo from '../../components/ui/UiDemo';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'UI primitives (dev)',
+    type: 'index',
+    tableOfContents: false,
+    pagefind: false,
+  }}
+>
+  <p>
+    Developer preview of the interactive primitives. Demo data only; the curve
+    is an inline 4:1 soft-knee, not the real compressor. Keyboard: arrows =
+    step, Shift/PageUp/PageDown = coarse, Home/End = limits, Enter or
+    double-click = reset.
+  </p>
+  <UiDemo client:load />
+</StarlightPage>
