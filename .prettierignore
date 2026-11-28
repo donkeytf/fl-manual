@@ -1,0 +1,11 @@
+docs/archive/
+dist/
+.astro/
+out/
+node_modules/
+public/audio/
+.harness*/
+.claude/
+package-lock.json
+Plans.md
+spec.md
