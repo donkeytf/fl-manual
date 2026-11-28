@@ -9,3 +9,4 @@ public/audio/
 package-lock.json
 Plans.md
 spec.md
+.tmp-content-build*
