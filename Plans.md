@@ -101,7 +101,7 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 
 | Task | Content | DoD | Depends | Status |
 |------|---------|-----|---------|--------|
-| 9.1 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Shortcut cheat sheet: structured data with a source for each entry, task view and window view, mouse modifiers, search, learn mode (per-browser storage, works without it), clickable keyboard view, printable cards | The data file validates against its schema; search and filter tests pass; the print stylesheet renders one window per page | 1.4 | cc:WIP (infra done, data pending sources) |
+| 9.1 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Shortcut cheat sheet: structured data with a source for each entry, task view and window view, mouse modifiers, search, learn mode (per-browser storage, works without it), clickable keyboard view, printable cards | The data file validates against its schema; search and filter tests pass; the print stylesheet renders one window per page | 1.4 | cc:done [ce9cddd] |
 
 ## Phase 10–12: Optional
 
