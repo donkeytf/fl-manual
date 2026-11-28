@@ -1,0 +1,197 @@
+---
+title: Melodyne vs Auto-Tune for vocal pitch correction
+description: Melodyne Studio 5.4 and Auto-Tune Pro 11 placed on a map of pitch-correction approaches, with a "which one when" guide and the "correct the sustain, keep the slides" workflow in both tools, for FL Studio 26.1.3 on Windows.
+type: comparison
+whyItMatters: Correction that flattens every scoop, slide and vibrato is what makes a vocal sound processed. If you know which tool lets you fix a note's centre without touching its slides, you can fix tuning and keep the performance.
+category: Vocal pitch correction
+plugins:
+  - Melodyne Studio 5.4
+  - Auto-Tune Pro 11
+sources:
+  - title: Melodyne 5 studio manual (PDF), Ableton Live variant, last updated 10/15/2026
+    url: https://helpcenter.celemony.com/M5/pdf/melodyneStudio5/en?env=live
+  - title: Melodyne 5 studio manual (PDF), "Other DAW without ARA" variant, last updated 07/01/2026
+    url: https://helpcenter.celemony.com/M5/pdf/melodyneStudio5/en?env=dawsWithoutAra
+  - title: Celemony Help Center, Pitch modulation and drift
+    url: https://helpcenter.celemony.com/M5/doc/melodyneStudio5/en/M5tour_ToolModulationDrift_2
+  - title: Celemony, Melodyne editions
+    url: https://www.celemony.com/en/melodyne/melodyne-5-editions
+  - title: Celemony, Technical matters (ARA-compatible DAWs, system requirements)
+    url: https://www.celemony.com/en/melodyne/editions-and-technical-matters
+  - title: Auto-Tune Pro X User Guide, Version 10.1 (PDF)
+    url: https://antares-web-frontend.sfo3.cdn.digitaloceanspaces.com/documentation/pdfs/Auto-Tune_Pro_X_User_Guide_Version_10.1.pdf
+  - title: AutoTune Pro 11 Product Manual (online, Version 11.0.0; table of contents only)
+    url: https://antarestech.com/documentation/auto-tune-pro-11
+  - title: AutoTune Pro 11 User Guide (PDF), not read for this page because it was too large to fetch; verify against it
+    url: https://antares-web-frontend.sfo3.cdn.digitaloceanspaces.com/documentation/pdfs/Auto-Tune_Pro_11_User_Guide.pdf
+  - title: Antares, AutoTune Pro product page
+    url: https://www.antarestech.com/products/auto-tune/pro/overview
+  - title: AutoTune 2026 User Guide (PDF), a different Antares product, cited only for its FL Studio insertion steps
+    url: https://antares-web-frontend.sfo3.cdn.digitaloceanspaces.com/documentation/pdfs/AutoTune_2026_User_Guide.pdf
+  - title: Image-Line forum, "No ARA?", staff reply of 15 Oct 2024 (a forum post, not the manual)
+    url: https://forum.image-line.com/viewtopic.php?t=329092
+  - title: FL Studio online manual, Plugin Wrapper
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/wrapper.htm
+  - title: FL Studio online manual, Installing Plugins
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_externalplugins.htm
+  - title: Image-Line, What's new in FL Studio 2026
+    url: https://www.image-line.com/fl-studio/release
+  - title: FL Studio online manual, NewTone
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Newtone.htm
+---
+
+You have two pitch correctors: **Melodyne Studio 5.4** (you run 5.4.1.004) and **Auto-Tune Pro 11** (you run 11.0.0). This page places them on a map of approaches, says which to reach for when, and walks through one workflow, "correct the sustain, keep the slides", in both. It covers FL Studio 26.1.3 on Windows. Image-Line's current release page calls the product "FL Studio 2026" and doesn't give a build number ([What's new in FL Studio 2026](https://www.image-line.com/fl-studio/release)).
+
+:::caution[Owner verification pending]
+Neither vendor describes "correct the sustain, keep the slides" as a single workflow. The steps below **combine documented tools**, and each step is marked **Cited** (backed by a quoted manual passage) or **To verify** (a reasonable reading that no source states). You still need to run both workflows on a real vocal in FL Studio 26.1.3 and confirm the result before treating this page as settled.
+:::
+
+## What the sources cover
+
+| Tool            | Your version | Documentation read for this page                                                                                                                                                                                                                                                                  |
+| --------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Melodyne Studio | 5.4.1.004    | Melodyne 5 studio manual (PDF text). Its "What's new" section lists 5.4, 5.4.1 and 5.4.2, so it covers your version.                                                                                                                                                                              |
+| Auto-Tune Pro   | 11.0.0       | Only the **Auto-Tune Pro X (10.1) User Guide** could be read. The Pro 11 manual's online page gave only its table of contents, and the Pro 11 PDF was too large to fetch. Every Auto Mode and Graph Mode detail below is therefore **per the Auto-Tune Pro X (10.1) guide; to verify in Pro 11**. |
+| FL Studio       | 26.1.3.5570  | FL Studio online manual pages and one Image-Line staff forum post (see [FL Studio integration](#fl-studio-integration)).                                                                                                                                                                          |
+
+Antares now writes the product name as "AutoTune Pro" ([product page](https://www.antarestech.com/products/auto-tune/pro/overview)). This page keeps "Auto-Tune Pro", the name your plugin list uses.
+
+## Map of the category
+
+Pitch correctors differ along two axes.
+
+**Axis 1: automatic and real time, or graphical editing.**
+
+- _Automatic and real time_: the plugin corrects audio as it plays, using global settings. Auto-Tune's Auto Mode sits here: "Auto Mode is optimized for real time, low latency performance, on stage or in the studio." ([Pro X 10.1 guide](https://antares-web-frontend.sfo3.cdn.digitaloceanspaces.com/documentation/pdfs/Auto-Tune_Pro_X_User_Guide_Version_10.1.pdf))
+- _Graphical editing_: you analyse a passage first, then edit it on a pitch display. Auto-Tune's Graph Mode "allows you to make detailed pitch and time edits to individual notes and phrases using a pitch graph and a variety of editing tools" (same guide). Melodyne is graphical too: as a plugin in a DAW without ARA, it has to record a passage before it can show and edit the notes ([Melodyne manual, without ARA](https://helpcenter.celemony.com/M5/pdf/melodyneStudio5/en?env=dawsWithoutAra)).
+- Melodyne's Correct Pitch Macro sits between the two. It's an automatic correction inside the editor, and "you can modify both correction parameters in real time as the audio plays back" ([Melodyne manual](https://helpcenter.celemony.com/M5/pdf/melodyneStudio5/en?env=live), p.133–134). It still needs the passage transferred first.
+
+**Axis 2: note-based or curve-based.**
+
+- _Note-based, with the pitch split into separate parameters_ (Melodyne): each detected note has a **pitch center**, and "Melodyne allows you to edit the pitch center of notes independently of any modulation or drifting in pitch they exhibit" (p.148). Vibrato and trills are **pitch modulation**, slow wavering is **pitch drift** (p.153), and the slide between two connected notes is a separate **pitch transition** (p.151). Each has its own tool.
+- _Target-based, with your choice of object_ (Auto-Tune): "Auto-Tune Pro X works by continuously adjusting the pitch of the incoming audio toward a target pitch." In Graph Mode, the target is set by Correction Objects. A **Note** object is "a single target pitch that persists for the duration of the Note Object", while **Curves** and **Lines** "are continuously variable in pitch". How fast the audio is pulled to the target is the **Retune Speed** ([Pro X 10.1 guide](https://antares-web-frontend.sfo3.cdn.digitaloceanspaces.com/documentation/pdfs/Auto-Tune_Pro_X_User_Guide_Version_10.1.pdf)).
+
+Where your tools sit:
+
+|                    | Note-based (parameters split)      | Target-based (Notes, Curves, Lines) | Global scale-note target |
+| ------------------ | ---------------------------------- | ----------------------------------- | ------------------------ |
+| **Real time**      | —                                  | —                                   | Auto-Tune Pro, Auto Mode |
+| **Semi-automatic** | Melodyne, Correct Pitch Macro      | —                                   | —                        |
+| **Graphical edit** | Melodyne, Pitch Tool and sub-tools | Auto-Tune Pro, Graph Mode           | —                        |
+
+For reference, FL Studio's own NewTone uses the same split as Melodyne: "Use the 'Center' (pitch center), 'Variation' (pitch vibrato/ drift) and 'Transition' (legato) knobs" ([NewTone manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Newtone.htm)). NewTone is "Included with FL Studio All Plugins Edition or purchase separately". Whether you own it is unknown, so this page doesn't cover it further.
+
+## Which one when
+
+| Situation                                                    | Reach for                                            | Why (sourced)                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Correct while tracking or monitoring a singer                | Auto-Tune Pro, Auto Mode                             | Auto Mode is "optimized for real time, low latency performance". Melodyne, as a plugin without ARA, must first record the passage ("you must play them through to Melodyne so it can record them").                                                           |
+| The obvious hard-tuned effect                                | Auto-Tune Pro, Auto Mode                             | "Setting the Retune Speed to 0 will cause immediate changes from one pitch to another, and will completely suppress any vibrato or deviations in pitch." The Melodyne excerpts don't describe an equivalent effect, so that's unknown.                        |
+| Fast, broad, natural correction of a whole take              | Either: Auto Mode, or Melodyne's Correct Pitch Macro | Auto Mode: "For more natural sounding pitch correction, set between 10 and 50" (Retune Speed, ms), plus Flex-Tune and Humanize. Melodyne: the macro's upper slider moves pitch centers, while the lower slider reduces drift and leaves vibrato "unaffected". |
+| Fix one note's centre and leave its vibrato and slides alone | Melodyne first; Auto-Tune Graph Mode also works      | Melodyne edits the pitch center "independently of any modulation or drifting". Auto-Tune Graph Mode does it with a Note object and a per-object Retune Speed (see the workflow below).                                                                        |
+| Reshape the slide itself (make a scoop steeper or softer)    | Melodyne                                             | "If you position the Pitch Tool over the rear part of a note, click and drag vertically, you can make the pitch transition steeper or less steep." In Auto-Tune, you'd draw or drag a Curve or Line instead.                                                  |
+| Draw a pitch line freehand                                   | Auto-Tune Pro, Graph Mode                            | "Curve objects allow you to create and edit arbitrary and continuously variable pitch contours." The Curve Tool and Line Tool draw them.                                                                                                                      |
+| Edit several vocal tracks against each other                 | Melodyne Studio                                      | Celemony lists Multi-tracking and Multitrack Note Editing as Studio features ([editions](https://www.celemony.com/en/melodyne/melodyne-5-editions)). How this works through the plugin in FL is unknown.                                                      |
+
+## Where the choice matters, and where it doesn't
+
+**It matters for:**
+
+- **Live and real-time use.** Only Auto-Tune's Auto Mode corrects audio as it arrives.
+- **How finely you can separate a note's parts.** Melodyne gives the centre, the vibrato, the drift and the transition a tool each, and resets each separately (Edit > Reset Individual Edits > Pitch). In Auto-Tune Graph Mode, you control a note's parts by choosing an object type and setting per-object Retune Speed, Vibrato and Formant. The parts aren't separate parameters on one note.
+- **What a "correction" means.** In Melodyne, you move a note's pitch center. In Auto-Tune, you set a target and a speed, and the processor pulls the audio towards it. At slow Retune Speeds, some of the original movement gets through ("Larger values allow more vibrato and other interpretive pitch gestures").
+
+**It doesn't matter for:**
+
+- **Getting a sustained note in tune.** Both tools can do it (see the workflow below).
+- **How they load in FL.** Neither has ARA in FL Studio, so both run as an insert plugin and both need a playback pass before you can edit graphically: Transfer in Melodyne, Track Pitch in Auto-Tune Graph Mode.
+- **The default target.** Both pull towards fixed pitches by default. Melodyne's macro moves notes "towards, or to, the nearest semitone". Auto-Tune's Auto Mode pulls "every incoming note toward a target scale note" when Flex-Tune is at 0.
+
+## Flagship workflow: correct the sustain, keep the slides
+
+**Goal:** centre the pitch of a held note while keeping the scoop into it, the slide out of it and its vibrato as sung.
+
+Neither vendor states this goal in one sentence. Each workflow below is a composition of documented tools. A step marked **Cited** is backed by the quoted manual text. A step marked **To verify** is an inference, or depends on a detail the sources don't state.
+
+### In Melodyne Studio 5.4
+
+All Note Editor quotes come from the [Melodyne 5 studio manual](https://helpcenter.celemony.com/M5/pdf/melodyneStudio5/en?env=live) (the tool chapters are the same in every DAW variant). The transfer steps come from the ["Other DAW without ARA" variant](https://helpcenter.celemony.com/M5/pdf/melodyneStudio5/en?env=dawsWithoutAra).
+
+1. **Load Melodyne in the first insert slot** of the vocal's mixer track: "preferably in the first insert slot, so that it is ahead of any other plug-ins (especially reverb, echo or distortion) in the signal chain. Melodyne is most effective when it is given a clean, dry signal." **Cited** (without-ARA manual, Quick Start).
+2. **Transfer the phrase.** "1. Position your DAW's playback cursor at the beginning of the passage you wish to transfer. 2. Click the 'Transfer' button in the Melodyne window. 3. Start the playback in your DAW. 4. When you reach the end of the passage, either click the Transfer button a second time in Melodyne or stop the playback in your DAW." **Cited** (without-ARA manual, Quick Start). That this works the same way in FL is **to verify**.
+3. **Pick the Pitch Tool.** "Select the Pitch Tool from either the toolbox or the context menu of the Note Editor or by pressing the [F2] key". **Cited** (p.148).
+4. **Check the note boundaries.** Slides between notes exist only where there's a soft separation: "Pitch transitions only exist between adjacent notes between which there is a soft separation." Turning one into a hard separation with the Separation Type Tool "deactivat[es] all association between the two notes and with it the pitch transition". To keep the slides, leave those separations soft. **Cited** (p.151, p.174–175).
+5. **(Optional) Split a long scoop off the sustain.** If the scoop was detected as part of the held note, the Note Separation Tool (`F6`) can split it: "By double-clicking within a note with the Note Separation Tool, you can introduce a note separation and thereby slice the note in two." Expect the halves to shift, since "a new tonal center is calculated for each of the newly created notes". **Cited** (p.174–175). Whether the new split is soft (so the scoop and sustain stay linked by a transition) is not stated: **to verify**. Whether splitting helps or hurts the result is also **to verify**.
+6. **Centre the sustain's pitch center.** Choose one route:
+   - _Double-click_: "If, with Chromatic Snap activated, you double-click the offending note with the Pitch Tool or Main Tool, it [...] will 'snap to the grid' [...] The 'fine offset' of the notes in question will then be 0 cents". The fine offset is based on the whole Pitch Curve, and "the central part of a note, as a rule, plays a more decisive role in the listener's perception of pitch than its beginning or end." **Cited** (p.149–150). Where Chromatic Snap is switched on isn't in the excerpts: **to verify**.
+   - _Drag_: "Drag a note up or down with the Pitch Tool to alter its pitch." Hold `Alt` "if you wish the selected grid to be ignored". **Cited** (p.148).
+   - _Macro, partial strength_: select only the sustain, then choose Edit > Quantization Macros > Correct Pitch. "With the upper slider, you can apply a degree of correction ranging in intensity from 0% (no influence) to 100% (full power) to the pitch center of the notes selected." "The macros affect only the notes currently selected". **Cited** (p.133–134, Quick Start).
+7. **Leave the vibrato alone.** A pitch center edit is independent of modulation and drift (p.148), and the macro's lower slider leaves "pitch modulation or vibrato [...] unaffected" (p.133–134). Don't double-click with the Pitch Modulation Tool, which would "restore the pitch modulation [...] of the original recording, assuming you've changed it, otherwise eliminate it altogether" (p.153–154). **Cited**.
+8. **(Optional) Steady a wobbly sustain without killing the vibrato.** Pick the Pitch Drift Tool ("press the [F2] key [...] three times in quick succession"), click the note and drag. The inspector shows "100% represents [...] the original modulation or drift, 0% a straight line" (p.153–154, and the [help page](https://helpcenter.celemony.com/M5/doc/melodyneStudio5/en/M5tour_ToolModulationDrift_2)). **Cited**.
+9. **Check the slides survived.** The orange line between notes is the pitch transition (p.151). The excerpts don't say in so many words whether moving a note's pitch center keeps the shape of the scoop into it or the slide out of it unchanged. Listen and compare. If a transition needs reshaping, drag vertically with the Pitch Tool over the rear part of the earlier note (p.151, **Cited**). That the slide shape is preserved is **to verify**.
+10. **Undo selectively if needed.** "In the Edit > Reset Individual Edits > Pitch cascading menu, you will find a variety of commands that can be used to reverse the effects of particular types of pitch editing". **Cited** (p.153–154).
+
+### In Auto-Tune Pro 11 (Graph Mode)
+
+Every Auto-Tune detail here is **per the Auto-Tune Pro X (10.1) guide; to verify in Pro 11**. The Pro 11 manual's contents page lists the same chapters ("Graph Mode Workflow, Correction Objects, Pitch Contours", "Per Object Controls", "Drawing Tools, Editing Tools"), but its body text wasn't read ([Pro 11 manual](https://antarestech.com/documentation/auto-tune-pro-11)). Quotes are from the [Pro X 10.1 guide](https://antares-web-frontend.sfo3.cdn.digitaloceanspaces.com/documentation/pdfs/Auto-Tune_Pro_X_User_Guide_Version_10.1.pdf) unless noted.
+
+1. **Insert Auto-Tune Pro on the vocal's mixer track.** Antares' FL instruction, written for a different product (AutoTune 2026), says you can "insert 'Effects' plug-ins from the Mixer by selecting the track you want to work with, and clicking one of the slots located on the right side" ([AutoTune 2026 guide](https://antares-web-frontend.sfo3.cdn.digitaloceanspaces.com/documentation/pdfs/AutoTune_2026_User_Guide.pdf)). **Cited** for the FL mechanism. Antares' recommended slot position for Pro 11 is unknown: **to verify**.
+2. **Track the phrase into Graph Mode.** "Click the Track Pitch or Track Pitch+Time button, and begin playback to track your audio into Graph Mode [...] Auto-Tune will analyze the audio and display the detected pitch contour in red." **Cited** (10.1).
+3. **Mark the sustain's time range.** "Drag the Range Tool in the Main Graph to highlight a range of time". "If a range is selected with this tool, correction objects generated via the Create Curves and Create Notes tools will only be generated within that range." **Cited** (10.1).
+4. **Give the sustain one target pitch.** Use Create Notes From Audio, which "generates Note Objects based on an analysis of tracked audio". A Note Object "represents a single target pitch that persists for the duration of the Note Object". If the scoop ends up inside the Note, the Split Tool will "break the object into two separate objects", and the Density control makes Create Notes "more or less likely to interpret a change in pitch as a new Note Object". **Cited** (10.1). Note that tracking can also create objects automatically, "depending on the After Tracking setting in the Graph Mode Preferences" (**Cited**, 10.1). Which setting is right for this workflow is **to verify**.
+5. **Put the Note on the right pitch.** "Click and drag near the center of a Note Object to move it up or down" with the Multi Tool. **Cited** (10.1).
+6. **Keep the vibrato with a slower per-object Retune Speed.** "In Graph Mode, you can assign different Retune Speeds to individual correction objects". The per-object knobs "function identically to their Auto Mode counterparts", where a Retune Speed of 0 will "completely suppress any vibrato or deviations in pitch" and "Larger values allow more vibrato and other interpretive pitch gestures". Antares suggests 10 to 50 for natural correction (Auto Mode text). **Cited** (10.1). Which value keeps your singer's vibrato while still centring the note is **to verify** by ear. There's also a per-object Vibrato knob. Which Auto Mode control it mirrors (for example Natural Vibrato) isn't stated in the excerpts: **to verify**.
+7. **Leave the slides as sung.** Choose one route:
+   - _No object on the slides_: because of step 3, objects only exist inside the sustain range. What Auto-Tune does to audio where no correction object exists isn't stated in the excerpts: **to verify**.
+   - _Curves that follow the performance_: "Press the Create Curves button to create pitch correction objects known as Curves from the detected pitch contour data" (with the Range Tool set over each slide). These Curves "can then be dragged and stretched". **Cited** (10.1). That a Curve generated from the detected contour leaves the slide audibly unchanged is an inference: **to verify**.
+8. **Shape a slide if it needs it.** With the Multi Tool, "Click and drag a Line or Curve to move it up or down", "Click and drag an anchor point to move just the anchor point", and "Double-click anywhere on a line to create a new anchor point." **Cited** (10.1).
+
+**Auto Mode version (real time, less precise).** Auto-Tune's closest documented feature to this goal is **Humanize**, which "applies a slower Retune Speed only during the sustained portion of longer notes". The guide's method: "Start by setting Humanize to zero, and adjust the Retune Speed until the shortest problem notes in the performance are in tune. If sustained notes sound unnaturally static, increase the Humanize setting until they sound more natural." **Flex-Tune** helps keep slides: with it engaged, Auto-Tune "only applies correction as the performer approaches the target note". **Natural Vibrato** will "increase or diminish the range of vibrato that is already present in your audio". **Cited** (10.1). Auto Mode targets scale notes, so the key and scale have to be right. The excerpts don't name those controls: **to verify**. To refine Auto Mode's result by hand, "Create Curves from Auto Mode" creates "Curves objects that exactly match the pitch correction that would result from processing the audio with the current Auto Mode settings" (**Cited**, 10.1).
+
+## FL Studio integration
+
+**No ARA.** ARA is the interface that lets a DAW give Melodyne "all the information it needs about the audio files they are using", which makes it possible "to open a track for editing in Melodyne immediately - i.e. without going through the transfer procedure first" ([Melodyne manual](https://helpcenter.celemony.com/M5/pdf/melodyneStudio5/en?env=dawsWithoutAra)). The evidence that FL Studio lacks it:
+
+- **The only direct statement is a forum post.** An Image-Line staff member ("reflex", Site Admin) replied on **15 October 2024**: "FL Studio currently doesn't support ARA at all,..." ([Image-Line forum, "No ARA?"](https://forum.image-line.com/viewtopic.php?t=329092)). That reply is from 2024. It is not a statement about FL Studio 26.1.3, and it isn't in the manual.
+- **The manual doesn't mention ARA.** The FL manual's Plugin Wrapper page lists "compatibility with the VST 1, 2 & 3 standards" and doesn't mention ARA ([Plugin Wrapper](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/wrapper.htm)). The Installing Plugins page doesn't mention it either ([Installing Plugins](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_externalplugins.htm)).
+- **Neither vendor lists FL Studio.** Celemony's list of ARA-integrated DAWs doesn't include FL Studio ([Technical matters](https://www.celemony.com/en/melodyne/editions-and-technical-matters)). Antares lists ARA2 support for "Logic, Studio One, and Cubase/Nuendo" ([product page](https://www.antarestech.com/products/auto-tune/pro/overview)).
+
+Treat "no ARA in FL Studio 26.1.3" as **likely but not confirmed by Image-Line documentation**. Re-check if Image-Line announces ARA.
+
+**What that means for Melodyne: the Transfer workflow.** In FL Studio, Melodyne follows Celemony's "Other DAW without ARA" manual ([PDF](https://helpcenter.celemony.com/M5/pdf/melodyneStudio5/en?env=dawsWithoutAra)):
+
+- **Why a transfer is needed.** A plugin "is only shown the part of the audio file that is being played at that instant, which is rather like looking through a keyhole." So every passage you want to edit "must first be transferred to the Melodyne plug-in".
+- **Insert position.** "Load the plug-in implementation of Melodyne as an audio insert effect in the audio track containing the material you wish to edit. Position the plug-in implementation of Melodyne above any insert effects you may be using in the track - if in doubt, put it in the first insert slot."
+- **Ending a transfer.** "Stopping the DAW playback automatically brings to an end Melodyne's transfer readiness."
+- **Playback afterwards.** "During playback, those passages that have been transferred to Melodyne will be played back by Melodyne; all others by the DAW."
+- **Plugin location.** Melodyne's Windows VST3 is installed at `C:\Program Files\Common Files\VST3\Celemony\Melodyne.vst3`. FL Studio warns that "VST3 plugins must be installed to the exact locations shown below, otherwise they will not be found during a scan" ([Installing Plugins](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_externalplugins.htm)). Whether Celemony's path is one of those locations isn't in the excerpts: **to verify** (if Melodyne shows up in FL's plugin list, it is).
+
+**What that means for Auto-Tune.** Without ARA, Graph Mode needs the manual tracking pass: "click on the Track Pitch or Track Pitch + Time button, then begin playback" (Pro X 10.1 guide). Auto Mode needs no pass, because it works on audio as it plays.
+
+**System requirements.** Celemony lists "Windows 10 (64-bit), Windows 11, ASIO-compatible audio hardware" ([Technical matters](https://www.celemony.com/en/melodyne/editions-and-technical-matters)). Antares lists "Windows 10 and 11" ([product page](https://www.antarestech.com/products/auto-tune/pro/overview)).
+
+**Not covered by the sources** (unknown until you test it in FL):
+
+- What happens to a Melodyne transfer if you move, stretch or re-edit the audio clip in FL afterwards.
+- The best way to bounce or render the corrected vocal in FL with either plugin.
+- How Melodyne Studio's multitrack features behave across several FL mixer tracks.
+
+## Sources
+
+Melodyne quotes come from official PDF text. Web-page quotes (marked "help page", "editions", "Technical matters", "product page", forum and FL manual pages) came through a text-extraction tool and weren't byte-checked against the page source.
+
+- [Melodyne 5 studio manual (PDF), Ableton Live variant](https://helpcenter.celemony.com/M5/pdf/melodyneStudio5/en?env=live): Note Editor tools, macros and version history. Page numbers on this page refer to it. Last updated 10/15/2026.
+- [Melodyne 5 studio manual (PDF), "Other DAW without ARA" variant](https://helpcenter.celemony.com/M5/pdf/melodyneStudio5/en?env=dawsWithoutAra): Transfer workflow and the ARA explanation. Last updated 07/01/2026.
+- [Celemony Help Center, Pitch modulation and drift](https://helpcenter.celemony.com/M5/doc/melodyneStudio5/en/M5tour_ToolModulationDrift_2)
+- [Celemony, Melodyne editions](https://www.celemony.com/en/melodyne/melodyne-5-editions)
+- [Celemony, Technical matters](https://www.celemony.com/en/melodyne/editions-and-technical-matters)
+- [Auto-Tune Pro X User Guide, Version 10.1 (PDF)](https://antares-web-frontend.sfo3.cdn.digitaloceanspaces.com/documentation/pdfs/Auto-Tune_Pro_X_User_Guide_Version_10.1.pdf): stands in for the Pro 11 guide, so every detail from it is to verify in Pro 11.
+- [AutoTune Pro 11 Product Manual (online)](https://antarestech.com/documentation/auto-tune-pro-11): Version 11.0.0, but only the table of contents was read.
+- [AutoTune Pro 11 User Guide (PDF)](https://antares-web-frontend.sfo3.cdn.digitaloceanspaces.com/documentation/pdfs/Auto-Tune_Pro_11_User_Guide.pdf): **not read** (too large to fetch). Use it to verify the Auto-Tune steps.
+- [Antares, AutoTune Pro product page](https://www.antarestech.com/products/auto-tune/pro/overview)
+- [AutoTune 2026 User Guide (PDF)](https://antares-web-frontend.sfo3.cdn.digitaloceanspaces.com/documentation/pdfs/AutoTune_2026_User_Guide.pdf): a different product, cited only for its FL Studio insertion steps.
+- [Image-Line forum, "No ARA?"](https://forum.image-line.com/viewtopic.php?t=329092): staff reply of 15 Oct 2024. A forum post, not the manual.
+- [FL Studio online manual, Plugin Wrapper](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/wrapper.htm)
+- [FL Studio online manual, Installing Plugins](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_externalplugins.htm)
+- [Image-Line, What's new in FL Studio 2026](https://www.image-line.com/fl-studio/release)
+- [FL Studio online manual, NewTone](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Newtone.htm)
