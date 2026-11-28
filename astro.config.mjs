@@ -10,11 +10,26 @@ export default defineConfig({
       title: 'FL Production and Audio Engineering for Dummy (Me)',
       components: { PageTitle: './src/components/PageTitle.astro' },
       sidebar: [
-        { label: 'Concepts', slug: 'concepts' },
-        { label: 'Tool guides', slug: 'tool-guides' },
-        { label: 'Comparisons', slug: 'comparisons' },
-        { label: 'Tricks', slug: 'tricks' },
-        { label: 'Reference', slug: 'reference' },
+        {
+          label: 'Concepts',
+          items: [{ autogenerate: { directory: 'concepts' } }],
+        },
+        {
+          label: 'Tool guides',
+          items: [{ autogenerate: { directory: 'tool-guides' } }],
+        },
+        {
+          label: 'Comparisons',
+          items: [{ autogenerate: { directory: 'comparisons' } }],
+        },
+        {
+          label: 'Tricks',
+          items: [{ autogenerate: { directory: 'tricks' } }],
+        },
+        {
+          label: 'Reference',
+          items: [{ autogenerate: { directory: 'reference' } }],
+        },
       ],
     }),
     // Must come after starlight() (expressive-code needs to run before mdx).

@@ -5,6 +5,8 @@ type: trick-card
 whyItMatters: Placeholder reason. A real card says what the trick buys you in one sentence.
 concepts: []
 plugins: []
+sidebar:
+  hidden: true
 ---
 
 **This is a sample page.** The seven headings below are required, in this order (`TRICK_CARD_SECTIONS` in `src/content/schemas.ts`).

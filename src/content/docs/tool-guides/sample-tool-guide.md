@@ -10,6 +10,8 @@ sources:
     url: https://example.com/placeholder-manual
 verifiedInFL: false
 concepts: []
+sidebar:
+  hidden: true
 ---
 
 **This is a sample page with placeholder content.** It describes no real plugin; every value in its frontmatter is a placeholder.

@@ -2,6 +2,15 @@
 title: Concepts
 description: Interactive lessons on generic audio processing.
 type: index
+sidebar:
+  order: 0
 ---
 
 Interactive lessons, one idea or control per section, each with a live demo and a "try this" prompt (placeholder).
+
+## In this section
+
+- [Compression](/concepts/compression/): How a compressor works, one control at a time.
+- [EQ (equalization)](/concepts/eq/): Frequency, gain, Q, filter types and masking.
+- [Convolution and impulse responses](/concepts/convolution/): How convolution reverbs work.
+- [Synthesis from scratch](/concepts/synthesis/): Oscillators, filters, envelopes and LFOs.

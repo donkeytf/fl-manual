@@ -5,6 +5,8 @@ type: concept
 whyItMatters: Placeholder reason. A real lesson states in one or two sentences why the idea changes what you hear or do.
 demos: []
 glossary: []
+sidebar:
+  hidden: true
 ---
 
 **This is a sample page.** It exists to exercise the concept lesson schema and will be replaced by real lessons.

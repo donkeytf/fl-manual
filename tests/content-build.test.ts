@@ -1,7 +1,8 @@
 // Build-level check: runs a real `astro build` in a throwaway project that reuses the real
 // schema module (src/content/schemas.ts) and the real content.config.ts, with one fixture page.
 // Fixtures live in tests/fixtures/content/{bad,good}. The temp dir is created inside the repo
-// (.tmp-content-build/, git-ignored, removed afterwards) so node_modules resolves normally.
+// (.tmp-content-build-run-*, git-ignored, removed in afterAll; it must be in-repo because
+// the build fails to resolve node_modules through a symlink from os.tmpdir()).
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -10,9 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const root = resolve(__dirname, '..');
 
 function makeProject() {
-  const base = join(root, '.tmp-content-build');
-  mkdirSync(base, { recursive: true });
-  const dir = mkdtempSync(join(base, 'run-'));
+  const dir = mkdtempSync(join(root, '.tmp-content-build-run-'));
   writeFileSync(join(dir, 'package.json'), '{"name":"t","type":"module"}');
   writeFileSync(
     join(dir, 'astro.config.mjs'),

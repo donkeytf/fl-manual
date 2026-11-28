@@ -1,6 +1,6 @@
 // Build-level check for the <Term> component: a page using an unknown term id must fail
 // `astro build`; a page using a known id must build. Same throwaway-project approach as
-// tests/content-build.test.ts (temp dir inside the repo, git-ignored, removed afterwards).
+// tests/content-build.test.ts (temp dir inside the repo so node_modules resolves, git-ignored, removed in finally).
 import { spawnSync } from 'node:child_process';
 import {
   cpSync,
@@ -16,9 +16,15 @@ import { describe, expect, it } from 'vitest';
 const root = resolve(__dirname, '..');
 
 function buildWith(fixture: string) {
-  const base = join(root, '.tmp-content-build');
-  mkdirSync(base, { recursive: true });
-  const dir = mkdtempSync(join(base, 'glossary-'));
+  const dir = mkdtempSync(join(root, '.tmp-content-build-glossary-'));
+  try {
+    return run(dir, fixture);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function run(dir: string, fixture: string) {
   writeFileSync(join(dir, 'package.json'), '{"name":"t","type":"module"}');
   writeFileSync(
     join(dir, 'astro.config.mjs'),
@@ -46,15 +52,11 @@ export default defineConfig({ integrations: [starlight({ title: 'T' }), mdx()] }
     readFileSync(join(root, 'tests/fixtures/glossary', fixture), 'utf8'),
   );
   const astroBin = join(root, 'node_modules/astro/bin/astro.mjs');
-  try {
-    return spawnSync(process.execPath, [astroBin, 'build'], {
-      cwd: dir,
-      encoding: 'utf8',
-      env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', CI: '1' },
-    });
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  return spawnSync(process.execPath, [astroBin, 'build'], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', CI: '1' },
+  });
 }
 
 describe('astro build glossary validation', () => {
