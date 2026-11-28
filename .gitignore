@@ -10,3 +10,4 @@ desktop.ini
 .claude/state/
 .claude/sessions/
 .harness/
+.harness-worktrees/
