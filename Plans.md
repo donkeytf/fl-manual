@@ -1,0 +1,127 @@
+# FL Production and Audio Engineering for Dummy (Me): Plans.md
+
+Created: 2026-11-28 · Product contract: [spec.md](spec.md)
+
+Priority key: **Required**, the agreed first slice (Phases 1–6) · **Recommended** (Phases 7–9) · **Optional** (Phases 10–12)
+
+GitHub repo: `fl-manual` (private) · Site title: "FL Production and Audio Engineering for Dummy (Me)"
+
+### Model and effort routing (owner instruction, 2026-11-28)
+
+The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.** Each task carries `[model:…]` and
+`[effort:…]` tags, and the orchestrator passes them explicitly when it spawns a worker.
+
+| Tier | When | Count |
+|---|---|---|
+| `sonnet` + `low` | Mechanical: housekeeping, repo push, release toggle | 3 |
+| `sonnet` + `medium` | Default: scaffolding, tooling, UI primitives, wiring, review fixes | 13 |
+| `sonnet` + `high` | Careful but well-defined: stem prep script, research, manual-sourced tool guides, comparisons | 8 |
+| `opus` + `medium` | Explanatory writing that needs judgment but no DSP: trick cards | 1 |
+| `opus` + `high` | Correctness-critical DSP (engine, compressor, crossovers, chain DSP) and flagship teaching lessons | 11 |
+| `owner` | Owner action, no model | 1 |
+
+- **Independent reviews** (harness-review) use `sonnet` + `medium`. Escalate to Opus only if a review finds a DSP correctness issue.
+- **Orchestrator:** run the coordinating session on Sonnet (`claude --model sonnet`). Opus is spent only inside the tagged worker spawns.
+- **Escalation rule:** if a Sonnet task fails its done-check twice, re-run it once on Opus and note this in the task row.
+
+---
+
+## Phase 1: Repo and site foundation (Required)
+
+| Task | Content | DoD | Depends | Status |
+|------|---------|-----|---------|--------|
+| 1.1 | `[model:sonnet]` `[effort:low]` `[lane:fast]` `[tdd:skip:housekeeping]` `git init`; `.gitignore` covering `data/`, `node_modules/`, build output; move `FL-STUDIO-*.md` to `docs/archive/`; README stub | `git check-ignore data/audio/kick_140bpm_4onfloor_8bars.wav` exits 0; archive files exist; initial commit made | - | cc:TODO |
+| 1.2 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:skip:scaffold]` Scaffold a static docs site (Astro + Starlight, exact pinned versions) with the site title, and sections for Concepts, Tool guides, Comparisons, Tricks and Reference | `npm run build` exits 0; the 5 section index pages are in the build output | 1.1 | cc:TODO |
+| 1.3 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:skip:tooling]` Lint, format and test baseline (lint+format tool, Vitest), plus a CI workflow running lint, format check, test and build | `npm run lint`, `npm run format:check`, `npm test` and `npm run build` all exit 0 locally | 1.2 | cc:TODO |
+| 1.4 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Content schemas for the 5 content types (spec §3). Tool guides require `pluginVersion`, `sources` and `verifiedInFL`; a sample page for each type | A test fixture of a tool guide missing `pluginVersion` fails the build; all 5 sample pages build | 1.2 | cc:TODO |
+| 1.5 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Glossary collection plus a hover-card component usable in any page | Hovering or focusing a glossary term shows its definition (component test); a missing glossary term fails the build | 1.4 | cc:TODO |
+| 1.6 | `[model:sonnet]` `[effort:low]` `[lane:release]` `[tdd:skip:infra]` Create a private GitHub repo and push; add the Pages deploy workflow, disabled until public | CI goes green on GitHub for the pushed commit; the deploy workflow file is present and gated (manual trigger or disabled) | 1.3 | cc:TODO |
+
+## Phase 2: Audio pipeline and interactive core (Required)
+
+| Task | Content | DoD | Depends | Status |
+|------|---------|-----|---------|--------|
+| 2.1 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:skip:research]` Inspect the stems: confirm each stem's tempo, its bar-1 alignment, and which song it comes from (see open question Q1) | `docs/audio-inventory.md` lists each stem's bpm, bars, start offset, dry/wet, source song and level; ambiguous items are marked `unknown` | 1.1 | cc:TODO |
+| 2.2 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:required]` Stem prep script (no external dependencies): trim to exact bars, wrap the tail into the loop start, set a level target, write web loops and `manifest.json` | Tests on synthetic WAVs: output length = bars×beats×60/bpm×sr samples (±0); output peak ≤ target; loop seam discontinuity below threshold; manifest validates | 2.1 | cc:TODO |
+| 2.3 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` Audio engine: start only on user gesture, synced stem playback and looping, loudness-matched A/B bypass, output safety limiter (−1 dBFS ceiling) and master volume | Unit tests for the loudness-match gain and the limiter ceiling pass; a demo page plays, loops and A/Bs in a browser (owner check) | 1.3, 2.2 | cc:TODO |
+| 2.4 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` UI primitives: keyboard-accessible knob/slider, peak/RMS meter, gain-reduction meter, before/after waveform scope, transfer-curve plot | Component tests for value mapping and keyboard control pass; all primitives are shown on a dev page | 1.3 | cc:TODO |
+| 2.5 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` Teaching compressor (AudioWorklet): threshold, ratio, knee, attack, release, makeup, lookahead, peak/RMS detection, external sidechain. Pure, tested functions shared with the worklet | Gain-computer and envelope tests match reference formulas (Giannoulis et al., JAES 2012) within 0.01 dB; the worklet imports the same functions | 2.3 | cc:TODO |
+
+## Phase 3: Compression lesson, the first flagship (Required)
+
+| Task | Content | DoD | Depends | Status |
+|------|---------|-----|---------|--------|
+| 3.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Lesson text and structure: dynamic range → threshold → ratio → transfer curve → attack/release → knee → makeup gain and the loudness trap → detection → lookahead → sidechain/ducking → parallel → limiting as extreme compression → compressor types (VCA/FET/opto/vari-mu, mapped to the owner's plugins) → playground | Every section has one demo, at least one "try this" and glossary links; deep-dive boxes are collapsed by default; build passes | 2.4, 2.5, 1.5 | cc:TODO |
+| 3.2 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:skip:content]` Wire the demos to the stems (kick, drums, bass, dry lead vocal), plus "break it" presets | Every demo plays owner audio; every "break it" preset stays ≤ −1 dBFS (automated check) | 3.1, 2.2 | cc:TODO |
+| 3.3 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:skip:review]` Owner review, then fixes | Owner marks the lesson approved in Plans.md | 3.2 | cc:TODO |
+
+## Phase 4: Trick discovery (Required; runs in parallel with Phases 2–3)
+
+| Task | Content | DoD | Depends | Status |
+|------|---------|-----|---------|--------|
+| 4.1 | `[model:sonnet]` `[effort:high]` `[lane:fast]` `[tdd:skip:research]` Research and draft a candidate trick list: vocals, low end, space, width, drums, mastering, FL-specific | `docs/tricks-candidates.md` has ≥ 40 one-line items, each with a source link and known/new/skip checkboxes | 1.1 | cc:TODO |
+| 4.2 | `[model:owner]` `[lane:fast]` `[tdd:skip:owner-action]` Owner triage | Every item in 4.1 is ticked known, new or skip | 4.1 | cc:TODO |
+| 4.3 | `[model:opus]` `[effort:medium]` `[lane:gate]` `[tdd:skip:content]` Write the first batch of trick cards (5–8 "new" items, ducked reverb/delay included if marked new) | Each card has every trick-card section from spec §3; build passes | 4.2, 1.4 | cc:TODO |
+
+## Phase 5: Multiband and the Maximus guide (Required)
+
+| Task | Content | DoD | Depends | Status |
+|------|---------|-----|---------|--------|
+| 5.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` Band splitter (Linkwitz-Riley crossovers) with solo and mute per band | Test: the summed bands' magnitude response is flat within ±0.1 dB from 20 Hz to 20 kHz | 2.5 | cc:TODO |
+| 5.2 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Multiband compression concept lesson | Same DoD as 3.1, applied to this lesson | 5.1, 3.3 | cc:TODO |
+| 5.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Maximus tool guide: concepts mapped to Maximus controls, sourced from the Image-Line manual, `pluginVersion: FL 26.1.3` | Every control in the manual's Maximus control list is covered; `sources` filled in; owner sets `verifiedInFL` | 5.2 | cc:TODO |
+
+## Phase 6: Vocal chain guide (Required)
+
+| Task | Content | DoD | Depends | Status |
+|------|---------|-----|---------|--------|
+| 6.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` Demo DSP for the chain: EQ (biquad), de-esser (split-band compressor), saturation, send reverb/delay with ducking | Unit tests for the de-esser band detection and saturation transfer pass | 2.5, 5.1 | cc:TODO |
+| 6.2 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Vocal chain concept guide: the stages, why the order matters, and a reorderable chain demo using the dry lead vocal | Every stage has an explanation and an audible toggle; chain order can be changed; build passes | 6.1, 3.3 | cc:TODO |
+| 6.3 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:skip:review]` Owner review, then fixes | Owner approval recorded | 6.2 | cc:TODO |
+
+## Phase 7: Comparison guides (Recommended)
+
+| Task | Content | DoD | Depends | Status |
+|------|---------|-----|---------|--------|
+| 7.1 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Compressor selection guide (types map → owner's compressors → decision guide) | Every compressor the owner listed is placed on the map; links to the compression lesson | 3.3 | cc:TODO |
+| 7.2 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Melodyne Studio 5.4 vs Auto-Tune Pro 11, including "correct the sustain, keep the slides" in both tools | The workflow is cited from both vendors' manuals; owner verifies it in FL | 1.4 | cc:TODO |
+| 7.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Further comparisons: limiters, reverbs, delays, saturation, Vital vs Serum 2 | One page per comparison meeting the comparison contract | 7.1 | cc:TODO |
+
+## Phase 8: Tool guides for the focus plugins (Recommended)
+
+| Task | Content | DoD | Depends | Status |
+|------|---------|-----|---------|--------|
+| 8.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` EQ concept lesson plus EQ playground (filter types, Q, dynamic EQ band) | Biquad response tests pass; lesson DoD as in 3.1 | 2.4 | cc:TODO |
+| 8.2 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Tool guides: Pro-Q 4, Pro-L 2, Fruity Multiband Compressor, Ozone 11 | Tool-guide schema valid; sources filled in; owner verification pending | 8.1, 5.2 | cc:TODO |
+| 8.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:required]` Convolution concept lesson plus the Fruity Convolver guide | Impulse-response demo works; tool-guide DoD | 2.3 | cc:TODO |
+| 8.4 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` Synthesis concept lesson (live browser synth) plus Vital and Serum 2 guides | Synth demo tests pass; every concept is mapped to its location in both synths | 2.4 | cc:TODO |
+| 8.5 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Melodyne Studio 5.4 and Auto-Tune Pro 11 graph-mode guides | Tool-guide DoD | 7.2 | cc:TODO |
+
+## Phase 9: Reference (Recommended)
+
+| Task | Content | DoD | Depends | Status |
+|------|---------|-----|---------|--------|
+| 9.1 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Shortcut cheat sheet: structured data with a source for each entry, task view and window view, mouse modifiers, search, learn mode (per-browser storage, works without it), clickable keyboard view, printable cards | The data file validates against its schema; search and filter tests pass; the print stylesheet renders one window per page | 1.4 | cc:TODO |
+
+## Phase 10–12: Optional
+
+| Task | Content | DoD | Depends | Status |
+|------|---------|-----|---------|--------|
+| 10.1 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Ear-training mini-games (which band was boosted, compressed or not) | Game logic tests pass | 5.1, 8.1 | cc:TODO |
+| 10.2 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Piano Roll scripts, only if cheap: chord labels as markers, velocity tools | Script logic tested outside FL; runs in FL 26 (owner check) | - | cc:TODO |
+| 10.3 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Orchestral humanizer Piano Roll script (low priority) | Same as 10.2 | 10.2 | cc:TODO |
+| 11.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:planning]` Genre-focused theory and composition lessons, to be planned separately | Separate plan approved | Phase 8 | cc:TODO |
+| 12.1 | `[model:sonnet]` `[effort:low]` `[lane:release]` `[tdd:skip:release]` Go public: choose a licence, get the owner's OK for each stem, enable Pages | Owner approvals recorded; the public site loads | Phase 6 | cc:TODO |
+
+## Rejected (decided 2026-11-28)
+
+Template map, template linter, project diff, FLP generator, preset tooling, organization systems,
+"explain my chain", and MIDI controller scripts (parked at low priority, not planned).
+
+## Resolved
+
+- **Q1 (2026-11-28):** the vocals are from a 150 bpm song (files renamed); drums, bass, kick and synths are from a different 140 bpm song. `kick_150bpm_1bar.wav` is repeated to 8 bars. See spec §6.
+
+## Deferred
+
+- **150 bpm instrumental stem** (needed by Phase 6 vocal-over-backing demos): the owner will export one later. Until then, use the synthesized 150 bpm fallback. Check its status before starting 6.2.

@@ -1,0 +1,11 @@
+data/
+node_modules/
+dist/
+.astro/
+.env*
+out/
+.DS_Store
+Thumbs.db
+desktop.ini
+.claude/state/
+.claude/sessions/
