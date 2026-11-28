@@ -121,7 +121,7 @@ export function useSliderControl(
   };
 
   // Native listener: Preact's onDblClick relies on the DOM exposing `ondblclick`.
-  const elRef = useRef<HTMLElement>(null);
+  const elRef = useRef<HTMLDivElement>(null);
   const resetRef = useRef(reset);
   resetRef.current = reset;
   useEffect(() => {

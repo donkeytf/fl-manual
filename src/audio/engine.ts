@@ -180,6 +180,9 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
   };
 
   let state: EngineState = 'idle';
+  // close() can flip `state` across an await; reading through a function stops TS
+  // from keeping the stale narrowed literal type from the preceding assignment.
+  const isClosed = (): boolean => state === 'closed';
   let ctx: AudioContext | null = null;
   let graph: Graph | null = null;
   let channels: StemChannel[] = [];
@@ -454,14 +457,14 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
           // The limiter must exist before anything can reach the speakers.
           await c.audioWorklet.addModule(String(opts.limiterModuleUrl));
           await resumed;
-          if (state === 'closed')
+          if (isClosed())
             throw new Error('Audio engine was closed while starting.');
           graph = buildGraph(c);
           state = 'running';
           lastTick = 0;
           timer = setInterval(tick, opts.matchIntervalMs);
         } catch (err) {
-          if (state !== 'closed') {
+          if (!isClosed()) {
             state = 'idle';
             ctx = null;
             graph = null;
