@@ -300,3 +300,146 @@ being flat. `dispose()` disconnects every node it created and any insert outputs
 - `bands-node.test.ts`: walks the mock graph from `input` to each band output, and checks that the biquads' type,
   frequency and Q equal `bandPaths(...).map(toWebAudioBiquad)`. Also the biquad count, mask gains, crossover moves,
   inserts, dispose, and that `engine.setProcessor()` adds no dry-path delay.
+
+## Vocal chain
+
+Demo DSP for the vocal chain guide: an EQ, a split-band de-esser, the teaching compressor and a saturator in a
+reorderable series, plus a reverb and a tempo-synced delay on parallel sends, each ducked by the dry vocal. Each stage
+keeps its maths in a pure, unit-tested `vocal-*-core.ts` file, and a node factory builds the graph from it. The test
+bench is at `/dev/vocal-chain` (`src/pages/dev/vocal-chain.astro`). It plays only Song B's dry lead vocal.
+
+```ts
+import { compressorWorkletUrl } from '../audio/compressor';
+import { createVocalChain } from '../audio/vocal-chain';
+
+await engine.start(); // inside a user gesture
+const chain = await createVocalChain(engine.context!, {
+  moduleUrl: compressorWorkletUrl,
+});
+engine.setProcessor(chain); // latencySeconds = sum of the stage latencies
+chain.setBypass('saturation', true); // 20 ms wet/dry crossfade
+await chain.moveStage('compressor', -1); // fade out, rewire, fade in
+chain.deesser.setListen('detector'); // hear what the de-esser's sidechain hears
+chain.sends.setDelayNote({ division: '1/4', modifier: 'dotted' });
+```
+
+### Chain (`vocal-chain.ts`, `vocal-chain-core.ts`)
+
+```text
+input -> [slot A] -> [slot B] -> [slot C] -> [slot D] -> fade -> post -+-> output
+                                                                     +-> sends -> output
+slot:  in -+-> stage processor -> wet -+-> out
+           +-> [delay = stage latency] -> dry -+
+```
+
+- **Stages:** `eq`, `deesser`, `compressor`, `saturation`. The default order is the one listed. `setOrder` takes any
+  permutation, and `validateOrder` rejects anything else with a `RangeError` without touching the graph.
+- **Bypass:** wet and dry gains crossfade with 20 ms linear ramps (`cancelScheduledValues`, `setValueAtTime(current)`,
+  `linearRampToValueAtTime`). The wiring does not change. A stage with latency has the same delay on its dry path, so
+  the chain latency does not depend on bypass state.
+- **Latency** is the sum of the stage latencies, which does not depend on the order. Only the compressor has any (its
+  lookahead, 2 ms by default, rounded to whole samples). The de-esser and both ducks run with lookahead 0.
+- **Reorder is glitch-safe:** `fade` ramps to 0 over 15 ms. After a 15 + 25 ms timer (the margin absorbs main-thread
+  timer jitter), the slots are rewired while the chain is silent, and `fade` ramps back to 1 over 15 ms. Reorders go
+  through a queue, so overlapping calls run in turn and the last one wins. Filter state left over from the old order
+  is faded back in, not cut off.
+- **Sends** tap `post`, the processed dry vocal. That node is also the ducking key.
+
+### EQ (`vocal-eq.ts`, `vocal-eq-core.ts`)
+
+Three native `BiquadFilterNode`s: a high-pass (100 Hz, Butterworth), a presence bell (3 kHz, +3 dB, Q 1) and an air
+shelf (10 kHz, +3 dB). The high-pass Q is a **linear** Q in the parameters and is written to the node **in dB**
+(bands-core's `toWebAudioBiquad`), so a Butterworth corner is `Q = −3.0103` on the node. The bell's Q is linear. Web
+Audio's shelf ignores Q (slope S = 1, so the gain at f0 is half the shelf gain in dB). `nativeBiquadCoefficients`
+writes out the Web Audio spec formulas for these types, so the tests check the magnitude a browser produces. TODO:
+unify with `eq-core.ts` when the EQ lesson commits it.
+
+### De-esser (`vocal-deesser.ts`, `vocal-deesser-core.ts`)
+
+```text
+           +-> band 0: LP4(low) ------------------------------------+
+input -----+                                                        +-> output
+ (LR4 at   +-> band 1: HP4(low) -+-> compressor main (GR here) -----+
+  low)                           +-> LP4(high) -> compressor sidechain (detector)
+```
+
+- **Split band:** a 2-band `createBandSplitter` at the low edge of the detection band (default 5 kHz). The teaching
+  compressor is its band-1 insert. Only the band above the split is turned down. With no gain reduction, the output is
+  LP4 + HP4, an allpass, so it is flat (inherited from the band splitter).
+- **Detector:** the high band through LP4 at the high edge (default 9 kHz), into the compressor's sidechain
+  (input 1). At 44.1 kHz it is −3.9 dB at 7 kHz and −99 dB at 300 Hz.
+- **Defaults:** threshold −30 dB, ratio 4, knee 3 dB, attack 0.5 ms, release 60 ms, RMS detection with a 2 ms window.
+  The band is clamped to 2 kHz ≤ low, high ≥ low·2^(1/3), high ≤ min(16 kHz, 0.45·fs).
+- **No lookahead:** a lookahead would delay only the compressed band, misalign the two bands and break the flat sum.
+- **Listen:** `setListen('detector')` plays only the sidechain band, which helps place the band edges on the "s"
+  sounds. `'band'` solos the processed high band. `'off'` is the normal output.
+- `predictedGainReductionDb(p, f, amplitude, fs)` is the band detection in one formula: the static curve at
+  `amplitude·|H_det(f)|`, read 3.01 dB lower in RMS mode. `processDeEsser` runs the same topology offline, using
+  float64 bands-core filters and the real `Compressor` core.
+
+### Saturation (`vocal-saturation.ts`, `vocal-saturation-core.ts`)
+
+`WaveShaperNode` (curve table from the core, `oversample = '4x'` by default) → 10 Hz Butterworth DC blocker → output
+trim.
+
+| Curve  | f(u)                                    | Harmonics                                  |
+| ------ | --------------------------------------- | ------------------------------------------ |
+| `tanh` | tanh(u)                                 | odd only (soft clip)                       |
+| `atan` | (2/π)·atan(π·u/2)                       | odd only (softer knee)                     |
+| `asym` | tanh(u) for u ≥ 0, tanh(2u)/2 for u < 0 | even and odd (negative half bends earlier) |
+| `hard` | clamp(u, −1, 1)                         | odd only                                   |
+
+- **Drive normalisation:** `y = f(d·clamp(x, −1, 1)) / d` with `d = 10^(drive/20)` (0–24 dB). Every curve has slope 1
+  at 0, so the small-signal gain is 1 at any drive, and the ceiling is 1/d. Turning drive up adds distortion, not
+  loudness. |y| ≤ 1 always. Inputs are clamped to ±1 first, which is what the node does past the ends of its curve.
+- The table has 4097 points (odd, so x = 0 is a point and silence stays at exactly 0). Point i is `saturate(x_i)` with
+  `x_i = 2i/(N−1) − 1`. `waveShaperLookup` follows the spec's interpolation. Measured maximum error between the
+  interpolated node curve and the pure function at 24 dB drive: about 7e-7 (smooth curves) and 8e-5 (hard clip, at
+  the kink).
+- `asym` 2nd harmonic for a 0.5-amplitude sine: −22 / −18 / −27 dB re the fundamental at 3 / 12 / 24 dB drive. It is
+  not monotonic: at heavy drive both halves clip.
+- **Oversampling:** with '4x', the curve runs at 4× the sample rate, so harmonics above Nyquist are filtered instead of
+  aliasing. The spec does not say how much latency a browser's oversampler adds. It is not measured or compensated
+  here (the stage reports 0).
+
+### Sends (`vocal-sends.ts`, `vocal-sends-core.ts`)
+
+- **Reverb:** `ConvolverNode` (`normalize = false`) with a stereo IR from convolution-core's `rt60TailIr`, one seed
+  per channel (decorrelated, |r| < 0.1), each channel energy-normalised. Defaults: RT60 1.6 s, 30 ms pre-delay,
+  damping 0.35.
+- **Delay:** tempo-synced, `noteSeconds(bpm, division, modifier) = 60/bpm · 4/n · {1, 1.5, 2/3}`. Defaults to Song B:
+  150 bpm, 1/8 dotted = **300 ms**. The feedback loop is delay → HP 300 Hz → LP 5 kHz → feedback gain (clamped to
+  ≤ 0.9) → delay, so each repeat is thinner and darker. The duck taps after the filters.
+- **Ducking:** each return goes through `createCompressorNode` with its sidechain (input 1) fed from the dry vocal
+  (threshold −36 dB, ratio 4, attack 5 ms, release 250 ms, RMS). Turning ducking off sets ratio 1, which is exact
+  unity in compressor-core. The key stays connected, so the compressor never falls back to detecting the wet signal.
+
+### Vocal chain tests
+
+- `vocal-deesser-core.test.ts` (**DoD**): the detector is HP4·LP4 at the band edges; it rejects 300 Hz by more than
+  80 dB relative to 7 kHz. **Selectivity: a 7 kHz burst gets at least X = 6 dB more gain reduction than a 300 Hz burst
+  of equal level (−12 dBFS peak), in both RMS and peak mode.** Measured: 8.3 dB (RMS) and 10.3 dB (peak) against 0 dB.
+  Threshold: exactly 0 dB of reduction below threshold − knee/2. Steady-state reduction matches the static curve at the
+  detector level within 0.1 dB for four thresholds, and grows as the threshold drops. Ratio 1 never reduces. The output
+  at 7 kHz equals `H_low + g·H_high`. **Transparency: an impulse with no gain reduction (ratio 1 at full scale, or the
+  default settings at −60 dBFS, or a 3–6 kHz band) comes out flat within ±0.1 dB, at 400 log-spaced points from 20 Hz
+  to 20 kHz.** Measured worst case: 2.6e-7 dB.
+- `vocal-saturation-core.test.ts` (**DoD**): tanh, atan and hard clip are exactly odd; asym is not. Symmetric curves
+  have no 2nd or 4th harmonic (< −120 dB, DFT of a bin-exact sine). Asym has a 2nd harmonic above −30 dB. The
+  small-signal gain is 1 at every drive (slope, and a −80 dBFS sine within 0.001 dB). |y| ≤ 1 for any input, including
+  ±∞ and NaN. Table points equal the pure function (float32), and the interpolated lookup is within 1e-4 (smooth
+  curves) or h/4 (hard clip, h = table step).
+- `vocal-eq-core.test.ts`: the high-pass Q on the node is in dB (−3.0103). Butterworth is −3.01 dB at fc and −12.3 dB
+  one octave below. A linear Q placed on the node directly would resonate (above −2.5 dB at fc). The coefficients agree
+  with bands-core's independent derivation. The bell reaches its exact gain at f0, the shelf is half its gain at f0, and
+  0 dB is exactly flat.
+- `vocal-sends-core.test.ts`: 1/8 dotted at 150 bpm = 300 ms, plus the other note values. Feedback clamping. The IR
+  equals convolution-core's generator and is decorrelated. Duck parameters (off = ratio 1).
+- `vocal-chain-core.test.ts`: order validation, `moveStage`, latency sum, bypass gains.
+- `vocal-nodes.test.ts` and `vocal-chain.test.ts` use the mock context extended in `vocal-test-mock.ts`, which records
+  input indices and adds WaveShaper, Convolver and AudioBuffer. The EQ, de-esser and saturator graphs match the cores
+  (biquad type, frequency and dB Q). The de-esser compressor's input 0 is the high band, input 1 is the detector, and
+  the low band never reaches it. **Ducking: the dry vocal feeds input 1 of both return compressors.** Also the delay
+  loop and its filters. The chain is wired in series for four orders. Every slot path is either wet (through the
+  processor) or dry. Latency = sum of the stages, and `engine.setProcessor` delays dry by it. Bypass ramps. A reorder
+  fades to 0, keeps the old wiring while waiting, rewires, then ramps to 1. Queued reorders. Invalid orders. Dispose.

@@ -1,0 +1,632 @@
+---
+// Dev-only test bench for the vocal chain DSP (src/audio/vocal*). Vanilla TS.
+// Song B only: the dry lead vocal (150 bpm). It never loads Song A stems.
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Vocal chain test bench</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 48rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.4;
+      }
+      fieldset {
+        margin: 0 0 1rem;
+        border: 1px solid #8885;
+        border-radius: 6px;
+      }
+      fieldset:disabled {
+        opacity: 0.5;
+      }
+      button,
+      select {
+        font: inherit;
+        padding: 0.2rem 0.6rem;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        margin: 0.4rem 0;
+      }
+      .params {
+        display: grid;
+        grid-template-columns: 10rem 1fr 6rem;
+        gap: 0.3rem 0.75rem;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+      }
+      #order {
+        list-style: none;
+        padding: 0;
+        margin: 0.4rem 0;
+      }
+      #order li {
+        display: grid;
+        grid-template-columns: 1.5rem 9rem auto auto 1fr;
+        gap: 0.5rem;
+        align-items: center;
+        padding: 0.25rem 0;
+      }
+      meter {
+        width: 10rem;
+      }
+      .badge {
+        padding: 0.1rem 0.5rem;
+        border-radius: 999px;
+        background: #8883;
+        font-size: 0.9em;
+      }
+      .badge[data-state='on'] {
+        background: #2a7d2a;
+        color: white;
+      }
+      .note {
+        font-size: 0.85em;
+      }
+      #status {
+        min-height: 1.4em;
+        color: #b00;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Vocal chain test bench</h1>
+    <p>
+      Dry lead vocal (Song B, 150 bpm) → reorderable chain (EQ, de-esser,
+      compressor, saturation) → reverb and delay sends ducked by the dry vocal →
+      A/B (loudness-matched) → safety limiter (−1 dBFS) → master volume.
+    </p>
+    <p id="status" role="status"></p>
+
+    <fieldset>
+      <legend>1. Start</legend>
+      <div class="row">
+        <button id="start" type="button">Start audio</button>
+        <span id="engine-state" class="badge">idle</span>
+      </div>
+    </fieldset>
+
+    <fieldset id="transport" disabled>
+      <legend>2. Dry lead vocal (Song B)</legend>
+      <div class="row">
+        <button id="play" type="button">Play</button>
+        <button id="stop" type="button">Stop</button>
+        <span id="song-info"></span>
+      </div>
+    </fieldset>
+
+    <fieldset id="chain-box" disabled>
+      <legend>3. Chain order and bypass</legend>
+      <ol id="order"></ol>
+      <p class="note">
+        Reordering fades the chain out for 15 ms, rewires it, and fades it back
+        in. Bypass crossfades each stage over 20 ms. Chain latency: <span
+          id="latency"></span> (the A side is delayed by the same amount).
+      </p>
+    </fieldset>
+
+    <fieldset id="eq-box" disabled>
+      <legend>4. EQ</legend>
+      <div class="params">
+        <label for="highpassHz">High-pass</label>
+        <input
+          id="highpassHz"
+          type="range"
+          min="20"
+          max="400"
+          step="5"
+          value="100"
+        />
+        <span data-out="highpassHz"></span>
+        <label for="presenceHz">Presence freq</label>
+        <input
+          id="presenceHz"
+          type="range"
+          min="1000"
+          max="8000"
+          step="50"
+          value="3000"
+        />
+        <span data-out="presenceHz"></span>
+        <label for="presenceGainDb">Presence gain</label>
+        <input
+          id="presenceGainDb"
+          type="range"
+          min="-12"
+          max="12"
+          step="0.5"
+          value="3"
+        />
+        <span data-out="presenceGainDb"></span>
+        <label for="airGainDb">Air shelf (10 kHz)</label>
+        <input
+          id="airGainDb"
+          type="range"
+          min="-12"
+          max="12"
+          step="0.5"
+          value="3"
+        />
+        <span data-out="airGainDb"></span>
+      </div>
+    </fieldset>
+
+    <fieldset id="deesser-box" disabled>
+      <legend>5. De-esser (split band)</legend>
+      <div class="params">
+        <label for="dsThresholdDb">Threshold</label>
+        <input
+          id="dsThresholdDb"
+          type="range"
+          min="-60"
+          max="0"
+          step="0.5"
+          value="-30"
+        />
+        <span data-out="dsThresholdDb"></span>
+        <label for="dsRatio">Ratio</label>
+        <input
+          id="dsRatio"
+          type="range"
+          min="1"
+          max="20"
+          step="0.5"
+          value="4"
+        />
+        <span data-out="dsRatio"></span>
+        <label for="bandLowHz">Band low (split)</label>
+        <input
+          id="bandLowHz"
+          type="range"
+          min="2000"
+          max="10000"
+          step="100"
+          value="5000"
+        />
+        <span data-out="bandLowHz"></span>
+        <label for="bandHighHz">Band high</label>
+        <input
+          id="bandHighHz"
+          type="range"
+          min="3000"
+          max="16000"
+          step="100"
+          value="9000"
+        />
+        <span data-out="bandHighHz"></span>
+      </div>
+      <div class="row">
+        <label
+          >Listen
+          <select id="listen">
+            <option value="off" selected>Off (normal output)</option>
+            <option value="detector"
+              >Detector band (what the sidechain hears)</option
+            >
+            <option value="band">Processed high band only</option>
+          </select>
+        </label>
+        <span>GR</span><meter id="ds-gr" min="0" max="20" value="0"></meter>
+        <span id="ds-gr-text"></span>
+      </div>
+    </fieldset>
+
+    <fieldset id="comp-box" disabled>
+      <legend>6. Compressor</legend>
+      <div class="params">
+        <label for="cThresholdDb">Threshold</label>
+        <input
+          id="cThresholdDb"
+          type="range"
+          min="-60"
+          max="0"
+          step="0.5"
+          value="-24"
+        />
+        <span data-out="cThresholdDb"></span>
+        <label for="cRatio">Ratio</label>
+        <input id="cRatio" type="range" min="1" max="20" step="0.5" value="3" />
+        <span data-out="cRatio"></span>
+      </div>
+      <div class="row">
+        <span>GR</span><meter id="c-gr" min="0" max="20" value="0"></meter>
+        <span id="c-gr-text"></span>
+      </div>
+    </fieldset>
+
+    <fieldset id="sat-box" disabled>
+      <legend>7. Saturation</legend>
+      <div class="row">
+        <label
+          >Curve
+          <select id="curve">
+            <option value="tanh" selected>tanh soft clip</option>
+            <option value="atan">arctangent</option>
+            <option value="asym">asymmetric (even harmonics)</option>
+            <option value="hard">hard clip</option>
+          </select>
+        </label>
+        <label
+          >Oversampling
+          <select id="oversample">
+            <option value="none">none</option>
+            <option value="2x">2x</option>
+            <option value="4x" selected>4x</option>
+          </select>
+        </label>
+      </div>
+      <div class="params">
+        <label for="driveDb">Drive</label>
+        <input
+          id="driveDb"
+          type="range"
+          min="0"
+          max="24"
+          step="0.5"
+          value="12"
+        />
+        <span data-out="driveDb"></span>
+        <label for="trimDb">Output trim</label>
+        <input
+          id="trimDb"
+          type="range"
+          min="-24"
+          max="24"
+          step="0.5"
+          value="0"
+        />
+        <span data-out="trimDb"></span>
+      </div>
+      <p class="note">
+        Drive keeps quiet parts at the same level and lowers the ceiling to
+        −drive dBFS, so it adds distortion rather than loudness.
+      </p>
+    </fieldset>
+
+    <fieldset id="sends-box" disabled>
+      <legend>8. Sends (ducked by the dry vocal)</legend>
+      <div class="params">
+        <label for="reverbLevelDb">Reverb send</label>
+        <input
+          id="reverbLevelDb"
+          type="range"
+          min="-40"
+          max="0"
+          step="1"
+          value="-12"
+        />
+        <span data-out="reverbLevelDb"></span>
+        <label for="delayLevelDb">Delay send</label>
+        <input
+          id="delayLevelDb"
+          type="range"
+          min="-40"
+          max="0"
+          step="1"
+          value="-14"
+        />
+        <span data-out="delayLevelDb"></span>
+        <label for="feedback">Delay feedback</label>
+        <input
+          id="feedback"
+          type="range"
+          min="0"
+          max="0.9"
+          step="0.01"
+          value="0.35"
+        />
+        <span data-out="feedback"></span>
+      </div>
+      <div class="row">
+        <label
+          >Delay note (150 bpm)
+          <select id="note">
+            <option value="1/4:straight">1/4 (400 ms)</option>
+            <option value="1/8:dotted" selected>1/8 dotted (300 ms)</option>
+            <option value="1/8:straight">1/8 (200 ms)</option>
+            <option value="1/8:triplet">1/8 triplet (133 ms)</option>
+            <option value="1/16:straight">1/16 (100 ms)</option>
+          </select>
+        </label>
+        <label
+          ><input id="duck-reverb" type="checkbox" checked /> Duck reverb</label
+        >
+        <label
+          ><input id="duck-delay" type="checkbox" checked /> Duck delay</label
+        >
+      </div>
+    </fieldset>
+
+    <fieldset id="ab" disabled>
+      <legend>9. A/B and output</legend>
+      <div class="row">
+        <button id="bypass" type="button" aria-pressed="false"
+          >Hearing: B (processed)</button
+        >
+        <label
+          ><input id="matching" type="checkbox" checked /> Loudness matching</label
+        >
+        <span id="matched" class="badge" data-state="off">not matched</span>
+      </div>
+      <div class="row">
+        <label for="master">Master volume</label>
+        <input
+          id="master"
+          type="range"
+          min="-60"
+          max="0"
+          step="1"
+          value="-12"
+        />
+        <span id="master-value">−12 dB</span>
+      </div>
+    </fieldset>
+
+    <script>
+      import {
+        type AudioEngine,
+        createAudioEngine,
+        loadManifest,
+        stemsForSong,
+      } from '../../audio';
+      import { compressorWorkletUrl } from '../../audio/compressor';
+      import {
+        createVocalChain,
+        type VocalChainHandle,
+      } from '../../audio/vocal-chain';
+      import { type VocalStageId } from '../../audio/vocal-chain-core';
+      import type { DeEsserListen } from '../../audio/vocal-deesser';
+      import type {
+        Oversample,
+        SaturationCurve,
+      } from '../../audio/vocal-saturation-core';
+      import type { SendId } from '../../audio/vocal-sends';
+      import type {
+        NoteDivision,
+        NoteModifier,
+      } from '../../audio/vocal-sends-core';
+
+      const STAGE_NAMES: Record<VocalStageId, string> = {
+        eq: 'EQ',
+        deesser: 'De-esser',
+        compressor: 'Compressor',
+        saturation: 'Saturation',
+      };
+      const $ = <T extends HTMLElement>(id: string) =>
+        document.getElementById(id) as T;
+      const base = import.meta.env.BASE_URL.endsWith('/')
+        ? import.meta.env.BASE_URL
+        : `${import.meta.env.BASE_URL}/`;
+      const audioBase = `${base}audio/`;
+      const engine: AudioEngine = createAudioEngine();
+      let chain: VocalChainHandle | null = null;
+
+      const status = (msg: string) => ($('status').textContent = msg);
+      const fmt = (db: number) =>
+        db <= -100 ? '−∞' : db.toFixed(1).replace('-', '−');
+      const num = (id: string) => Number($<HTMLInputElement>(id).value);
+
+      function label(id: string): string {
+        const v = num(id);
+        if (id.endsWith('Hz'))
+          return v >= 1000 ? `${(v / 1000).toFixed(1)} kHz` : `${v} Hz`;
+        if (id.endsWith('Ratio')) return `${v}:1`;
+        if (id === 'feedback') return `${Math.round(v * 100)} %`;
+        return `${fmt(v)} dB`;
+      }
+      function renderLabels() {
+        document.querySelectorAll<HTMLElement>('[data-out]').forEach((el) => {
+          el.textContent = label(el.dataset.out!);
+        });
+      }
+
+      function renderOrder() {
+        if (!chain) return;
+        const list = $('order');
+        list.replaceChildren();
+        chain.order.forEach((id, i) => {
+          const li = document.createElement('li');
+          const n = document.createElement('span');
+          n.textContent = `${i + 1}.`;
+          const name = document.createElement('strong');
+          name.textContent = STAGE_NAMES[id];
+          const up = document.createElement('button');
+          up.type = 'button';
+          up.textContent = '↑';
+          up.setAttribute('aria-label', `Move ${STAGE_NAMES[id]} up`);
+          up.disabled = i === 0;
+          up.addEventListener('click', () => move(id, -1));
+          const down = document.createElement('button');
+          down.type = 'button';
+          down.textContent = '↓';
+          down.setAttribute('aria-label', `Move ${STAGE_NAMES[id]} down`);
+          down.disabled = i === chain!.order.length - 1;
+          down.addEventListener('click', () => move(id, 1));
+          const byp = document.createElement('label');
+          const box = document.createElement('input');
+          box.type = 'checkbox';
+          box.checked = chain!.isBypassed(id);
+          box.addEventListener('change', () =>
+            chain?.setBypass(id, box.checked),
+          );
+          byp.append(box, ' bypass');
+          li.append(n, name, up, down, byp);
+          list.append(li);
+        });
+      }
+      async function move(id: VocalStageId, delta: number) {
+        if (!chain) return;
+        await chain.moveStage(id, delta);
+        renderOrder();
+      }
+
+      function bindRange(id: string, apply: (v: number) => void) {
+        $<HTMLInputElement>(id).addEventListener('input', () => {
+          renderLabels();
+          apply(num(id));
+        });
+      }
+
+      function bindControls() {
+        bindRange('highpassHz', (v) => chain?.eq.setParams({ highpassHz: v }));
+        bindRange('presenceHz', (v) => chain?.eq.setParams({ presenceHz: v }));
+        bindRange('presenceGainDb', (v) =>
+          chain?.eq.setParams({ presenceGainDb: v }),
+        );
+        bindRange('airGainDb', (v) => chain?.eq.setParams({ airGainDb: v }));
+        bindRange('dsThresholdDb', (v) =>
+          chain?.deesser.setParams({ thresholdDb: v }),
+        );
+        bindRange('dsRatio', (v) => chain?.deesser.setParams({ ratio: v }));
+        bindRange('bandLowHz', (v) =>
+          chain?.deesser.setParams({ bandLowHz: v }),
+        );
+        bindRange('bandHighHz', (v) =>
+          chain?.deesser.setParams({ bandHighHz: v }),
+        );
+        bindRange('cThresholdDb', (v) =>
+          chain?.compressor.setParams({ thresholdDb: v }),
+        );
+        bindRange('cRatio', (v) => chain?.compressor.setParams({ ratio: v }));
+        bindRange('driveDb', (v) =>
+          chain?.saturation.setParams({ driveDb: v }),
+        );
+        bindRange('trimDb', (v) => chain?.saturation.setParams({ trimDb: v }));
+        bindRange('reverbLevelDb', (v) =>
+          chain?.sends.setSendLevelDb('reverb', v),
+        );
+        bindRange('delayLevelDb', (v) =>
+          chain?.sends.setSendLevelDb('delay', v),
+        );
+        bindRange('feedback', (v) => chain?.sends.setFeedback(v));
+        $<HTMLSelectElement>('listen').addEventListener('change', (e) =>
+          chain?.deesser.setListen(
+            (e.target as HTMLSelectElement).value as DeEsserListen,
+          ),
+        );
+        $<HTMLSelectElement>('curve').addEventListener('change', (e) =>
+          chain?.saturation.setParams({
+            curve: (e.target as HTMLSelectElement).value as SaturationCurve,
+          }),
+        );
+        $<HTMLSelectElement>('oversample').addEventListener('change', (e) =>
+          chain?.saturation.setParams({
+            oversample: (e.target as HTMLSelectElement).value as Oversample,
+          }),
+        );
+        $<HTMLSelectElement>('note').addEventListener('change', (e) => {
+          const [division, modifier] = (
+            e.target as HTMLSelectElement
+          ).value.split(':');
+          chain?.sends.setDelayNote({
+            division: division as NoteDivision,
+            modifier: modifier as NoteModifier,
+          });
+        });
+        for (const id of ['reverb', 'delay'] as SendId[])
+          $<HTMLInputElement>(`duck-${id}`).addEventListener('change', (e) =>
+            chain?.sends.setDuck(id, {
+              enabled: (e.target as HTMLInputElement).checked,
+            }),
+          );
+        $('bypass').addEventListener('click', () => {
+          engine.setBypass(!engine.bypassed);
+          const b = $('bypass');
+          b.textContent = engine.bypassed
+            ? 'Hearing: A (dry)'
+            : 'Hearing: B (processed)';
+          b.setAttribute('aria-pressed', String(engine.bypassed));
+        });
+        $<HTMLInputElement>('matching').addEventListener('change', (e) =>
+          engine.setMatchingEnabled((e.target as HTMLInputElement).checked),
+        );
+        $<HTMLInputElement>('master').addEventListener('input', (e) => {
+          const db = Number((e.target as HTMLInputElement).value);
+          engine.setMasterVolumeDb(db === -60 ? -Infinity : db);
+          $('master-value').textContent = db === -60 ? 'off' : `${fmt(db)} dB`;
+        });
+        $('play').addEventListener('click', () => {
+          try {
+            engine.play();
+          } catch (err) {
+            status((err as Error).message);
+          }
+        });
+        $('stop').addEventListener('click', () => engine.stop());
+      }
+
+      function renderMeters() {
+        if (chain) {
+          const ds = chain.deesser.meter.gainReductionDb;
+          $<HTMLMeterElement>('ds-gr').value = -ds;
+          $('ds-gr-text').textContent = `${fmt(ds)} dB`;
+          const c = chain.compressor.meter.gainReductionDb;
+          $<HTMLMeterElement>('c-gr').value = -c;
+          $('c-gr-text').textContent = `${fmt(c)} dB`;
+        }
+        const match = engine.getMatchState();
+        $('matched').dataset.state = match.matched ? 'on' : 'off';
+        $('matched').textContent = !match.enabled
+          ? 'matching off'
+          : match.matched
+            ? 'matched'
+            : 'not matched yet';
+        if (engine.state === 'running') requestAnimationFrame(renderMeters);
+      }
+
+      $('start').addEventListener('click', async () => {
+        try {
+          await engine.start(); // must stay the first await inside this click handler
+          const ctx = engine.context!;
+          $('engine-state').textContent = `running at ${ctx.sampleRate} Hz`;
+          $<HTMLButtonElement>('start').disabled = true;
+          chain = await createVocalChain(ctx, {
+            moduleUrl: compressorWorkletUrl,
+          });
+          engine.setProcessor(chain);
+          $('latency').textContent =
+            `${(chain.latencySeconds * 1000).toFixed(2)} ms`;
+          for (const id of [
+            'transport',
+            'chain-box',
+            'eq-box',
+            'deesser-box',
+            'comp-box',
+            'sat-box',
+            'sends-box',
+            'ab',
+          ])
+            $<HTMLFieldSetElement>(id).disabled = false;
+          renderOrder();
+          requestAnimationFrame(renderMeters);
+          const manifest = await loadManifest(`${audioBase}manifest.json`);
+          // Song B only, and only the dry lead vocal
+          const lead = stemsForSong(manifest, 'B').filter(
+            (s) => s.id.startsWith('vocals_lead') && s.dryWet === 'dry',
+          );
+          await engine.loadStems(lead, audioBase);
+          const set = engine.stemSet;
+          $('song-info').textContent = set
+            ? `${lead.map((s) => s.id).join(', ')}: Song ${set.song}, ${set.bpm} bpm, ${set.bars} bars`
+            : '';
+        } catch (err) {
+          status(
+            `Could not start: ${(err as Error).message}. Did you run "node scripts/prep-stems.mjs <rawdir>"?`,
+          );
+        }
+      });
+
+      bindControls();
+      renderLabels();
+    </script>
+  </body>
+</html>
