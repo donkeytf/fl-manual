@@ -113,6 +113,14 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 | 11.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:planning]` Genre-focused theory and composition lessons, to be planned separately | Separate plan approved | Phase 8 | cc:TODO |
 | 12.1 | `[model:sonnet]` `[effort:low]` `[lane:release]` `[tdd:skip:release]` Go public: choose a licence, get the owner's OK for each stem, enable Pages | Owner approvals recorded; the public site loads | Phase 6 | cc:TODO |
 
+## Phase 13: Owner feedback fixes (Required, added 2026-11-28)
+
+| Task | Content | DoD | Depends | Status |
+|------|---------|-----|---------|--------|
+| 13.1 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:required]` Fix "audio doesn't play" (`Cannot read properties of undefined (reading 'addModule')`: `audioWorklet` only exists in secure contexts). Engine detects a missing `audioWorklet` and fails with a clear, actionable on-page message in every demo family; add an HTTPS dev/preview option for LAN access; confirm vocal stems are 8 bars (`barsConfirmed: true`) | Unit test: insecure-context start rejects with the named error and the UI shows the message; `npm run dev:lan` serves HTTPS; a headless browser on the HTTPS LAN URL plays a demo with no console errors | - | cc:TODO |
+| 13.2 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Trick triage UI: an interactive page for reading and marking `docs/tricks-candidates.md` (cards, filter by category, keyboard shortcuts, progress), saved straight back to the markdown file by a dev-only endpoint, with a copy/download fallback | Parse/serialize round-trip tests; marking an item in the dev server updates the .md file; the page builds; no write endpoint in the production build | - | cc:TODO |
+| 13.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Finish 8.4's guide tables from the owner-supplied manuals in `data/manuals/` (Serum 2 User Guide, official; Vital user manual, third-party, labelled as such) | Every concept row in both guides has a location citing a manual page, or "not in manual"; the third-party source is labelled | - | cc:TODO |
+
 ## Rejected (decided 2026-11-28)
 
 Template map, template linter, project diff, FLP generator, preset tooling, organization systems,
@@ -123,5 +131,7 @@ Template map, template linter, project diff, FLP generator, preset tooling, orga
 - **Q1 (2026-11-28):** the vocals are from a 150 bpm song (files renamed); drums, bass, kick and synths are from a different 140 bpm song. `kick_150bpm_1bar.wav` is repeated to 8 bars. See spec §6.
 
 ## Deferred
+
+- **Owner FL verifications (2026-11-28, owner):** `verifiedInFL` sign-offs, the 7.2 workflow check, and the 10.2/10.3 Piano roll script checks are deferred. Work proceeds; these stay pending.
 
 - **150 bpm instrumental stem** (needed by Phase 6 vocal-over-backing demos): the owner will export one later. Until then, use the synthesized 150 bpm fallback. Check its status before starting 6.2.
