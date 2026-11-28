@@ -1,0 +1,100 @@
+{
+  "targetPeakDbfs": -3,
+  "stems": [
+    {
+      "id": "bass_140",
+      "file": "bass_140bpm_8bars.wav",
+      "song": "A",
+      "bpm": 140,
+      "bars": 8,
+      "dryWet": "unknown",
+      "sourceSong": "Song A",
+      "wrapTail": true
+    },
+    {
+      "id": "drums_140",
+      "file": "drums_140bpm_8bars.wav",
+      "song": "A",
+      "bpm": 140,
+      "bars": 8,
+      "dryWet": "unknown",
+      "sourceSong": "Song A",
+      "wrapTail": true
+    },
+    {
+      "id": "kick_140",
+      "file": "kick_140bpm_4onfloor_8bars.wav",
+      "song": "A",
+      "bpm": 140,
+      "bars": 8,
+      "dryWet": "dry",
+      "sourceSong": "Song A",
+      "wrapTail": true
+    },
+    {
+      "id": "synths_140_wet",
+      "file": "synths_140bpm_8bars_wet.wav",
+      "song": "A",
+      "bpm": 140,
+      "bars": 8,
+      "dryWet": "wet",
+      "sourceSong": "Song A",
+      "wrapTail": true
+    },
+    {
+      "id": "kick_150",
+      "file": "kick_150bpm_1bar.wav",
+      "song": "B",
+      "bpm": 150,
+      "bars": 8,
+      "dryWet": "dry",
+      "sourceSong": "Song B",
+      "wrapTail": false,
+      "repeat": { "unitBars": 1 }
+    },
+    {
+      "id": "vocals_150_wet",
+      "file": "vocals_150bpm_wet.wav",
+      "song": "B",
+      "bpm": 150,
+      "bars": 8,
+      "barsConfirmed": false,
+      "dryWet": "wet",
+      "sourceSong": "Song B",
+      "wrapTail": true
+    },
+    {
+      "id": "vocals_lead_150_dry",
+      "file": "vocals_lead_150bpm_dry.wav",
+      "song": "B",
+      "bpm": 150,
+      "bars": 8,
+      "barsConfirmed": false,
+      "dryWet": "dry",
+      "sourceSong": "Song B",
+      "wrapTail": true
+    },
+    {
+      "id": "vocals_quiet_double_150_dry",
+      "file": "vocals_quiet_double_150bpm_dry.wav",
+      "song": "B",
+      "bpm": 150,
+      "bars": 8,
+      "barsConfirmed": false,
+      "dryWet": "dry",
+      "sourceSong": "Song B",
+      "wrapTail": true
+    },
+    {
+      "id": "vocals_wide_doubles_150_dry",
+      "file": "vocals_wide_doubles_150bpm_dry.wav",
+      "song": "B",
+      "bpm": 150,
+      "bars": 8,
+      "barsConfirmed": false,
+      "dryWet": "dry",
+      "sourceSong": "Song B",
+      "wrapTail": true
+    }
+  ]
+}

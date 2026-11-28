@@ -11,3 +11,5 @@ desktop.ini
 .claude/sessions/
 .harness/
 .harness-worktrees/
+# generated loops (owner audio, not public yet - spec section 6); manifest.json may be committed
+public/audio/*.wav
