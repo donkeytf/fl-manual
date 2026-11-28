@@ -84,7 +84,7 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 | Task | Content | DoD | Depends | Status |
 |------|---------|-----|---------|--------|
 | 7.1 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Compressor selection guide (types map → owner's compressors → decision guide) | Every compressor the owner listed is placed on the map; links to the compression lesson | 3.3 | cc:TODO |
-| 7.2 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Melodyne Studio 5.4 vs Auto-Tune Pro 11, including "correct the sustain, keep the slides" in both tools | The workflow is cited from both vendors' manuals; owner verifies it in FL | 1.4 | cc:done [f7a977c] (owner FL verification pending) |
+| 7.2 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Melodyne Studio 5.4 vs Auto-Tune Pro 11, including "correct the sustain, keep the slides" in both tools | The workflow is cited from both vendors' manuals; owner verifies it in FL | 1.4 | cc:done [f7a977c] (owner FL verification pending; Auto-Tune cited from Pro X 10.1 guide, Pro 11 manual unread) |
 | 7.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Further comparisons: limiters, reverbs, delays, saturation, Vital vs Serum 2 | One page per comparison meeting the comparison contract | 7.1 | cc:TODO |
 
 ## Phase 8: Tool guides for the focus plugins (Recommended)
@@ -95,7 +95,7 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 | 8.2 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Tool guides: Pro-Q 4, Pro-L 2, Fruity Multiband Compressor, Ozone 11 | Tool-guide schema valid; sources filled in; owner verification pending | 8.1, 5.2 | cc:TODO |
 | 8.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:required]` Convolution concept lesson plus the Fruity Convolver guide | Impulse-response demo works; tool-guide DoD | 2.3 | cc:done [2dca9f9] (owner verifiedInFL pending) |
 | 8.4 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` Synthesis concept lesson (live browser synth) plus Vital and Serum 2 guides | Synth demo tests pass; every concept is mapped to its location in both synths | 2.4 | cc:WIP (lesson+synth done; Vital 0/19 and Serum 2 7/19 locations sourced — needs Serum 2 PDF + owner check for Vital) |
-| 8.5 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Melodyne Studio 5.4 and Auto-Tune Pro 11 graph-mode guides | Tool-guide DoD | 7.2 | cc:done [853b4c3] (owner verifiedInFL pending) |
+| 8.5 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Melodyne Studio 5.4 and Auto-Tune Pro 11 graph-mode guides | Tool-guide DoD | 7.2 | cc:done [853b4c3] (owner verifiedInFL pending; Auto-Tune cited from Pro X 10.1 guide, Pro 11 manual unread) |
 
 ## Phase 9: Reference (Recommended)
 
