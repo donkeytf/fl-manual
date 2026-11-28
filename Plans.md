@@ -93,7 +93,7 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 |------|---------|-----|---------|--------|
 | 8.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` EQ concept lesson plus EQ playground (filter types, Q, dynamic EQ band) | Biquad response tests pass; lesson DoD as in 3.1 | 2.4 | cc:TODO |
 | 8.2 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Tool guides: Pro-Q 4, Pro-L 2, Fruity Multiband Compressor, Ozone 11 | Tool-guide schema valid; sources filled in; owner verification pending | 8.1, 5.2 | cc:TODO |
-| 8.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:required]` Convolution concept lesson plus the Fruity Convolver guide | Impulse-response demo works; tool-guide DoD | 2.3 | cc:WIP (lesson done; Convolver control mapping pending sources) |
+| 8.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:required]` Convolution concept lesson plus the Fruity Convolver guide | Impulse-response demo works; tool-guide DoD | 2.3 | cc:done [2dca9f9] (owner verifiedInFL pending) |
 | 8.4 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` Synthesis concept lesson (live browser synth) plus Vital and Serum 2 guides | Synth demo tests pass; every concept is mapped to its location in both synths | 2.4 | cc:TODO |
 | 8.5 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Melodyne Studio 5.4 and Auto-Tune Pro 11 graph-mode guides | Tool-guide DoD | 7.2 | cc:TODO |
 
