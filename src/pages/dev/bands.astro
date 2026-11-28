@@ -1,0 +1,469 @@
+---
+// Dev-only test bench for the Linkwitz-Riley band splitter (src/audio/bands*). Vanilla TS.
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Band splitter test bench</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 50rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.4;
+      }
+      fieldset {
+        margin: 0 0 1rem;
+        border: 1px solid #8885;
+        border-radius: 6px;
+      }
+      fieldset:disabled {
+        opacity: 0.5;
+      }
+      button {
+        font: inherit;
+        padding: 0.3rem 0.8rem;
+      }
+      button[aria-pressed='true'] {
+        background: #2a7d2a;
+        color: white;
+      }
+      button.mute[aria-pressed='true'] {
+        background: #b03030;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        margin: 0.4rem 0;
+      }
+      .xo {
+        display: grid;
+        grid-template-columns: 8rem 1fr 6rem;
+        gap: 0.3rem 0.75rem;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .band {
+        display: inline-flex;
+        gap: 0.3rem;
+        align-items: center;
+        padding: 0.2rem 0.5rem;
+        border-left: 6px solid var(--c);
+      }
+      canvas {
+        width: 100%;
+        height: auto;
+        border: 1px solid #8885;
+        border-radius: 6px;
+      }
+      .badge {
+        padding: 0.1rem 0.5rem;
+        border-radius: 999px;
+        background: #8883;
+        font-size: 0.9em;
+      }
+      .badge[data-state='on'] {
+        background: #2a7d2a;
+        color: white;
+      }
+      .note {
+        font-size: 0.85em;
+      }
+      #status {
+        min-height: 1.4em;
+        color: #b00;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Band splitter test bench</h1>
+    <p>
+      Stems, then A/B (dry or the summed bands, loudness-matched), then the
+      safety limiter (−1 dBFS), then master volume. The splitter is native
+      biquads built from the unit-tested <code>bands-core.ts</code>: LR4
+      crossovers (two Butterworth sections each) with allpass phase
+      compensation, so all bands together sum flat.
+    </p>
+    <p id="status" role="status"></p>
+
+    <fieldset>
+      <legend>1. Start</legend>
+      <div class="row">
+        <button id="start" type="button">Start audio</button>
+        <span id="engine-state" class="badge">idle</span>
+      </div>
+    </fieldset>
+
+    <fieldset id="transport" disabled>
+      <legend>2. Song and transport</legend>
+      <div class="row">
+        <label
+          ><input type="radio" name="song" value="A" checked /> Song A (140 bpm)</label
+        >
+        <label
+          ><input type="radio" name="song" value="B" /> Song B (150 bpm)</label
+        >
+        <button id="load" type="button">Load song</button>
+        <button id="play" type="button">Play</button>
+        <button id="stop" type="button">Stop</button>
+      </div>
+      <div class="row"><span id="song-info"></span></div>
+    </fieldset>
+
+    <fieldset id="bands">
+      <legend>3. Bands</legend>
+      <div class="row">
+        <label
+          >Bands
+          <select id="count">
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4" selected>4</option>
+          </select>
+        </label>
+      </div>
+      <div id="xo" class="xo"></div>
+      <div id="band-buttons" class="row"></div>
+      <canvas id="plot" width="800" height="360" aria-label="Band responses"
+      ></canvas>
+      <p class="note">
+        Thin lines: each band (dashed when silenced by solo/mute). Grey: all
+        bands summed (flat to within floating-point error). Thick: what you hear
+        (the bands that solo/mute let through). Solo is additive; mute wins over
+        solo. Plot range: 20 Hz to 20 kHz, −48 to +6 dB.
+      </p>
+    </fieldset>
+
+    <fieldset id="ab" disabled>
+      <legend>4. A/B and output</legend>
+      <div class="row">
+        <button id="bypass" type="button" aria-pressed="false"
+          >Hearing: B (summed bands)</button
+        >
+        <label
+          ><input id="matching" type="checkbox" checked /> Loudness matching</label
+        >
+        <span id="matched" class="badge" data-state="off">not matched</span>
+      </div>
+      <div class="row">
+        <label for="master">Master volume</label>
+        <input
+          id="master"
+          type="range"
+          min="-60"
+          max="0"
+          step="1"
+          value="-12"
+        />
+        <span id="master-value">−12 dB</span>
+      </div>
+      <p class="note">
+        With every band on, B differs from A only in phase (the allpasses), not
+        in level.
+      </p>
+    </fieldset>
+
+    <script>
+      import {
+        type AudioEngine,
+        type Manifest,
+        type Song,
+        createAudioEngine,
+        loadManifest,
+        stemsForSong,
+      } from '../../audio';
+      import {
+        type BandState,
+        bandGains,
+        bandResponses,
+        clampCrossover,
+        logFrequencies,
+        magnitudeDb,
+        summedResponse,
+      } from '../../audio/bands-core';
+      import {
+        type BandSplitterHandle,
+        createBandSplitter,
+      } from '../../audio/bands-node';
+
+      const COLORS = ['#d9534f', '#e0a020', '#2a9d4a', '#3a6fd8'];
+      const DEFAULTS: Record<number, number[]> = {
+        2: [1000],
+        3: [120, 1000],
+        4: [120, 1000, 5000],
+      };
+      const F_LO = 20;
+      const F_HI = 20000;
+      const DB_LO = -48;
+      const DB_HI = 6;
+
+      const $ = <T extends HTMLElement>(id: string) =>
+        document.getElementById(id) as T;
+      const base = import.meta.env.BASE_URL.endsWith('/')
+        ? import.meta.env.BASE_URL
+        : `${import.meta.env.BASE_URL}/`;
+      const audioBase = `${base}audio/`;
+      const engine: AudioEngine = createAudioEngine();
+      let manifest: Manifest | null = null;
+      let splitter: BandSplitterHandle | null = null;
+      let crossovers = [...DEFAULTS[4]];
+      let states: BandState[] = [];
+
+      const sampleRate = () => engine.context?.sampleRate ?? 44100;
+      const status = (msg: string) => {
+        $('status').textContent = msg;
+      };
+      const fmtHz = (hz: number) =>
+        hz >= 1000 ? `${(hz / 1000).toFixed(2)} kHz` : `${hz.toFixed(0)} Hz`;
+      // slider 0..1000 <-> 20 Hz .. 20 kHz, log
+      const toHz = (v: number) => F_LO * (F_HI / F_LO) ** (v / 1000);
+      const toSlider = (hz: number) =>
+        (1000 * Math.log(hz / F_LO)) / Math.log(F_HI / F_LO);
+
+      function buildControls() {
+        const xo = $('xo');
+        xo.replaceChildren();
+        crossovers.forEach((hz, i) => {
+          const label = document.createElement('label');
+          label.htmlFor = `xo-${i}`;
+          label.textContent = `Crossover ${i + 1}`;
+          const input = document.createElement('input');
+          input.type = 'range';
+          input.id = `xo-${i}`;
+          input.min = '0';
+          input.max = '1000';
+          input.step = '1';
+          input.value = String(toSlider(hz));
+          const out = document.createElement('span');
+          out.id = `xo-out-${i}`;
+          out.textContent = fmtHz(hz);
+          input.addEventListener('input', () =>
+            moveCrossover(i, toHz(+input.value)),
+          );
+          xo.append(label, input, out);
+        });
+        const buttons = $('band-buttons');
+        buttons.replaceChildren();
+        states.forEach((_, k) => {
+          const box = document.createElement('span');
+          box.className = 'band';
+          box.style.setProperty('--c', COLORS[k]);
+          box.append(`Band ${k + 1}`);
+          for (const kind of ['solo', 'mute'] as const) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = kind;
+            b.textContent = kind === 'solo' ? 'S' : 'M';
+            b.title = `${kind} band ${k + 1}`;
+            b.setAttribute('aria-pressed', 'false');
+            b.addEventListener('click', () => {
+              const on = b.getAttribute('aria-pressed') !== 'true';
+              b.setAttribute('aria-pressed', String(on));
+              if (kind === 'solo') {
+                states[k].solo = on;
+                splitter?.setSolo(k, on);
+              } else {
+                states[k].muted = on;
+                splitter?.setMute(k, on);
+              }
+              plot();
+            });
+            box.append(b);
+          }
+          buttons.append(box);
+        });
+      }
+
+      function moveCrossover(i: number, hz: number) {
+        crossovers = clampCrossover(crossovers, i, hz, sampleRate());
+        if (splitter) splitter.setCrossover(i, crossovers[i]);
+        $<HTMLInputElement>(`xo-${i}`).value = String(toSlider(crossovers[i]));
+        $(`xo-out-${i}`).textContent = fmtHz(crossovers[i]);
+        plot();
+      }
+
+      function buildSplitter() {
+        const ctx = engine.context;
+        if (!ctx) return;
+        const next = createBandSplitter(ctx, { crossovers });
+        states.forEach((s, k) => {
+          if (s.solo) next.setSolo(k, true);
+          if (s.muted) next.setMute(k, true);
+        });
+        engine.setProcessor(next); // disposes the previous splitter
+        splitter = next;
+      }
+
+      function setCount(n: number) {
+        crossovers = [...DEFAULTS[n]];
+        states = Array.from({ length: n }, () => ({
+          solo: false,
+          muted: false,
+        }));
+        buildControls();
+        buildSplitter();
+        plot();
+      }
+
+      function plot() {
+        const canvas = $<HTMLCanvasElement>('plot');
+        const g = canvas.getContext('2d');
+        if (!g) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        const fs = sampleRate();
+        const x = (f: number) =>
+          (w * Math.log(f / F_LO)) / Math.log(F_HI / F_LO);
+        const y = (db: number) =>
+          h *
+          (1 -
+            (Math.max(DB_LO, Math.min(DB_HI, db)) - DB_LO) / (DB_HI - DB_LO));
+        g.clearRect(0, 0, w, h);
+        g.font = '11px system-ui, sans-serif';
+        g.fillStyle = '#888';
+        g.strokeStyle = '#8884';
+        g.lineWidth = 1;
+        for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) {
+          g.beginPath();
+          g.moveTo(x(f), 0);
+          g.lineTo(x(f), h);
+          g.stroke();
+          g.fillText(fmtHz(f), x(f) + 2, h - 4);
+        }
+        for (let db = DB_HI; db >= DB_LO; db -= 6) {
+          g.beginPath();
+          g.moveTo(0, y(db));
+          g.lineTo(w, y(db));
+          g.stroke();
+          g.fillText(`${db} dB`, 2, y(db) - 2);
+        }
+        const freqs = logFrequencies(400, F_LO, F_HI);
+        const gains = bandGains(states);
+        const curve = (
+          dbs: number[],
+          color: string,
+          width: number,
+          dash: number[] = [],
+        ) => {
+          g.strokeStyle = color;
+          g.lineWidth = width;
+          g.setLineDash(dash);
+          g.beginPath();
+          dbs.forEach((db, i) =>
+            i ? g.lineTo(x(freqs[i]), y(db)) : g.moveTo(x(freqs[i]), y(db)),
+          );
+          g.stroke();
+          g.setLineDash([]);
+        };
+        const perBand = freqs.map((f) =>
+          bandResponses(crossovers, f, fs).map(magnitudeDb),
+        );
+        for (let k = 0; k < states.length; k++)
+          curve(
+            perBand.map((r) => r[k]),
+            COLORS[k],
+            1.5,
+            gains[k] ? [] : [4, 4],
+          );
+        curve(
+          freqs.map((f) => magnitudeDb(summedResponse(crossovers, f, fs))),
+          '#999',
+          2,
+        );
+        curve(
+          freqs.map((f) =>
+            magnitudeDb(summedResponse(crossovers, f, fs, gains)),
+          ),
+          '#222',
+          3,
+        );
+      }
+
+      async function loadSong() {
+        if (!manifest) return;
+        const song = (
+          document.querySelector('input[name=song]:checked') as HTMLInputElement
+        ).value as Song;
+        status(`Loading Song ${song}…`);
+        try {
+          await engine.loadStems(stemsForSong(manifest, song), audioBase);
+          const set = engine.stemSet;
+          $('song-info').textContent = set
+            ? `Song ${set.song}: ${set.bpm} bpm, ${set.bars} bars`
+            : '';
+          status('');
+        } catch (err) {
+          status(
+            `Could not load stems: ${(err as Error).message}. Did you run "node scripts/prep-stems.mjs <rawdir>"?`,
+          );
+        }
+      }
+
+      $('start').addEventListener('click', async () => {
+        try {
+          await engine.start(); // must stay the first await inside this click handler
+          const ctx = engine.context!;
+          $('engine-state').textContent = `running at ${ctx.sampleRate} Hz`;
+          for (const id of ['transport', 'ab'])
+            $<HTMLFieldSetElement>(id).disabled = false;
+          $<HTMLButtonElement>('start').disabled = true;
+          buildSplitter();
+          plot();
+          manifest = await loadManifest(`${audioBase}manifest.json`);
+          await loadSong();
+          requestAnimationFrame(renderMatch);
+        } catch (err) {
+          status(`Could not start audio: ${(err as Error).message}`);
+        }
+      });
+      $('load').addEventListener('click', loadSong);
+      $('play').addEventListener('click', () => {
+        try {
+          engine.play();
+        } catch (err) {
+          status((err as Error).message);
+        }
+      });
+      $('stop').addEventListener('click', () => engine.stop());
+      $<HTMLSelectElement>('count').addEventListener('change', (e) =>
+        setCount(Number((e.target as HTMLSelectElement).value)),
+      );
+      $('bypass').addEventListener('click', () => {
+        engine.setBypass(!engine.bypassed);
+        const b = $('bypass');
+        b.textContent = engine.bypassed
+          ? 'Hearing: A (dry, bypassed)'
+          : 'Hearing: B (summed bands)';
+        b.setAttribute('aria-pressed', String(engine.bypassed));
+      });
+      $<HTMLInputElement>('matching').addEventListener('change', (e) =>
+        engine.setMatchingEnabled((e.target as HTMLInputElement).checked),
+      );
+      $<HTMLInputElement>('master').addEventListener('input', (e) => {
+        const db = Number((e.target as HTMLInputElement).value);
+        engine.setMasterVolumeDb(db === -60 ? -Infinity : db);
+        $('master-value').textContent =
+          db === -60 ? 'off' : `${db.toFixed(0).replace('-', '−')} dB`;
+      });
+
+      function renderMatch() {
+        const match = engine.getMatchState();
+        $('matched').dataset.state = match.matched ? 'on' : 'off';
+        $('matched').textContent = !match.enabled
+          ? 'matching off'
+          : match.matched
+            ? 'matched'
+            : 'not matched yet';
+        if (engine.state === 'running') requestAnimationFrame(renderMatch);
+      }
+
+      setCount(4);
+    </script>
+  </body>
+</html>

@@ -231,3 +231,72 @@ limiter, so Vite bundles the worklet and the core into one file. Tests import `c
   no DSP maths of its own, plus a `process()` smoke test with a mocked `AudioWorkletProcessor` global.
 - `compressor-node.test.ts`: the factory with a mock context, and that `engine.setProcessor()` delays the dry path by
   `latencySeconds`.
+
+## Band splitter
+
+A Linkwitz-Riley band splitter (2–4 bands) with solo and mute per band, built from native `BiquadFilterNode`s. The
+maths lives in the pure `bands-core.ts`, and `bands-node.ts` builds the graph from it. The test bench is at
+`/dev/bands` (`src/pages/dev/bands.astro`). It shows the stems, solo/mute, and a plot of each band and the sum.
+
+```ts
+import { createBandSplitter } from '../audio/bands-node';
+
+await engine.start(); // inside a user gesture
+const split = createBandSplitter(engine.context!, {
+  crossovers: [120, 1000, 5000],
+}); // 4 bands
+engine.setProcessor(split); // latencySeconds = 0
+split.setSolo(1, true); // solo is additive
+split.setMute(1, true); // mute wins over solo
+split.setCrossover(2, 4000); // clamped to keep the order; returns the applied Hz
+split.bandOutputs[0]; // raw low band (before inserts and solo/mute)
+split.setInsert(3, perBandCompressor); // band 3 -> insert -> mask (task 5.2)
+```
+
+### Maths
+
+- **LR4 (24 dB/oct)** = two cascaded 2nd-order Butterworth sections (Q = 1/√2) at fc. The coefficients come from the
+  RBJ cookbook LPF/HPF, which is the bilinear transform prewarped at fc. Each output is −6.02 dB at fc (amplitude 0.5),
+  and the two are in phase, so they sum to 0 dB there.
+- **LP4 + HP4 = a 2nd-order allpass at fc with Q = 1/√2.** In the analog domain,
+  (1 + s⁴)/(s² + √2·s + 1)² = (s² − √2·s + 1)/(s² + √2·s + 1). The LP, HP and AP sections at one fc share the same
+  prewarped mapping, so the identity also holds exactly in the digital domain. A test checks it to 1e-10.
+- **Tree:** split at c0, then split the high side at c1, and so on. Band k is
+  HP4(c0) … HP4(c(k−1)) · LP4(ck) · AP(c(k+1)) … AP(last). Without the allpasses, a 3-band sum is off by more than
+  0.1 dB (a test shows this). With them, the sum is the product of the allpasses: its magnitude is exactly 1, but its
+  phase is not flat.
+- **Solo/mute (`bandGains`):** solo is additive (if any band is soloed, only soloed bands play). Mute always wins.
+  This is the same rule as the engine's stems. If every soloed band is also muted, the output is silent.
+- **Crossover limits (`clampCrossover`):** each crossover stays at least 1/6 octave from its neighbours, and within
+  20 Hz … min(20 kHz, 0.45·fs).
+
+### Web Audio Q is in dB for lowpass/highpass
+
+On a `BiquadFilterNode`, `Q` is a resonance in **dB** for `lowpass`/`highpass`: α = sin ω0 / (2·10^(Q/20)). For
+`allpass`, it is linear. So a Butterworth section is `Q = 20·log10(1/√2) = −3.0103` on the node. Setting
+`Q = Math.SQRT1_2` would give a resonant Q of 1.085, which is not Butterworth. A test shows that such a section is
+above −2.5 dB at fc instead of −3.01 dB.
+`toWebAudioBiquad` does the conversion. `webAudioBiquadCoefficients` writes out the spec formulas separately, and the
+tests check that they give the core coefficients.
+
+### Graph (`createBandSplitter`)
+
+Each LR4 is 2 biquads, and the high-pass trunk is shared. The allpass compensation is one native `allpass` biquad,
+which has the same transfer function as LP4 + HP4 summed and costs a quarter as much. For 4 bands that is 12 + 3 = 15
+biquads. Every band output feeds a mask gain (10 ms smoothing for solo/mute), and the masks feed `output`.
+`setCrossover` moves every stage of that crossover (LP, HP and allpass) with the same automation, so the bands stay
+complementary while it moves. Inserts must have zero latency (or the same latency on every band), or the sum stops
+being flat. `dispose()` disconnects every node it created and any insert outputs.
+
+### Band splitter tests
+
+- `bands-core.test.ts`: sections against an independent RBJ implementation. −3.01 dB (section) and −6.02 dB (LR4) at
+  fc. Slopes of 24 ± 0.5 dB per octave well past fc. The allpass identity. Tree paths. **The DoD check: the summed
+  complex response is flat within ±0.1 dB, 400 log-spaced points from 20 Hz to 20 kHz, at 44.1 and 48 kHz, for 2, 3
+  and 4 bands with typical (120 / 1k / 5k) and extreme (40 Hz, 15 kHz) crossovers.** The measured maximum deviation is
+  1.4e-10 dB. Time domain: impulse → JS biquads (`processBands`, float64) → summed → FFT (65536 points) is flat to
+  5e-11 dB. Each band's FFT matches `bandResponse`. White noise keeps its energy within 0.01 dB. Also the solo/mute
+  mask, crossover clamping and the Web Audio mapping.
+- `bands-node.test.ts`: walks the mock graph from `input` to each band output, and checks that the biquads' type,
+  frequency and Q equal `bandPaths(...).map(toWebAudioBiquad)`. Also the biquad count, mask gains, crossover moves,
+  inserts, dispose, and that `engine.setProcessor()` adds no dry-path delay.
