@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lookaheadSamples } from './compressor-core';
 import { createAudioEngine } from './engine';
-import { createVocalChain } from './vocal-chain';
+import { REORDER_POLL_MAX, createVocalChain } from './vocal-chain';
 import {
   BYPASS_FADE_SECONDS,
   DEFAULT_VOCAL_ORDER,
@@ -39,8 +39,9 @@ async function setup(
     AudioWorkletNodeCtor: Ctor,
     order: opts.order,
     compressor: { lookaheadMs: opts.lookaheadMs ?? 3 },
-    wait: async () => {
+    wait: async (ms: number) => {
       for (const w of waits) w();
+      ctx.currentTime += ms / 1000; // the audio clock keeps pace with the wall clock
     },
   });
   return { ctx, created, chain, waits };
@@ -264,6 +265,49 @@ describe('glitch-safe reorder', () => {
     expect(ev.map((e) => e.type)).toEqual(['cancel', 'set', 'linear']);
     expect(ev[2]).toMatchObject({ value: 1 });
     expect(ev[2].time).toBeCloseTo(ctx.currentTime + REORDER_FADE_SECONDS, 12);
+  });
+
+  it('waits for the audio clock to pass the fade end before rewiring', async () => {
+    const ctx = new VocalMockContext({ sampleRate: 48000 });
+    const { Ctor } = portWorkletCtor();
+    let calls = 0;
+    const orderAtWait: VocalStageId[][] = [];
+    const chain: Chain = await createVocalChain(
+      ctx as unknown as BaseAudioContext,
+      {
+        moduleUrl: '/comp.js',
+        AudioWorkletNodeCtor: Ctor,
+        wait: async () => {
+          calls++;
+          orderAtWait.push(wiredOrder(chain));
+          // the wall-clock timer fires early: the audio clock only moves on the 4th wait
+          if (calls === 4) ctx.currentTime += 1;
+        },
+      },
+    );
+    const next: VocalStageId[] = ['compressor', 'saturation', 'eq', 'deesser'];
+    await chain.setOrder(next);
+    expect(calls).toBe(4);
+    // every wait happened before the rewire
+    for (const o of orderAtWait) expect(o).toEqual([...DEFAULT_VOCAL_ORDER]);
+    expect(wiredOrder(chain)).toEqual(next);
+  });
+
+  it('gives up polling after a cap if the audio clock never advances', async () => {
+    const ctx = new VocalMockContext({ sampleRate: 48000 });
+    const { Ctor } = portWorkletCtor();
+    let calls = 0;
+    const chain = await createVocalChain(ctx as unknown as BaseAudioContext, {
+      moduleUrl: '/comp.js',
+      AudioWorkletNodeCtor: Ctor,
+      wait: async () => {
+        calls++;
+      },
+    });
+    const next: VocalStageId[] = ['compressor', 'saturation', 'eq', 'deesser'];
+    await chain.setOrder(next);
+    expect(calls).toBe(1 + REORDER_POLL_MAX);
+    expect(wiredOrder(chain)).toEqual(next);
   });
 
   it('moveStage reorders by one step; the same order is a no-op without a fade', async () => {

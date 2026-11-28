@@ -14,6 +14,14 @@
  * static gain from the plain RMS of both paths (the engine uses a K-weighted, smoothed
  * estimate, clamped to the same +/-24 dB), and the master volume is taken as 0 dB, its
  * loudest possible setting.
+ *
+ * Scope: this models ONE stem (or a main/sidechain-source pair), not several stems summed
+ * on the bus.
+ *
+ * Gains mirror session.ts: a plain demo plays the engine stem, which carries its manifest
+ * gainDb (`stemGainDb`). A sidechain demo (session `ownSources`) plays its own main and
+ * second source at unity gain, skipping per-stem gain, so callers pass `stemGainDb: 0` for
+ * those and `keyGainDb` defaults to 0 (unity).
  */
 
 import { Compressor } from '../../audio/compressor-core';
@@ -147,6 +155,13 @@ export interface RenderInput {
   key?: Channels;
   /** Stem gain (manifest gainDb plus any mixer gain), applied before the bus. */
   stemGainDb?: number;
+  /** Gain on the sidechain source, dB. Default 0: own sources play at unity (see the header). */
+  keyGainDb?: number;
+  /**
+   * Force the loudness-match gain (dB) regardless of `settings.matching`, to prove the
+   * limiter holds at the worst case the engine could apply (+24 dB, its clamp).
+   */
+  matchOverrideDb?: number;
 }
 
 export interface RenderResult {
@@ -186,10 +201,11 @@ export function renderChain(input: RenderInput): RenderResult {
   const { sampleRate, settings } = input;
   const n = input.main[0].length;
   const g = dbToGain(input.stemGainDb ?? 0);
-  const scale = (chs: Channels) =>
-    chs.map((c) => Float32Array.from(c, (v) => v * g));
-  const main = scale(input.main);
-  const key = input.key ? scale(input.key) : undefined;
+  const gk = dbToGain(input.keyGainDb ?? 0);
+  const scale = (chs: Channels, gain: number) =>
+    chs.map((c) => Float32Array.from(c, (v) => v * gain));
+  const main = scale(input.main, g);
+  const key = input.key ? scale(input.key, gk) : undefined;
 
   const comp = new Compressor({
     sampleRate,
@@ -219,9 +235,12 @@ export function renderChain(input: RenderInput): RenderResult {
   });
 
   let matchDb = 0;
-  if (settings.matching) {
-    const m = matchGainDb(rmsOf(a), rmsOf(b));
-    if (m !== null) matchDb = m;
+  if (input.matchOverrideDb !== undefined || settings.matching) {
+    if (input.matchOverrideDb !== undefined) matchDb = input.matchOverrideDb;
+    else {
+      const m = matchGainDb(rmsOf(a), rmsOf(b));
+      if (m !== null) matchDb = m;
+    }
     const mg = dbToGain(matchDb);
     for (const ch of b) for (let i = 0; i < n; i++) ch[i] *= mg;
   }

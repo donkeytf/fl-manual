@@ -14,12 +14,15 @@
  * - **Bypass** (`setBypass`) crossfades a slot's wet and dry gains with 20 ms linear ramps,
  *   so it never clicks and never touches the wiring. A stage with latency (the compressor's
  *   lookahead) has the same delay on its dry path, so the chain latency is the same whether
- *   the stage is on or bypassed.
+ *   the stage is on or bypassed. Caveat: the crossfade is linear in amplitude, so for a stage
+ *   that shifts phase (EQ, de-esser, the compressor's lookahead) the wet and dry paths are
+ *   not in phase and the sum can dip in level partway through the 20 ms fade.
  * - **Latency** = the sum of the stage latencies (`chainLatencySeconds`), which is
  *   independent of the order. The engine delays its dry (A) path by it.
  * - **Reorder** (`setOrder`, `moveStage`) is glitch-safe: ramp `fade` to 0 over 15 ms,
- *   wait for the ramp to finish (plus a margin for timer jitter), rewire the slots while
- *   the chain is silent, then ramp back to 1. Reorders are queued, so overlapping calls
+ *   wait for the ramp to finish (a wall-clock wait plus a margin, then a short poll until
+ *   the audio clock `ctx.currentTime` has really passed the fade end, capped at 500 ms),
+ *   rewire the slots while the chain is silent, then ramp back to 1. Reorders are queued, so overlapping calls
  *   run one after another.
  * - The sends tap `post`, the processed dry vocal, which is also the ducking key.
  *
@@ -115,6 +118,11 @@ export interface VocalChainHandle extends AudioProcessor {
   isBypassed(id: VocalStageId): boolean;
   dispose(): void;
 }
+
+/** Poll interval while waiting for the audio clock to reach the end of the reorder fade, ms. */
+export const REORDER_POLL_MS = 10;
+/** Most polls (so at most REORDER_POLL_MAX * REORDER_POLL_MS = 500 ms extra) before rewiring anyway. */
+export const REORDER_POLL_MAX = 50;
 
 const defaultWait = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -230,8 +238,19 @@ export async function createVocalChain(
   };
   const reorder = async (target: VocalStageId[]) => {
     if (disposed || target.every((id, i) => id === order[i])) return;
+    const fadeEnd = ctx.currentTime + REORDER_FADE_SECONDS;
     rampTo(fade.gain, 0, ctx.currentTime, REORDER_FADE_SECONDS);
     await wait((REORDER_FADE_SECONDS + REORDER_MARGIN_SECONDS) * 1000);
+    // The fade runs on the audio clock, the wait on the wall clock; they drift apart (a
+    // suspended or throttled context, a busy main thread). Rewire only once the audio clock
+    // has reached the end of the fade, polling briefly, with a cap so a stalled clock
+    // cannot hang the queue.
+    for (
+      let i = 0;
+      i < REORDER_POLL_MAX && !disposed && ctx.currentTime < fadeEnd;
+      i++
+    )
+      await wait(REORDER_POLL_MS);
     if (disposed) return;
     unwire();
     order = target;
@@ -269,6 +288,8 @@ export async function createVocalChain(
     },
     setBypass(id, value) {
       bypassed[id] = value;
+      // Linear crossfade: for phase-shifting stages the wet and dry paths are not in phase,
+      // so the level can dip momentarily mid-fade (see the file header).
       const g = bypassGains(value);
       const now = ctx.currentTime;
       rampTo(slots[id].wet.gain, g.wet, now, BYPASS_FADE_SECONDS);

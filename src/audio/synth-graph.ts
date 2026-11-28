@@ -63,7 +63,17 @@ const PARAM_TAU = 0.01;
 export interface SynthOptions {
   setTimeout?: (fn: () => void, ms: number) => unknown;
   clearTimeout?: (id: unknown) => void;
+  /** Random source in [0, 1) for the unison start phases. Default Math.random. */
+  random?: () => number;
 }
+
+/**
+ * Longest delay, s, applied to a unison oscillator's start to randomise its phase.
+ * OscillatorNode has no phase parameter, so a start-time offset of fraction f of one period
+ * is a start phase of f. Capped so low notes do not audibly lag (below ~125 Hz the phase
+ * spread is partial, which still breaks the worst-case alignment).
+ */
+export const UNISON_PHASE_MAX_SEC = 0.008;
 
 export interface VoiceNodes {
   note: number;
@@ -292,7 +302,15 @@ export function createSynth(
       timer: null,
     };
     applyVoiceParams(v, t, false);
-    for (const o of oscs) o.start(t);
+    // Unison oscillators all starting in phase add coherently at onset (+8 dB at 7 voices:
+    // 20*log10(7) against the 10*log10(7) the 1/sqrt(N) mix assumes). Randomise each start
+    // phase by offsetting its start time by a random fraction of one period (capped).
+    const periodSec = Math.min(
+      UNISON_PHASE_MAX_SEC,
+      1 / Math.max(1, midiToHz(v.pitchNote)),
+    );
+    const rnd = options.random ?? Math.random;
+    oscs.forEach((o, i) => o.start(t + (i === 0 ? 0 : rnd() * periodSec)));
     return v;
   }
 
@@ -482,14 +500,28 @@ export function synthAsProcessor(
 /**
  * Plugs a synth into a started engine: wet path on (bypass off, nothing to A/B for a source) and
  * loudness matching off (the dry bus is silent, so there is nothing to match against).
+ * Returns detach(): clears the processor and restores the previous bypass and matching state.
  */
-export function attachSynthToEngine(engine: AudioEngine, synth: Synth): void {
+export function attachSynthToEngine(
+  engine: AudioEngine,
+  synth: Synth,
+): () => void {
   const ctx = engine.context;
   if (!ctx)
     throw new Error(
       'Start the engine (from a user gesture) before attaching the synth.',
     );
+  const prevBypassed = engine.bypassed;
+  const prevMatching = engine.getMatchState().enabled;
   engine.setBypass(false);
   engine.setMatchingEnabled(false);
   engine.setProcessor(synthAsProcessor(synth, ctx));
+  let detached = false;
+  return () => {
+    if (detached) return;
+    detached = true;
+    engine.setProcessor(null);
+    engine.setBypass(prevBypassed);
+    engine.setMatchingEnabled(prevMatching);
+  };
 }

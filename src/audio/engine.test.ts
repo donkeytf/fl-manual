@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type AudioEngine,
   type EngineOptions,
@@ -346,5 +346,91 @@ describe('review batch 2 fixes', () => {
   it('a NaN initial masterVolumeDb falls back to -12 dB', () => {
     engine = makeEngine({ masterVolumeDb: NaN });
     expect(engine.masterVolumeDb).toBe(-12);
+  });
+});
+
+describe('review batch 4: stale loudness-match gain', () => {
+  /** The gain node feeding wetFader: single output chain matchGain -> wetFader -> abSum. */
+  function findMatchGain(c: MockAudioContext): MockGain {
+    const found = c.nodes.filter(
+      (n): n is MockGain =>
+        n.kind === 'gain' &&
+        n.outputs.length === 1 &&
+        n.outputs[0].kind === 'gain' &&
+        n.outputs[0].outputs.length === 1 &&
+        n.outputs[0].outputs[0].kind === 'gain',
+    );
+    expect(found).toHaveLength(1);
+    return found[0];
+  }
+
+  /** Make the dry analyser loud and the wet one quiet so the controller wants +24 dB. */
+  function makeWetQuiet(c: MockAudioContext) {
+    const analysers = c.nodes.filter((n) => n.kind === 'analyser');
+    const fill = (value: number) => (arr: Float32Array) => arr.fill(value);
+    (
+      analysers[0] as unknown as { getFloatTimeDomainData: unknown }
+    ).getFloatTimeDomainData = fill(0.5);
+    (
+      analysers[1] as unknown as { getFloatTimeDomainData: unknown }
+    ).getFloatTimeDomainData = fill(0.001);
+  }
+
+  async function converge(c: MockAudioContext) {
+    for (let i = 0; i < 200; i++) {
+      c.currentTime += 0.05;
+      await vi.advanceTimersByTimeAsync(50);
+    }
+  }
+
+  it('setProcessor resets the match gain to 0 dB with a crossfade ramp and restarts measurement', async () => {
+    vi.useFakeTimers();
+    try {
+      engine = makeEngine();
+      gesture = true;
+      await engine.start();
+      const c = ctx();
+      makeWetQuiet(c);
+      await converge(c);
+      expect(engine.getMatchState().gainDb).toBeGreaterThan(20);
+
+      const mg = findMatchGain(c);
+      const before = mg.gain.events.length;
+      const now = c.currentTime;
+      engine.setProcessor(null);
+      expect(engine.getMatchState().gainDb).toBe(0);
+      expect(engine.getMatchState().matched).toBe(false);
+      const added = mg.gain.events.slice(before);
+      const ramp = added.find((e) => e.type === 'linear');
+      expect(ramp?.value).toBe(1);
+      expect(ramp?.time).toBeCloseTo(now + 0.03, 6);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('re-enabling matching starts from 0 dB with a fresh measurement window', async () => {
+    vi.useFakeTimers();
+    try {
+      engine = makeEngine();
+      gesture = true;
+      await engine.start();
+      const c = ctx();
+      makeWetQuiet(c);
+      await converge(c);
+      engine.setMatchingEnabled(false);
+      expect(engine.getMatchState().gainDb).toBe(0);
+      const mg = findMatchGain(c);
+      const before = mg.gain.events.length;
+      engine.setMatchingEnabled(true);
+      expect(engine.getMatchState().gainDb).toBe(0);
+      expect(engine.getMatchState().targetDb).toBeNull();
+      const ramp = mg.gain.events
+        .slice(before)
+        .find((e) => e.type === 'linear');
+      expect(ramp?.value).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

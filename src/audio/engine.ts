@@ -606,8 +606,10 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
         Math.min(1, Math.max(0, next?.latencySeconds ?? 0)),
         c.currentTime,
       );
-      // the wet path changed: start matching from scratch, keeping the current gain
-      match = { ...initialMatchState(), gainDb: match.gainDb };
+      // The wet path changed: the old processor's gain (up to +24 dB) must not carry over.
+      // Reset to 0 dB, ramp over the crossfade time, and restart the measurement window.
+      match = initialMatchState();
+      rampTo(g.matchGain.gain, 1, c, opts.crossfadeSec);
     },
 
     setBypass(value) {
@@ -618,10 +620,16 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
     },
 
     setMatchingEnabled(enabled) {
+      const wasEnabled = matchEnabled;
       matchEnabled = enabled;
       if (!enabled) {
         match = { ...match, gainDb: 0, matched: false };
         if (ctx && graph) smooth(graph.matchGain.gain, 1, ctx, 0.02);
+      } else if (!wasEnabled) {
+        // re-enabled: start from 0 dB with a fresh measurement window
+        match = initialMatchState();
+        if (ctx && graph)
+          rampTo(graph.matchGain.gain, 1, ctx, opts.crossfadeSec);
       }
     },
 

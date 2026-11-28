@@ -80,7 +80,8 @@ engine.setProcessor({ input: node, output: node, latencySeconds: 0.005 });
 ```
 
 `latencySeconds` delays the dry path by the same amount, so the A/B crossfade does not comb-filter. A new processor
-resets the loudness measurement but keeps the current gain.
+resets the loudness measurement and the match gain to 0 dB (ramped over the A/B crossfade time), so the previous
+demo's gain, up to +24 dB, never carries over. Re-enabling matching does the same.
 
 ## Loudness matching
 
@@ -336,11 +337,14 @@ slot:  in -+-> stage processor -> wet -+-> out
   permutation, and `validateOrder` rejects anything else with a `RangeError` without touching the graph.
 - **Bypass:** wet and dry gains crossfade with 20 ms linear ramps (`cancelScheduledValues`, `setValueAtTime(current)`,
   `linearRampToValueAtTime`). The wiring does not change. A stage with latency has the same delay on its dry path, so
-  the chain latency does not depend on bypass state.
+  the chain latency does not depend on bypass state. The crossfade is linear in amplitude, so for a stage that shifts
+  phase (EQ, de-esser, the compressor's lookahead) the wet and dry paths are not in phase and the summed level can
+  dip partway through the 20 ms fade.
 - **Latency** is the sum of the stage latencies, which does not depend on the order. Only the compressor has any (its
   lookahead, 2 ms by default, rounded to whole samples). The de-esser and both ducks run with lookahead 0.
 - **Reorder is glitch-safe:** `fade` ramps to 0 over 15 ms. After a 15 + 25 ms timer (the margin absorbs main-thread
-  timer jitter), the slots are rewired while the chain is silent, and `fade` ramps back to 1 over 15 ms. Reorders go
+  timer jitter) and a short poll (10 ms steps, at most 500 ms) until the audio clock `ctx.currentTime` has passed the
+  fade end, the slots are rewired while the chain is silent, and `fade` ramps back to 1 over 15 ms. Reorders go
   through a queue, so overlapping calls run in turn and the last one wins. Filter state left over from the old order
   is faded back in, not cut off.
 - **Sends** tap `post`, the processed dry vocal. That node is also the ducking key.
@@ -379,8 +383,9 @@ input -----+                                                        +-> output
 
 ### Saturation (`vocal-saturation.ts`, `vocal-saturation-core.ts`)
 
-`WaveShaperNode` (curve table from the core, `oversample = '4x'` by default) → 10 Hz Butterworth DC blocker → output
-trim.
+Two parallel `WaveShaperNode`s (curve table from the core, `oversample = '4x'` by default), each behind a crossfade
+gain → 10 Hz Butterworth DC blocker → output trim. A curve or drive change loads the idle shaper and crossfades to it
+over 20 ms, because swapping `curve` on a running shaper can click.
 
 | Curve  | f(u)                                    | Harmonics                                  |
 | ------ | --------------------------------------- | ------------------------------------------ |

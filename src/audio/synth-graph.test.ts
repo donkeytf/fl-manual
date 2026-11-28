@@ -354,3 +354,54 @@ describe('engine integration', () => {
     expect(proc.latencySeconds).toBe(0);
   });
 });
+
+describe('review batch 4: detach and unison start phases', () => {
+  it('attachSynthToEngine returns a detach() that restores bypass and matching and clears the processor', async () => {
+    const engine = createAudioEngine({
+      limiterModuleUrl: '/limiter.js',
+      AudioContextCtor: SynthMockContext as unknown as typeof AudioContext,
+      AudioWorkletNodeCtor:
+        MockWorkletNode as unknown as typeof AudioWorkletNode,
+      hasUserActivation: () => true,
+    });
+    await engine.start();
+    engine.setBypass(true);
+    engine.setMatchingEnabled(true);
+    synth = createSynth(engine.context!);
+    const detach = attachSynthToEngine(engine, synth);
+    expect(engine.bypassed).toBe(false);
+    expect(engine.getMatchState().enabled).toBe(false);
+    expect((synth.output as unknown as MockNode).outputs.length).toBe(1);
+
+    detach();
+    expect(engine.bypassed).toBe(true);
+    expect(engine.getMatchState().enabled).toBe(true);
+    expect((synth.output as unknown as MockNode).outputs).toEqual([]);
+
+    // a second call is a no-op and does not clobber later changes
+    engine.setBypass(false);
+    detach();
+    expect(engine.bypassed).toBe(false);
+    await engine.close();
+  });
+
+  it('randomises the unison start phases so 7 voices do not all start in phase', () => {
+    const seq = [0.9, 0.1, 0.5, 0.3, 0.7, 0.2];
+    let k = 0;
+    synth = createSynth(
+      asCtx(ctx),
+      { waveform: 'saw', unisonVoices: 7 },
+      { random: () => seq[k++ % seq.length] },
+    );
+    synth.noteOn(69);
+    const os = oscs(ctx);
+    expect(os).toHaveLength(7);
+    const starts = os.map((o) => o.startCalls[0]);
+    expect(new Set(starts).size).toBe(7);
+    const t0 = Math.min(...starts);
+    for (const s of starts) {
+      expect(s).toBeGreaterThanOrEqual(t0);
+      expect(s - t0).toBeLessThanOrEqual(1 / 440 + 1e-9); // within one period of A4
+    }
+  });
+});

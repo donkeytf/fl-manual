@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { toWebAudioBiquad } from './bands-core';
 import { COMPRESSOR_PROCESSOR_NAME } from './compressor-core';
 import { createDeEsser } from './vocal-deesser';
@@ -188,14 +188,18 @@ describe('createSaturation', () => {
       trimDb: -3,
     });
     expect(s.latencySeconds).toBe(0);
+    // two parallel shapers (crossfaded on curve changes), each behind a fade gain
     const ps = allPaths(s.input, s.output);
-    expect(ps).toHaveLength(1);
-    const shaper = ps[0].find(
-      (n) => n instanceof MockWaveShaper,
-    ) as MockWaveShaper;
-    expect(shaper).toBe(s.shaper as unknown);
-    expect(shaper.oversample).toBe('4x');
-    expect(shaper.curve).toEqual(shaperTable('asym', 12));
+    expect(ps).toHaveLength(2);
+    const shapers = ps.map(
+      (p) => p.find((n) => n instanceof MockWaveShaper) as MockWaveShaper,
+    );
+    expect(shapers[0]).not.toBe(shapers[1]);
+    expect(shapers).toContain(s.shaper as unknown as MockWaveShaper);
+    for (const shaper of shapers) {
+      expect(shaper.oversample).toBe('4x');
+      expect(shaper.curve).toEqual(shaperTable('asym', 12));
+    }
     const dc = ps[0].find((n) => n instanceof MockBiquad) as MockBiquad;
     expect(dc.type).toBe('highpass');
     expect(dc.Q.value).toBeCloseTo(-3.0103, 4);
@@ -212,7 +216,7 @@ describe('createSaturation', () => {
     s.setParams({ curve: 'hard', driveDb: 18, oversample: '2x' });
     const shaper = s.shaper as unknown as MockWaveShaper;
     expect(shaper.curve).toEqual(shaperTable('hard', 18));
-    expect(shaper.oversample).toBe('2x');
+    for (const sh of s.shapers) expect(sh.oversample).toBe('2x');
     s.setParams({ trimDb: 6 });
     expect((s.output as unknown as MockGain).gain.events.at(-1)).toMatchObject({
       type: 'target',
@@ -220,6 +224,48 @@ describe('createSaturation', () => {
     });
     s.dispose();
     expect(shaper.outputs).toEqual([]);
+  });
+
+  it('a curve change loads the idle shaper and crossfades (~20 ms) instead of swapping in place', () => {
+    const { ctx, asCtx } = setup();
+    const s = createSaturation(asCtx, { curve: 'tanh', driveDb: 6 });
+    const [a, b] = s.shapers as unknown as [MockWaveShaper, MockWaveShaper];
+    const fadeOf = (sh: MockWaveShaper) => sh.outputs[0] as unknown as MockGain;
+    const before = s.shaper as unknown as MockWaveShaper;
+    const t = ctx.currentTime;
+    s.setParams({ curve: 'hard' });
+    // the shaper that was carrying signal keeps its old curve while it fades out
+    expect(before.curve).toEqual(shaperTable('tanh', 6));
+    const next = before === a ? b : a;
+    expect(next.curve).toEqual(shaperTable('hard', 6));
+    expect(s.shaper as unknown).toBe(next);
+    const out = fadeOf(before).gain.events.find((e) => e.type === 'linear');
+    const into = fadeOf(next).gain.events.find((e) => e.type === 'linear');
+    expect(out).toMatchObject({ value: 0 });
+    expect(into).toMatchObject({ value: 1 });
+    expect(out!.time - t).toBeCloseTo(0.02, 6);
+    expect(into!.time - t).toBeCloseTo(0.02, 6);
+  });
+
+  it('a second change during the fade is held until it ends, then applied', async () => {
+    vi.useFakeTimers();
+    try {
+      const { ctx, asCtx } = setup();
+      const s = createSaturation(asCtx, { curve: 'tanh', driveDb: 6 });
+      const first = s.shaper as unknown as MockWaveShaper;
+      s.setParams({ curve: 'hard' });
+      const second = s.shaper as unknown as MockWaveShaper;
+      s.setParams({ driveDb: 12 }); // mid-fade: must not touch the fading-out shaper
+      expect(first.curve).toEqual(shaperTable('tanh', 6));
+      expect(second.curve).toEqual(shaperTable('hard', 6));
+      ctx.currentTime += 0.03; // the audio clock passes the fade end
+      await vi.advanceTimersByTimeAsync(40);
+      expect(first.curve).toEqual(shaperTable('hard', 12));
+      expect(s.shaper as unknown).toBe(first);
+      s.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

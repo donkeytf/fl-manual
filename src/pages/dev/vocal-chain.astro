@@ -619,6 +619,8 @@
             ? `${lead.map((s) => s.id).join(', ')}: Song ${set.song}, ${set.bpm} bpm, ${set.bars} bars`
             : '';
         } catch (err) {
+          // let the reader retry (createVocalChain can throw after Start was disabled)
+          $<HTMLButtonElement>('start').disabled = false;
           status(
             `Could not start: ${(err as Error).message}. Did you run "node scripts/prep-stems.mjs <rawdir>"?`,
           );

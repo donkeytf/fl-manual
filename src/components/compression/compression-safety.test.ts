@@ -13,6 +13,10 @@
 //  - real (runs only when public/audio/*.wav exist, i.e. locally after `npm run prep-stems`):
 //    the owner's actual loops, for each preset's effective stem(s).
 //
+// Scope: the render models a single stem (or a main/sidechain-source pair), NOT several
+// stems summed on the bus. Sidechain demos play their own sources at unity gain
+// (session.ts `ownSources`), so they are rendered with stemGainDb 0 and keyGainDb 0.
+//
 // The PRE-limiter peak of every break-it preset is logged as a table (and asserted to be a
 // finite number) so it is visible which presets lean on the limiter.
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
@@ -104,7 +108,10 @@ function run(
     settings: c.settings,
     main: m.channels,
     key: key?.channels,
-    stemGainDb: stemInfo(s.stem).gainDb,
+    // session.ts: a demo with its own sources (main + sidechain) plays them at unity gain
+    // and skips per-stem gain; every other demo plays the engine stem with its manifest gain.
+    stemGainDb: s.keyStem ? 0 : stemInfo(s.stem).gainDb,
+    keyGainDb: 0,
   });
 }
 
@@ -222,6 +229,68 @@ describe('every preset stays at or under -1 dBFS (synthetic worst-case stems)', 
       expect(r.preLimiterPeakDb).toBeGreaterThan(-1); // the limiter is doing the work
       expect(r.limiterGrDb).toBeLessThan(-1);
     }
+  });
+
+  describe('loudness-match worst case (+24 dB)', () => {
+    const rates = [44100, 48000];
+    it.each(rates)(
+      '+24 dB match alone stays <= -1 dBFS at %i Hz',
+      (sampleRate) => {
+        for (const id of Object.keys(STEMS)) {
+          const info = stemInfo(id);
+          const channels = syntheticStem(
+            info.peakDbfs,
+            sampleRate,
+            3,
+            id.length,
+          );
+          const r = renderChain({
+            sampleRate,
+            settings: applySettings(
+              { ...DEFAULT_SETTINGS },
+              { ratio: 1, makeupDb: 0, matching: false, mix: 1 },
+            ),
+            main: channels,
+            stemGainDb: info.gainDb,
+            matchOverrideDb: 24,
+          });
+          expect(r.matchGainDb).toBe(24);
+          expect(r.outputPeak, id).toBeLessThanOrEqual(CEILING_LINEAR);
+          expect(r.outputPeakDb).toBeLessThanOrEqual(-1 + 1e-6);
+          expect(r.limiterPreClampPeakDb).toBeLessThanOrEqual(-1 + 1e-6);
+          note(
+            `match +24 dB alone @${sampleRate} ${id.padEnd(20)} pre-clamp ${r.limiterPreClampPeakDb.toFixed(2)} dBFS, out ${r.outputPeakDb.toFixed(2)} dBFS`,
+          );
+        }
+      },
+    );
+
+    it.each(rates)(
+      '+24 dB match with max makeup, mix 1 and a full-scale transient stays <= -1 dBFS at %i Hz',
+      (sampleRate) => {
+        for (const id of Object.keys(STEMS)) {
+          // full-scale (0 dBFS) transients, on top of the manifest stem gain
+          const channels = syntheticStem(0, sampleRate, 3, id.length);
+          const r = renderChain({
+            sampleRate,
+            settings: applySettings(
+              { ...DEFAULT_SETTINGS },
+              { ratio: 1, makeupDb: 24, matching: false, mix: 1 },
+            ),
+            main: channels,
+            stemGainDb: stemInfo(id).gainDb,
+            matchOverrideDb: 24,
+          });
+          expect(r.outputPeak, id).toBeLessThanOrEqual(CEILING_LINEAR);
+          expect(r.outputPeakDb).toBeLessThanOrEqual(-1 + 1e-6);
+          expect(r.limiterPreClampPeakDb).toBeLessThanOrEqual(-1 + 1e-6);
+          expect(r.preLimiterPeakDb).toBeGreaterThan(20); // the limiter is the only guard
+          note(
+            `match +24 dB + makeup +24 @${sampleRate} ${id.padEnd(20)} pre-limiter ${r.preLimiterPeakDb.toFixed(1)} dBFS, pre-clamp ${r.limiterPreClampPeakDb.toFixed(2)} dBFS, out ${r.outputPeakDb.toFixed(2)} dBFS`,
+          );
+        }
+      },
+    );
   });
 
   it('reports the pre-limiter level of the break-it presets', () => {
