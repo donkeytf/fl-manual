@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { AudioError } from '../ui/AudioError';
 import { Slider } from '../ui/Slider';
 import { player, SOURCES, type PlayerSnapshot, type SourceId } from './player';
 
@@ -116,11 +117,7 @@ export function PlayerBar(props: PlayerBarProps): JSX.Element {
           Safety limiter is reducing the output by {(-limiterDb).toFixed(1)} dB.
         </p>
       )}
-      {snap.errorId === props.id && snap.error && (
-        <p class="cv-error" role="alert">
-          {snap.error}
-        </p>
-      )}
+      <AudioError message={snap.errorId === props.id ? snap.error : null} />
     </div>
   );
 }

@@ -19,7 +19,12 @@ export type {
   MatchInfo,
   StemControlState,
 } from './engine';
-export { GestureRequiredError, LIMITER_PROCESSOR_NAME } from './engine';
+export {
+  GestureRequiredError,
+  InsecureContextError,
+  LIMITER_PROCESSOR_NAME,
+} from './engine';
+export { ensureWorkletSupport } from './worklet-support';
 export {
   type Manifest,
   type Song,

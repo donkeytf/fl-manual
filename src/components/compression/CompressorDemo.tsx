@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { GainReductionMeter } from '../ui/GainReductionMeter';
 import { Knob } from '../ui/Knob';
 import { LevelMeter } from '../ui/LevelMeter';
+import { AudioError } from '../ui/AudioError';
 import { Slider } from '../ui/Slider';
 import { TransferCurve } from '../ui/TransferCurve';
 import { WaveformScope } from '../ui/WaveformScope';
@@ -464,11 +465,7 @@ export function CompressorDemo(props: CompressorDemoProps): JSX.Element {
             {(-live.limiterDb).toFixed(1)} dB.
           </p>
         )}
-        {snap.errorId === id && snap.error && (
-          <p class="cmp-error" role="alert">
-            {snap.error}
-          </p>
-        )}
+        <AudioError message={snap.errorId === id ? snap.error : null} />
       </div>
     </section>
   );

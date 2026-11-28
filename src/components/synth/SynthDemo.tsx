@@ -6,6 +6,7 @@ import {
   type LfoTarget,
   type SynthParams,
 } from '../../audio/synth-params';
+import { AudioError } from '../ui/AudioError';
 import { Slider } from '../ui/Slider';
 import { LevelMeter } from '../ui/LevelMeter';
 import { Keyboard } from './Keyboard';
@@ -477,7 +478,7 @@ function statusText(s: SessionSnapshot, mine: boolean): string {
     case 'starting':
       return 'Starting audio…';
     case 'error':
-      return `Audio could not start: ${s.error ?? 'unknown error'}`;
+      return 'Audio could not start.';
     case 'on':
       return mine
         ? 'Audio on: this demo is playing.'
@@ -560,6 +561,12 @@ export function SynthDemo(props: SynthDemoProps): JSX.Element {
       <p class="synth-status" role="status">
         {statusText(snap, mine)}
       </p>
+      {snap.status === 'error' && (
+        <AudioError
+          title="Audio could not start"
+          message={snap.error ?? 'unknown error'}
+        />
+      )}
       <div class="synth-controls">
         {config.controls.map((c) => (
           <Control key={c} id={c} p={params} set={set} />

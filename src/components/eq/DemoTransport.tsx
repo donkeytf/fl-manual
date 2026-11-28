@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { AudioError } from '../ui/AudioError';
 import { Slider } from '../ui/Slider';
 import { LevelMeter } from '../ui/LevelMeter';
 import { formatValue } from '../ui/mapping';
@@ -105,11 +106,7 @@ export function DemoTransport(props: DemoTransportProps): JSX.Element {
           getLevels={demo.active ? demo.levels : undefined}
         />
       </div>
-      {demo.error && (
-        <p class="eq-error" role="alert">
-          {demo.error}
-        </p>
-      )}
+      <AudioError message={demo.error} />
       {demo.active === false && demo.playing === false && (
         <p class="eq-note">
           Audio starts only when you press Play, and every demo runs through a

@@ -58,7 +58,7 @@
       "song": "B",
       "bpm": 150,
       "bars": 8,
-      "barsConfirmed": false,
+      "barsConfirmed": true,
       "dryWet": "wet",
       "sourceSong": "Song B",
       "wrapTail": true
@@ -69,7 +69,7 @@
       "song": "B",
       "bpm": 150,
       "bars": 8,
-      "barsConfirmed": false,
+      "barsConfirmed": true,
       "dryWet": "dry",
       "sourceSong": "Song B",
       "wrapTail": true
@@ -80,7 +80,7 @@
       "song": "B",
       "bpm": 150,
       "bars": 8,
-      "barsConfirmed": false,
+      "barsConfirmed": true,
       "dryWet": "dry",
       "sourceSong": "Song B",
       "wrapTail": true
@@ -91,7 +91,7 @@
       "song": "B",
       "bpm": 150,
       "bars": 8,
-      "barsConfirmed": false,
+      "barsConfirmed": true,
       "dryWet": "dry",
       "sourceSong": "Song B",
       "wrapTail": true

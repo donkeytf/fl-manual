@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { insecureContextMessage } from '../../audio/worklet-support';
 import type { CompressionSession, SessionSnapshot } from './session';
 
 vi.mock('./shared-session', () => ({
@@ -10,7 +11,7 @@ vi.mock('./shared-session', () => ({
 
 const { CompressorDemo } = await import('./CompressorDemo');
 
-function fakeSession() {
+function fakeSession(over: Partial<SessionSnapshot> = {}) {
   const snap: SessionSnapshot = {
     activeId: null,
     playing: false,
@@ -19,6 +20,7 @@ function fakeSession() {
     errorId: null,
     bypassed: false,
     masterDb: -12,
+    ...over,
   };
   return {
     subscribe: () => () => {},
@@ -35,6 +37,32 @@ function fakeSession() {
 }
 
 afterEach(cleanup);
+
+describe('CompressorDemo start errors', () => {
+  it('shows an insecure-context failure as a caution callout on the demo', () => {
+    const message = insecureContextMessage('http://10.0.110.180:4321');
+    render(
+      <CompressorDemo
+        demo="threshold"
+        session={fakeSession({ error: message, errorId: 'threshold' })}
+      />,
+    );
+    const alert = screen.getByRole('alert');
+    expect(alert.classList.contains('audio-error')).toBe(true);
+    expect(alert.textContent).toContain('You opened http://10.0.110.180:4321.');
+    expect(alert.textContent).toContain('npm run dev:lan');
+  });
+
+  it("does not show another demo's error", () => {
+    render(
+      <CompressorDemo
+        demo="threshold"
+        session={fakeSession({ error: 'boom', errorId: 'ratio' })}
+      />,
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
 
 describe('CompressorDemo', () => {
   it('reveals only the section control and lists the fixed settings', () => {

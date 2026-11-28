@@ -3,6 +3,7 @@ import {
   type AudioEngine,
   type EngineOptions,
   GestureRequiredError,
+  InsecureContextError,
   createAudioEngine,
 } from './engine';
 import type { StemInfo } from './manifest';
@@ -111,6 +112,61 @@ describe('gesture guard', () => {
     await expect(engine.loadStems([stem('a', 'A')], '/audio/')).rejects.toThrow(
       /start/,
     );
+  });
+});
+
+describe('secure-context guard', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  class NoWorklet extends MockAudioContext {
+    constructor(o?: { sampleRate?: number }) {
+      super(o);
+      (this as { audioWorklet: unknown }).audioWorklet = undefined;
+    }
+  }
+
+  it('an insecure page rejects start() with InsecureContextError before any AudioContext exists', async () => {
+    vi.stubGlobal('isSecureContext', false);
+    vi.stubGlobal('location', { origin: 'http://10.0.110.180:4321' });
+    gesture = true;
+    engine = makeEngine();
+    const err = await engine.start().catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(InsecureContextError);
+    expect((err as Error).message).toContain(
+      'You opened http://10.0.110.180:4321.',
+    );
+    expect((err as Error).message).toContain('npm run dev:lan');
+    expect(MockAudioContext.instances).toHaveLength(0);
+    expect(engine.state).toBe('idle');
+  });
+
+  it('a context without audioWorklet rejects before any graph node or module load, and closes the context', async () => {
+    gesture = true;
+    engine = makeEngine({
+      AudioContextCtor: NoWorklet as unknown as typeof AudioContext,
+    });
+    await expect(engine.start()).rejects.toBeInstanceOf(InsecureContextError);
+    const c = MockAudioContext.instances[0];
+    expect(c.nodes.filter((n) => n.kind !== 'destination')).toEqual([]);
+    expect(c.state).toBe('closed');
+    expect(engine.state).toBe('idle');
+    expect(engine.context).toBeNull();
+  });
+
+  it('the gesture guard still comes first', async () => {
+    vi.stubGlobal('isSecureContext', false);
+    engine = makeEngine();
+    await expect(engine.start()).rejects.toBeInstanceOf(GestureRequiredError);
+  });
+
+  it('start() can be retried once the page is secure again', async () => {
+    vi.stubGlobal('isSecureContext', false);
+    gesture = true;
+    engine = makeEngine();
+    await expect(engine.start()).rejects.toBeInstanceOf(InsecureContextError);
+    vi.stubGlobal('isSecureContext', true);
+    await engine.start();
+    expect(engine.state).toBe('running');
   });
 });
 

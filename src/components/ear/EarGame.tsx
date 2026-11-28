@@ -11,6 +11,7 @@ import type { AudioProcessor } from '../../audio/engine';
 import type { MatchInfo } from '../../audio/engine';
 import type { StemInfo } from '../../audio/manifest';
 import { LevelMeter } from '../ui/LevelMeter';
+import { AudioError } from '../ui/AudioError';
 import { Slider } from '../ui/Slider';
 import { audioBase, getManifest, session } from '../eq/page-engine';
 import { SONG_LABEL, resolveSelection } from '../eq/stem-selection';
@@ -307,6 +308,7 @@ export function EarGame<R extends Round>(props: {
             : 'Audio starts only when you press Start.'}
         </span>
       </div>
+      <AudioError message={error} />
 
       <div class="ear-score" role="status" aria-live="polite">
         <span>Score {score.points}</span>
@@ -420,11 +422,6 @@ export function EarGame<R extends Round>(props: {
         and runs through a safety limiter (ceiling −1 dBFS). Only one demo on
         the page plays at a time.
       </p>
-      {error && (
-        <p class="eq-error" role="alert">
-          {error}
-        </p>
-      )}
     </div>
   );
 }

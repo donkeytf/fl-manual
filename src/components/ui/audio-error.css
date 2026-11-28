@@ -1,0 +1,23 @@
+/* Same look as a Starlight ":::caution" aside. */
+.audio-error {
+  margin: 0.6rem 0;
+  padding: 0.6rem 0.9rem;
+  border-inline-start: 0.25rem solid var(--sl-color-orange, #d9822b);
+  background-color: var(--sl-color-orange-low, #4a2d0c);
+  color: var(--sl-color-white, inherit);
+  border-radius: 0.25rem;
+}
+.audio-error p {
+  margin: 0;
+}
+.audio-error-title {
+  font-weight: 600;
+  color: var(--sl-color-orange-high, #f0b070);
+}
+.audio-error-body {
+  margin-top: 0.25rem;
+  overflow-wrap: anywhere;
+}
+.audio-error code {
+  white-space: nowrap;
+}

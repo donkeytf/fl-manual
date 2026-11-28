@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { InsecureContextError } from './worklet-support';
 import { COMPRESSOR_PROCESSOR_NAME, lookaheadSamples } from './compressor-core';
 import { createCompressorNode } from './compressor-node';
 import { createAudioEngine } from './engine';
@@ -37,6 +38,19 @@ function setup(sampleRate = 48000) {
     asCtx: ctx as unknown as BaseAudioContext,
   };
 }
+
+describe('createCompressorNode without audioWorklet', () => {
+  it('rejects with InsecureContextError instead of a TypeError on undefined.addModule', async () => {
+    const { ctx, Ctor, asCtx } = setup();
+    (ctx as { audioWorklet: unknown }).audioWorklet = undefined;
+    await expect(
+      createCompressorNode(asCtx, {
+        moduleUrl: '/comp.js',
+        AudioWorkletNodeCtor: Ctor,
+      }),
+    ).rejects.toBeInstanceOf(InsecureContextError);
+  });
+});
 
 describe('createCompressorNode', () => {
   it('loads the module once per context and creates a 2-input worklet node', async () => {

@@ -22,6 +22,7 @@ import {
   sanitizeParams,
 } from './compressor-core';
 import type { AudioProcessor } from './engine';
+import { ensureWorkletSupport } from './worklet-support';
 
 export interface CompressorNodeOptions extends Partial<CompressorParams> {
   /** URL of the bundled compressor worklet module. */
@@ -61,6 +62,7 @@ function loadModule(ctx: BaseAudioContext, url: string): Promise<void> {
   }
   let p = perCtx.get(url);
   if (!p) {
+    ensureWorkletSupport(ctx); // clear error instead of "undefined.addModule" on insecure pages
     p = ctx.audioWorklet.addModule(url);
     perCtx.set(url, p);
     p.catch(() => perCtx.delete(url)); // allow a retry after a failed load

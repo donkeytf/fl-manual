@@ -28,8 +28,13 @@ import {
 import { type StemInfo, type StemSetInfo, validateStemSet } from './manifest';
 import { effectiveStemGains } from './mix';
 import { LIMITER_PROCESSOR_NAME, SAFETY_CEILING_DB } from './limiter-core';
+import {
+  InsecureContextError,
+  ensureSecurePage,
+  ensureWorkletSupport,
+} from './worklet-support';
 
-export { LIMITER_PROCESSOR_NAME };
+export { LIMITER_PROCESSOR_NAME, InsecureContextError };
 const LEVEL_FLOOR_DB = -100;
 
 /** Thrown by start() when it is not called from a user gesture (click, key press, tap). */
@@ -443,6 +448,9 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
       }
       // Everything up to the first await runs synchronously inside the gesture handler.
       if (!opts.hasUserActivation()) throw new GestureRequiredError();
+      // An insecure page (http:// on a LAN IP) has no audioWorklet at all: fail with an
+      // actionable message before creating a context.
+      ensureSecurePage();
       const Ctor = opts.AudioContextCtor ?? AudioContext;
       const c = new Ctor({
         sampleRate: opts.sampleRate,
@@ -454,6 +462,7 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
       resumed.catch(() => undefined); // surfaced via `await resumed` below; never unhandled
       const attempt = (startPromise = (async () => {
         try {
+          ensureWorkletSupport(c); // before any graph node is created
           // The limiter must exist before anything can reach the speakers.
           await c.audioWorklet.addModule(String(opts.limiterModuleUrl));
           await resumed;

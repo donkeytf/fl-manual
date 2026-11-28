@@ -79,6 +79,7 @@
       built on the unit-tested <code>compressor-core.ts</code>.
     </p>
     <p id="status" role="status"></p>
+    <div id="audio-error"></div>
 
     <fieldset>
       <legend>1. Start</legend>
@@ -253,6 +254,7 @@
         loadManifest,
         stemsForSong,
       } from '../../audio';
+      import { showAudioError } from '../../components/ui/audio-error-dom';
       import {
         type CompressorHandle,
         type CompressorParams,
@@ -405,7 +407,11 @@
           await loadSong();
           requestAnimationFrame(renderMeters);
         } catch (err) {
-          status(`Could not start audio: ${(err as Error).message}`);
+          showAudioError(
+            $('audio-error'),
+            (err as Error).message,
+            'Audio could not start',
+          );
         }
       });
 

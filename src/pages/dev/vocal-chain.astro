@@ -86,6 +86,7 @@
       A/B (loudness-matched) → safety limiter (−1 dBFS) → master volume.
     </p>
     <p id="status" role="status"></p>
+    <div id="audio-error"></div>
 
     <fieldset>
       <legend>1. Start</legend>
@@ -374,10 +375,12 @@
     <script>
       import {
         type AudioEngine,
+        InsecureContextError,
         createAudioEngine,
         loadManifest,
         stemsForSong,
       } from '../../audio';
+      import { showAudioError } from '../../components/ui/audio-error-dom';
       import { compressorWorkletUrl } from '../../audio/compressor';
       import {
         createVocalChain,
@@ -621,8 +624,13 @@
         } catch (err) {
           // let the reader retry (createVocalChain can throw after Start was disabled)
           $<HTMLButtonElement>('start').disabled = false;
-          status(
-            `Could not start: ${(err as Error).message}. Did you run "node scripts/prep-stems.mjs <rawdir>"?`,
+          const message = (err as Error).message;
+          showAudioError(
+            $('audio-error'),
+            err instanceof InsecureContextError
+              ? message
+              : `${message}. Did you run "node scripts/prep-stems.mjs <rawdir>"?`,
+            'Audio could not start',
           );
         }
       });

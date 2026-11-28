@@ -9,6 +9,7 @@ import {
   type DynamicBandParams,
 } from './eq-dynamic-core';
 import { type DetectorHandle, type EqGraph, createEqGraph } from './eq-graph';
+import { ensureWorkletSupport } from './worklet-support';
 
 const modules = new WeakMap<BaseAudioContext, Promise<void>>();
 
@@ -16,7 +17,12 @@ const modules = new WeakMap<BaseAudioContext, Promise<void>>();
 export function loadEqDetector(ctx: BaseAudioContext): Promise<void> {
   let p = modules.get(ctx);
   if (!p) {
-    p = ctx.audioWorklet.addModule(detectorWorkletUrl);
+    try {
+      ensureWorkletSupport(ctx);
+      p = ctx.audioWorklet.addModule(detectorWorkletUrl);
+    } catch (err) {
+      return Promise.reject(err);
+    }
     p.catch(() => modules.delete(ctx));
     modules.set(ctx, p);
   }
