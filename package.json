@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run && node scripts/run-node-tests.mjs"
+    "test:py": "python3 -B -m unittest discover -s fl-scripts/tests",
+    "test": "vitest run && node scripts/run-node-tests.mjs && npm run test:py"
   },
   "dependencies": {
     "@astrojs/mdx": "6.0.3",

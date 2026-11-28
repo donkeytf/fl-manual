@@ -1,0 +1,190 @@
+"""Chord labels as markers - FL Studio Piano roll script.
+
+Detects chords among the selected notes (all notes if none are selected),
+names them and adds a timeline marker with the chord name at each chord start.
+
+Self-contained on purpose: only `flpianoroll` and the stdlib are used, because
+importing sibling modules from a .pyscript is undocumented.
+
+API uncertainties (see fl-scripts/README.md):
+  * ScriptDialog method casing: the manual uses addInputKnob/getInputValue, the
+    API stubs use AddInputKnob/GetInputValue. We try both via _method().
+  * AddInputKnobInt has an unresolved `reserved` argument; we avoid it and use
+    AddInputKnob with rounding instead.
+  * MIDI note 60 vs "48 = C4" numbering clash: irrelevant here, because chord
+    names depend only on pitch classes (number % 12, C = 0).
+"""
+
+import flpianoroll as flp
+
+# --------------------------------------------------------------------------
+# Pure logic (never touches flpianoroll objects)
+# --------------------------------------------------------------------------
+
+MARKER_PREFIX = "Chord: "  # recognisable prefix; the API has no marker tag field
+
+PITCH_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+
+# (suffix, interval set relative to the root). Order = tie-break priority.
+CHORD_TYPES = [
+    ("", (0, 4, 7)),  # major
+    ("m", (0, 3, 7)),
+    ("dim", (0, 3, 6)),
+    ("aug", (0, 4, 8)),
+    ("sus2", (0, 2, 7)),
+    ("sus4", (0, 5, 7)),
+    ("7", (0, 4, 7, 10)),
+    ("maj7", (0, 4, 7, 11)),
+    ("m7", (0, 3, 7, 10)),
+    ("m7b5", (0, 3, 6, 10)),
+    ("dim7", (0, 3, 6, 9)),
+]
+
+GROUP_ONSET, GROUP_BEAT, GROUP_BAR = 0, 1, 2
+GROUP_OPTIONS = ["Onset (same start)", "Per beat", "Per bar"]
+
+
+def name_chord(pitches):
+    """Name a chord from MIDI note numbers, or return None if unrecognised.
+
+    Root position gives e.g. "C"; an inversion gives a slash chord, e.g. "C/E".
+    The lowest note is tried as the root first, then the other pitch classes
+    bottom-up, so a root-position reading wins over an inversion. Symmetric
+    chords (aug, dim7) therefore always use the bass as root.
+    """
+    pitches = sorted(int(p) for p in pitches)
+    if not pitches:
+        return None
+    bass = pitches[0] % 12
+    pcs = set(p % 12 for p in pitches)
+    if len(pcs) < 3:
+        return None
+    roots = []
+    for p in pitches:
+        if p % 12 not in roots:
+            roots.append(p % 12)
+    for root in roots:
+        rel = frozenset((pc - root) % 12 for pc in pcs)
+        for suffix, intervals in CHORD_TYPES:
+            if rel == frozenset(intervals):
+                name = PITCH_NAMES[root] + suffix
+                if root != bass:
+                    name += "/" + PITCH_NAMES[bass]
+                return name
+    return None
+
+
+def group_notes(notes, mode, ppq, tolerance=0, tsnum=4, tsden=4):
+    """Group (time, number) pairs into [(start_tick, [numbers])], time-sorted.
+
+    onset: notes whose start lies within `tolerance` ticks of the first note of
+           the cluster form one group; start = earliest note time.
+    beat / bar: time slices on the PPQ grid (a bar = tsnum * 4/tsden beats);
+           a note belongs to the slice its start falls in; start = slice start.
+    """
+    notes = sorted((int(t), int(n)) for t, n in notes)
+    groups = []
+    if mode == GROUP_ONSET:
+        for t, n in notes:
+            if groups and t - groups[-1][0] <= tolerance:
+                groups[-1][1].append(n)
+            else:
+                groups.append((t, [n]))
+        return groups
+    if mode == GROUP_BEAT:
+        size = ppq
+    else:
+        size = max(1, int(round(ppq * tsnum * 4.0 / tsden)))
+    slices = {}
+    for t, n in notes:
+        slices.setdefault((t // size) * size, []).append(n)
+    return [(start, slices[start]) for start in sorted(slices)]
+
+
+def label_chords(notes, mode, ppq, tolerance=0, tsnum=4, tsden=4):
+    """Return [(start_tick, chord_name)] for recognised chords only."""
+    out = []
+    for start, nums in group_notes(notes, mode, ppq, tolerance, tsnum, tsden):
+        name = name_chord(nums)
+        if name:
+            out.append((start, name))
+    return out
+
+
+def is_chord_marker_name(name):
+    return isinstance(name, str) and name.startswith(MARKER_PREFIX)
+
+
+# --------------------------------------------------------------------------
+# FL glue (thin)
+# --------------------------------------------------------------------------
+
+
+def _method(obj, *names):
+    """First attribute found among `names` (handles Add*/add* casing)."""
+    for n in names:
+        fn = getattr(obj, n, None)
+        if fn is not None:
+            return fn
+    raise AttributeError("none of %s on %r" % (names, obj))
+
+
+def _add_knob(form, name, value, lo, hi, hint=""):
+    _method(form, "AddInputKnob", "addInputKnob")(name, value, lo, hi, hint)
+
+
+def _add_combo(form, name, options, index, hint=""):
+    _method(form, "AddInputCombo", "addInputCombo")(name, options, index, hint)
+
+
+def _add_checkbox(form, name, value, hint=""):
+    _method(form, "AddInputCheckbox", "addInputCheckbox")(name, value, hint)
+
+
+def _get(form, name):
+    return _method(form, "GetInputValue", "getInputValue")(name)
+
+
+def createDialog():
+    form = flp.ScriptDialog(
+        "Chord labels as markers",
+        "Names chords in the selected notes (or all notes) and adds markers.",
+    )
+    _add_combo(form, "Grouping", GROUP_OPTIONS, 0)
+    _add_knob(form, "Onset tolerance (ticks)", 6, 0, 96)
+    _add_checkbox(form, "Clear earlier chord markers", True)
+    return form
+
+
+def apply(form):
+    score = flp.score
+    mode = int(_get(form, "Grouping"))
+    tolerance = int(round(float(_get(form, "Onset tolerance (ticks)"))))
+    clear = bool(_get(form, "Clear earlier chord markers"))
+
+    if clear:
+        # Descending order keeps indices valid while deleting.
+        for i in range(score.markerCount - 1, -1, -1):
+            m = score.getMarker(i)
+            # Only plain markers (mode 0); action markers have no name.
+            if getattr(m, "mode", 0) == 0 and is_chord_marker_name(m.name):
+                score.deleteMarker(i)
+
+    notes = []
+    selected = []
+    for i in range(score.noteCount):
+        n = score.getNote(i)
+        pair = (n.time, n.number)
+        notes.append(pair)
+        if getattr(n, "selected", False):
+            selected.append(pair)
+    source = selected if selected else notes
+
+    labels = label_chords(
+        source, mode, score.PPQ, tolerance, score.tsnum, score.tsden
+    )
+    for start, name in labels:
+        m = flp.Marker()
+        m.time = start
+        m.name = MARKER_PREFIX + name
+        score.addMarker(m)

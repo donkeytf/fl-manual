@@ -1,0 +1,175 @@
+"""Velocity tools - FL Studio Piano roll script.
+
+Modes: scale (%), compress/expand toward a centre, randomise +-N (seeded),
+ramp (crescendo/decrescendo), humanize by beat position (accent downbeats).
+
+Operates on selected notes (all notes if none are selected).
+Velocity is a 0..1 float in the API (default 0.8); all results are clamped
+to 0..1. Dialog amounts are percentages of the full range (0..100).
+
+Self-contained: only `flpianoroll` and the stdlib (random) are used.
+API casing uncertainty (AddInputKnob vs addInputKnob) is handled in _method();
+AddInputKnobInt is avoided (its `reserved` argument is unresolved), knobs are
+rounded instead. See fl-scripts/README.md.
+"""
+
+import random
+
+import flpianoroll as flp
+
+# --------------------------------------------------------------------------
+# Pure logic: lists of 0..1 floats in, lists of 0..1 floats out
+# --------------------------------------------------------------------------
+
+
+def clamp(v, lo=0.0, hi=1.0):
+    return max(lo, min(hi, v))
+
+
+def scale(vels, percent):
+    f = percent / 100.0
+    return [clamp(v * f) for v in vels]
+
+
+def compress(vels, centre, percent):
+    """Move velocities toward (<100%) or away from (>100%) `centre` (0..1)."""
+    f = percent / 100.0
+    return [clamp(centre + (v - centre) * f) for v in vels]
+
+
+def randomise(vels, amount, seed):
+    """Add a uniform random offset in +-amount (percent of full range)."""
+    rng = random.Random(seed)
+    span = amount / 100.0
+    return [clamp(v + rng.uniform(-span, span)) for v in vels]
+
+
+def ramp(times, start_percent, end_percent):
+    """Velocities on a line from start to end over the time span.
+
+    With a zero-length span every note gets the start value.
+    """
+    a, b = start_percent / 100.0, end_percent / 100.0
+    if not times:
+        return []
+    t0, t1 = min(times), max(times)
+    if t1 == t0:
+        return [clamp(a) for _ in times]
+    return [clamp(a + (b - a) * (t - t0) / float(t1 - t0)) for t in times]
+
+
+def humanize_accent(times, vels, ppq, bar_ticks, accent):
+    """Accent by beat position (accent = percent of full range).
+
+    Bar downbeat: +accent, other beat: +accent/2, off-beat: -accent/2.
+    """
+    a = accent / 100.0
+    out = []
+    for t, v in zip(times, vels):
+        if t % bar_ticks == 0:
+            d = a
+        elif t % ppq == 0:
+            d = a / 2.0
+        else:
+            d = -a / 2.0
+        out.append(clamp(v + d))
+    return out
+
+
+MODES = [
+    "Scale (%)",
+    "Compress / expand",
+    "Randomise (seeded)",
+    "Ramp",
+    "Accent by beat",
+]
+M_SCALE, M_COMPRESS, M_RANDOM, M_RAMP, M_ACCENT = range(5)
+
+
+def transform(mode, times, vels, p, ppq, bar_ticks):
+    """Dispatch on mode; `p` is a dict of dialog parameters."""
+    if mode == M_SCALE:
+        return scale(vels, p["scale"])
+    if mode == M_COMPRESS:
+        return compress(vels, p["centre"] / 100.0, p["compress"])
+    if mode == M_RANDOM:
+        return randomise(vels, p["random"], p["seed"])
+    if mode == M_RAMP:
+        return ramp(times, p["ramp_start"], p["ramp_end"])
+    if mode == M_ACCENT:
+        return humanize_accent(times, vels, ppq, bar_ticks, p["accent"])
+    raise ValueError("unknown mode %r" % (mode,))
+
+
+# --------------------------------------------------------------------------
+# FL glue (thin)
+# --------------------------------------------------------------------------
+
+
+def _method(obj, *names):
+    """First attribute found among `names` (handles Add*/add* casing)."""
+    for n in names:
+        fn = getattr(obj, n, None)
+        if fn is not None:
+            return fn
+    raise AttributeError("none of %s on %r" % (names, obj))
+
+
+def _add_knob(form, name, value, lo, hi, hint=""):
+    _method(form, "AddInputKnob", "addInputKnob")(name, value, lo, hi, hint)
+
+
+def _get(form, name):
+    return _method(form, "GetInputValue", "getInputValue")(name)
+
+
+def createDialog():
+    form = flp.ScriptDialog(
+        "Velocity tools", "Edit velocities of selected notes (or all notes)."
+    )
+    _method(form, "AddInputCombo", "addInputCombo")("Mode", MODES, 0, "")
+    _add_knob(form, "Scale %", 100, 0, 400)
+    _add_knob(form, "Centre % (compress)", 64, 0, 100)
+    _add_knob(form, "Compress % (100 = off, >100 expands)", 50, 0, 300)
+    _add_knob(form, "Random +-%", 10, 0, 100)
+    _add_knob(form, "Random seed", 1, 0, 9999)
+    _add_knob(form, "Ramp start %", 40, 0, 100)
+    _add_knob(form, "Ramp end %", 100, 0, 100)
+    _add_knob(form, "Accent %", 20, 0, 100)
+    return form
+
+
+def apply(form):
+    score = flp.score
+    mode = int(_get(form, "Mode"))
+    p = {
+        "scale": float(_get(form, "Scale %")),
+        "centre": float(_get(form, "Centre % (compress)")),
+        "compress": float(_get(form, "Compress % (100 = off, >100 expands)")),
+        "random": float(_get(form, "Random +-%")),
+        "seed": int(round(float(_get(form, "Random seed")))),
+        "ramp_start": float(_get(form, "Ramp start %")),
+        "ramp_end": float(_get(form, "Ramp end %")),
+        "accent": float(_get(form, "Accent %")),
+    }
+
+    all_notes = [score.getNote(i) for i in range(score.noteCount)]
+    chosen = [n for n in all_notes if getattr(n, "selected", False)]
+    chosen = chosen or all_notes
+    if not chosen:
+        return
+    # Stable order so seeded randomness is reproducible.
+    chosen.sort(key=lambda n: (n.time, n.number))
+
+    ppq = score.PPQ
+    bar_ticks = max(1, int(round(ppq * score.tsnum * 4.0 / score.tsden)))
+    new = transform(
+        mode,
+        [n.time for n in chosen],
+        [n.velocity for n in chosen],
+        p,
+        ppq,
+        bar_ticks,
+    )
+    for n, v in zip(chosen, new):
+        n.velocity = v
