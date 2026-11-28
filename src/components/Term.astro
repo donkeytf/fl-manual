@@ -14,7 +14,11 @@ interface Props {
 const { id } = Astro.props;
 const entries = (await getCollection('glossary')).map((e) => e.data);
 const entry = findTerm(entries, id);
-const cardId = `term-${id}-${Math.random().toString(36).slice(2, 8)}`;
+const counters = ((globalThis as Record<string, unknown>).__termCardCounters ??=
+  new Map<string, number>()) as Map<string, number>;
+const n = (counters.get(id) ?? 0) + 1;
+counters.set(id, n);
+const cardId = `term-${id}-${n}`;
 const href = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/reference/glossary/#${id}`;
 ---
 

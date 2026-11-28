@@ -10,7 +10,7 @@
     "id": "dbfs",
     "term": "dBFS",
     "short": "Decibels relative to full scale: the digital level meter, where 0 dBFS is the loudest value the digital system can represent and everything else is negative.",
-    "long": "Because 0 dBFS is a hard ceiling, levels are written as 0, -6, -18 and so on. Going above 0 dBFS in a digital path means clipping.",
+    "long": "Because 0 dBFS is a hard ceiling, levels are written as 0, -6, -18 and so on. FL Studio's mixer uses floating-point maths, so levels above 0 dBFS inside it don't clip on their own. Clipping happens where the signal meets a hard limit: the audio interface output, a fixed-point plugin or file format, or a converter. Keep the master below 0 dBFS to be safe.",
     "seeAlso": ["peak", "rms"]
   },
   {

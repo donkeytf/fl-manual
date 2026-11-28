@@ -97,14 +97,14 @@ For reference, FL Studio's own NewTone uses the same split as Melodyne: "Use the
 
 **It matters for:**
 
-- **Live and real-time use.** Only Auto-Tune's Auto Mode corrects audio as it arrives.
-- **How finely you can separate a note's parts.** Melodyne gives the centre, the vibrato, the drift and the transition a tool each, and resets each separately (Edit > Reset Individual Edits > Pitch). In Auto-Tune Graph Mode, you control a note's parts by choosing an object type and setting per-object Retune Speed, Vibrato and Formant. The parts aren't separate parameters on one note.
+- **Live and real-time use.** Auto-Tune's Auto Mode corrects audio as it arrives; Melodyne's editing workflow is not real time (**to verify** for the current versions).
+- **How finely you can separate a note's parts.** Melodyne appears to give the centre, the vibrato, the drift and the transition a tool each, and to reset each separately (Edit > Reset Individual Edits > Pitch) (**to verify**). In Auto-Tune Graph Mode, you appear to control a note's parts by choosing an object type and setting per-object Retune Speed, Vibrato and Formant, rather than through separate parameters on one note (**to verify**).
 - **What a "correction" means.** In Melodyne, you move a note's pitch center. In Auto-Tune, you set a target and a speed, and the processor pulls the audio towards it. At slow Retune Speeds, some of the original movement gets through ("Larger values allow more vibrato and other interpretive pitch gestures").
 
 **It doesn't matter for:**
 
 - **Getting a sustained note in tune.** Both tools can do it (see the workflow below).
-- **How they load in FL.** Neither has ARA in FL Studio, so both run as an insert plugin and both need a playback pass before you can edit graphically: Transfer in Melodyne, Track Pitch in Auto-Tune Graph Mode.
+- **How they load in FL.** ARA is not supported in FL Studio per an Image-Line staff forum reply (Oct 2024); **to verify** for FL 26, so both run as an insert plugin and both appear to need a playback pass before you can edit graphically: Transfer in Melodyne, Track Pitch in Auto-Tune Graph Mode (**to verify**).
 - **The default target.** Both pull towards fixed pitches by default. Melodyne's macro moves notes "towards, or to, the nearest semitone". Auto-Tune's Auto Mode pulls "every incoming note toward a target scale note" when Flex-Tune is at 0.
 
 ## Flagship workflow: correct the sustain, keep the slides

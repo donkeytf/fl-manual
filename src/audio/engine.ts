@@ -27,9 +27,9 @@ import {
 } from './loudness';
 import { type StemInfo, type StemSetInfo, validateStemSet } from './manifest';
 import { effectiveStemGains } from './mix';
-import { SAFETY_CEILING_DB } from './limiter-core';
+import { LIMITER_PROCESSOR_NAME, SAFETY_CEILING_DB } from './limiter-core';
 
-export const LIMITER_PROCESSOR_NAME = 'fl-safety-limiter';
+export { LIMITER_PROCESSOR_NAME };
 const LEVEL_FLOOR_DB = -100;
 
 /** Thrown by start() when it is not called from a user gesture (click, key press, tap). */
@@ -188,7 +188,9 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
   let playing = false;
   let loop = true;
   let bypassed = false;
-  let masterDb = Math.min(0, opts.masterVolumeDb);
+  let masterDb = Number.isFinite(opts.masterVolumeDb)
+    ? Math.min(0, opts.masterVolumeDb)
+    : -12;
   let processor: AudioProcessor | null = null;
   let matchEnabled = true;
   let match: MatchState = initialMatchState();
@@ -446,25 +448,35 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
       ctx = c;
       state = 'starting';
       const resumed = c.resume();
-      startPromise = (async () => {
+      resumed.catch(() => undefined); // surfaced via `await resumed` below; never unhandled
+      const attempt = (startPromise = (async () => {
         try {
           // The limiter must exist before anything can reach the speakers.
           await c.audioWorklet.addModule(String(opts.limiterModuleUrl));
           await resumed;
+          if (state === 'closed')
+            throw new Error('Audio engine was closed while starting.');
           graph = buildGraph(c);
           state = 'running';
           lastTick = 0;
           timer = setInterval(tick, opts.matchIntervalMs);
         } catch (err) {
-          state = 'idle';
-          ctx = null;
-          graph = null;
-          startPromise = null;
+          if (state !== 'closed') {
+            state = 'idle';
+            ctx = null;
+            graph = null;
+          }
           await c.close().catch(() => undefined);
           throw err;
         }
-      })();
-      await startPromise;
+      })());
+      try {
+        await attempt;
+      } catch (err) {
+        // Cleared here (not inside the async body) so a synchronous throw cannot leave a stale promise.
+        if (startPromise === attempt) startPromise = null;
+        throw err;
+      }
     },
 
     async loadStems(stems, baseUrl) {
@@ -485,9 +497,9 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
           if (!res.ok)
             throw new Error(`Could not load stem ${url}: HTTP ${res.status}`);
           const buffer = await c.decodeAudioData(await res.arrayBuffer());
-          if (buffer.duration + 1 / buffer.sampleRate < info.loopSeconds) {
+          if (buffer.length < s.lengthSamples) {
             throw new Error(
-              `Stem "${s.id}" decoded to ${buffer.duration.toFixed(4)} s, shorter than its ${info.loopSeconds.toFixed(4)} s loop.`,
+              `Stem "${s.id}" decoded to ${buffer.length} samples, shorter than its ${s.lengthSamples}-sample loop.`,
             );
           }
           return buffer;
@@ -525,7 +537,7 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
         src.buffer = ch.buffer;
         src.loop = loop;
         src.loopStart = 0;
-        src.loopEnd = Math.min(loopEnd, ch.buffer.duration);
+        src.loopEnd = loopEnd;
         src.connect(ch.gain);
         started.push(src);
       }

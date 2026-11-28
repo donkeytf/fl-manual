@@ -56,3 +56,5 @@ the FL glue is `createDialog()` / `apply(form)`.
 ## Status
 
 Owner check pending: runs in FL 26.
+
+Note: chord names in these scripts use sharps only (C#, not Db).

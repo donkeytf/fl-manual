@@ -179,3 +179,6 @@ export class BrickwallLimiter {
     if (frames > 0) this.gainReductionDb = gainToDb(g);
   }
 }
+
+/** Registered name of the limiter AudioWorkletProcessor (shared by worklet and engine). */
+export const LIMITER_PROCESSOR_NAME = 'fl-safety-limiter';

@@ -5,7 +5,11 @@
  * as an ES module in dev. Do not reference `window`, `self` or `document` here.
  */
 
-import { BrickwallLimiter, type LimiterOptions } from './limiter-core';
+import {
+  BrickwallLimiter,
+  LIMITER_PROCESSOR_NAME,
+  type LimiterOptions,
+} from './limiter-core';
 
 // AudioWorkletGlobalScope is not in TypeScript's DOM lib; declare what we use.
 declare const sampleRate: number;
@@ -47,4 +51,4 @@ class SafetyLimiterProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('fl-safety-limiter', SafetyLimiterProcessor);
+registerProcessor(LIMITER_PROCESSOR_NAME, SafetyLimiterProcessor);

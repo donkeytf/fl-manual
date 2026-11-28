@@ -274,3 +274,77 @@ describe('processor slot and A/B', () => {
     });
   });
 });
+
+describe('review batch 2 fixes', () => {
+  it('rejects a decoded buffer shorter than lengthSamples, even by one sample', async () => {
+    engine = makeEngine({
+      fetch: fakeStemFetch(604799) as unknown as typeof fetch,
+    });
+    gesture = true;
+    await engine.start();
+    await expect(engine.loadStems([stem('a', 'A')], '/audio/')).rejects.toThrow(
+      /shorter/,
+    );
+  });
+
+  it('uses the manifest loop length as loopEnd for every stem, even with longer buffers', async () => {
+    engine = makeEngine({
+      fetch: fakeStemFetch(604800 + 5000) as unknown as typeof fetch,
+    });
+    gesture = true;
+    await engine.start();
+    await engine.loadStems([stem('a', 'A'), stem('b', 'A')], '/audio/');
+    engine.play();
+    for (const s of sources()) expect(s.loopEnd).toBe(604800 / 44100);
+  });
+
+  it('retrying after a synchronous start() failure does not rethrow a stale error', async () => {
+    let broken = true;
+    class Flaky extends MockAudioContext {
+      constructor(o?: { sampleRate?: number }) {
+        super(o);
+        if (broken)
+          (this as { audioWorklet: unknown }).audioWorklet = undefined;
+      }
+    }
+    gesture = true;
+    engine = makeEngine({
+      AudioContextCtor: Flaky as unknown as typeof AudioContext,
+    });
+    await expect(engine.start()).rejects.toThrow();
+    expect(engine.state).toBe('idle');
+    broken = false;
+    await engine.start();
+    expect(engine.state).toBe('running');
+  });
+
+  it('close() during starting ends in closed with no unhandled rejection', async () => {
+    let release!: () => void;
+    class Slow extends MockAudioContext {
+      audioWorklet = {
+        addModule: () => new Promise<void>((r) => (release = r)),
+      };
+    }
+    gesture = true;
+    engine = makeEngine({
+      AudioContextCtor: Slow as unknown as typeof AudioContext,
+    });
+    const unhandled: unknown[] = [];
+    const on = (e: unknown) => unhandled.push(e);
+    process.on('unhandledRejection', on);
+    const started = engine.start();
+    expect(engine.state).toBe('starting');
+    await engine.close();
+    release();
+    await expect(started).rejects.toThrow();
+    await new Promise((r) => setTimeout(r, 10));
+    process.off('unhandledRejection', on);
+    expect(engine.state).toBe('closed');
+    expect(unhandled).toEqual([]);
+  });
+
+  it('a NaN initial masterVolumeDb falls back to -12 dB', () => {
+    engine = makeEngine({ masterVolumeDb: NaN });
+    expect(engine.masterVolumeDb).toBe(-12);
+  });
+});
