@@ -1,0 +1,60 @@
+---
+// Alphabetical list of every glossary term, each with an anchor (#<id>) that <Term> links target.
+import { getCollection } from 'astro:content';
+import { assertGlossaryIds, sortTerms } from '../content/glossary-lookup';
+
+const entries = sortTerms((await getCollection('glossary')).map((e) => e.data));
+for (const e of entries) {
+  assertGlossaryIds(e.seeAlso, entries, `glossary entry "${e.id}" seeAlso`);
+}
+const termOf = (id: string) => entries.find((e) => e.id === id)?.term ?? id;
+---
+
+<dl class="glossary-list">
+  {
+    entries.map((e) => (
+      <div class="glossary-entry">
+        <dt id={e.id}>
+          <a href={`#${e.id}`}>{e.term}</a>
+        </dt>
+        <dd>
+          <p>{e.short}</p>
+          {e.long && <p>{e.long}</p>}
+          {e.seeAlso.length > 0 && (
+            <p>
+              See also:{' '}
+              {e.seeAlso.map((s, i) => (
+                <>
+                  {i > 0 && ', '}
+                  <a href={`#${s}`}>{termOf(s)}</a>
+                </>
+              ))}
+            </p>
+          )}
+          {e.lesson && (
+            <p>
+              <a href={e.lesson}>Read the lesson</a>
+            </p>
+          )}
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  dt {
+    font-weight: 600;
+    margin-top: 1.25rem;
+  }
+  dt a {
+    color: inherit;
+    text-decoration: none;
+  }
+  dd {
+    margin-inline-start: 0;
+  }
+  dd p {
+    margin: 0.25rem 0;
+  }
+</style>

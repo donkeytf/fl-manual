@@ -85,3 +85,23 @@ export const contentTypeSchema = z.discriminatedUnion('type', [
 ]);
 
 export type ContentFrontmatter = z.infer<typeof contentTypeSchema>;
+
+/**
+ * One glossary entry (the `glossary` data collection, src/content/glossary/terms.json).
+ * `short` is the 1-2 sentence plain-language definition shown in hover cards; `long` is an
+ * optional fuller explanation shown only on the glossary page.
+ */
+export const glossaryEntrySchema = z.object({
+  /** Slug used by `<Term id="...">` and `glossary:` frontmatter arrays. */
+  id: z
+    .string()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'id must be a lowercase slug'),
+  term: z.string().trim().min(1),
+  short: z.string().trim().min(1, 'short definition must not be empty'),
+  long: z.string().trim().min(1).optional(),
+  seeAlso: z.array(z.string()).default([]),
+  /** Link to the lesson that teaches the term, e.g. /concepts/compression/. */
+  lesson: z.string().startsWith('/').optional(),
+});
+
+export type GlossaryEntry = z.infer<typeof glossaryEntrySchema>;

@@ -29,6 +29,11 @@ export default defineConfig({ integrations: [starlight({ title: 'T' })] });`,
     join(root, 'src/content/schemas.ts'),
     join(dir, 'src/content/schemas.ts'),
   );
+  mkdirSync(join(dir, 'src/content/glossary'), { recursive: true });
+  cpSync(
+    join(root, 'src/content/glossary/terms.json'),
+    join(dir, 'src/content/glossary/terms.json'),
+  );
   cpSync(
     join(root, 'tests/fixtures/content', fixture),
     join(dir, 'src/content/docs/page.md'),

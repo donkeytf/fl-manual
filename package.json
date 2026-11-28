@@ -13,6 +13,7 @@
     "test": "vitest run && node scripts/run-node-tests.mjs"
   },
   "dependencies": {
+    "@astrojs/mdx": "6.0.3",
     "@astrojs/preact": "6.1.6",
     "@astrojs/starlight": "0.40.0",
     "astro": "6.4.8",

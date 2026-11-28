@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import preact from '@astrojs/preact';
+import mdx from '@astrojs/mdx';
 
 export default defineConfig({
   integrations: [
@@ -16,5 +17,7 @@ export default defineConfig({
         { label: 'Reference', slug: 'reference' },
       ],
     }),
+    // Must come after starlight() (expressive-code needs to run before mdx).
+    mdx(),
   ],
 });

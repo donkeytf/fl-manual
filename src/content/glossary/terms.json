@@ -1,0 +1,118 @@
+[
+  {
+    "id": "dynamic-range",
+    "term": "Dynamic range",
+    "short": "The distance between the quietest and the loudest parts of a sound or a whole track, usually measured in decibels.",
+    "long": "A track with a large dynamic range has big gaps between its soft and loud moments; a heavily compressed one has small gaps. Compression is one of the main tools for shrinking dynamic range on purpose.",
+    "seeAlso": ["gain-reduction", "limiter", "peak"]
+  },
+  {
+    "id": "dbfs",
+    "term": "dBFS",
+    "short": "Decibels relative to full scale: the digital level meter, where 0 dBFS is the loudest value the digital system can represent and everything else is negative.",
+    "long": "Because 0 dBFS is a hard ceiling, levels are written as 0, -6, -18 and so on. Going above 0 dBFS in a digital path means clipping.",
+    "seeAlso": ["peak", "rms"]
+  },
+  {
+    "id": "threshold",
+    "term": "Threshold",
+    "short": "The level a signal has to rise above before a compressor starts turning it down.",
+    "long": "Signal below the threshold passes through untouched. The further a signal goes above it, the more there is for the compressor to act on.",
+    "seeAlso": ["ratio", "knee", "gain-reduction"]
+  },
+  {
+    "id": "ratio",
+    "term": "Ratio",
+    "short": "How strongly a compressor turns down the part of the signal above the threshold. At 4:1, every 4 dB over the threshold comes out as 1 dB over.",
+    "long": "A low ratio such as 2:1 is gentle; a high ratio such as 20:1 or above behaves almost like a limiter.",
+    "seeAlso": ["threshold", "knee", "transfer-curve", "limiter"]
+  },
+  {
+    "id": "knee",
+    "term": "Knee",
+    "short": "How abruptly compression starts around the threshold. A hard knee switches on suddenly; a soft knee eases in gradually.",
+    "seeAlso": ["threshold", "ratio", "transfer-curve"]
+  },
+  {
+    "id": "attack",
+    "term": "Attack",
+    "short": "How quickly a compressor reacts once the signal goes over the threshold, usually set in milliseconds.",
+    "long": "A slower attack lets the start of a sound (the transient) through before the level is turned down. A faster attack catches it.",
+    "seeAlso": ["release", "transient", "lookahead"]
+  },
+  {
+    "id": "release",
+    "term": "Release",
+    "short": "How quickly a compressor lets go and returns to normal level after the signal drops back below the threshold.",
+    "long": "Too fast can sound jumpy or distorted; too slow can keep the sound turned down after it should have recovered.",
+    "seeAlso": ["attack", "gain-reduction"]
+  },
+  {
+    "id": "makeup-gain",
+    "term": "Makeup gain",
+    "short": "A volume boost applied after compression to bring the turned-down signal back up to a comparable level.",
+    "long": "Compression lowers the loud parts, so the result is quieter overall. Makeup gain restores the level, so the compressed sound is not judged worse (or better) just because of a volume difference.",
+    "seeAlso": ["gain-reduction", "loudness-matching"]
+  },
+  {
+    "id": "gain-reduction",
+    "term": "Gain reduction",
+    "short": "The amount, in decibels, that a compressor is turning the signal down at a given moment.",
+    "long": "Most compressors show it on a meter. It changes continuously with the input level, threshold, ratio, attack and release.",
+    "seeAlso": ["threshold", "ratio", "makeup-gain"]
+  },
+  {
+    "id": "transfer-curve",
+    "term": "Transfer curve",
+    "short": "A graph of a compressor's input level against its output level, showing what it does at every level.",
+    "long": "Below the threshold the line is straight at 1:1. Above it the line bends to a shallower slope set by the ratio, and the knee shapes the bend.",
+    "seeAlso": ["threshold", "ratio", "knee"]
+  },
+  {
+    "id": "rms",
+    "term": "RMS",
+    "short": "A measurement of average signal level over a short time window, which tracks perceived loudness more closely than the highest peak does.",
+    "long": "Short for root mean square. Two sounds with the same peak level can have very different RMS levels.",
+    "seeAlso": ["peak", "dbfs", "loudness-matching"]
+  },
+  {
+    "id": "peak",
+    "term": "Peak",
+    "short": "The highest instantaneous level the signal reaches, regardless of how long it lasts.",
+    "long": "Peak level matters for headroom and clipping. It says little about how loud something sounds.",
+    "seeAlso": ["rms", "dbfs", "transient"]
+  },
+  {
+    "id": "lookahead",
+    "term": "Lookahead",
+    "short": "A feature where the compressor delays the audio slightly so its level detector can see a sound coming and react before it arrives.",
+    "long": "It allows very fast reaction without distortion, at the cost of a small delay.",
+    "seeAlso": ["attack", "limiter"]
+  },
+  {
+    "id": "sidechain",
+    "term": "Sidechain",
+    "short": "A separate signal fed to a compressor's level detector, so that one sound controls how much another sound is turned down.",
+    "long": "A common use is ducking: a bass sound is turned down each time a kick drum hits, because the kick is sent to the bass compressor's sidechain input.",
+    "seeAlso": ["threshold", "gain-reduction"]
+  },
+  {
+    "id": "limiter",
+    "term": "Limiter",
+    "short": "A compressor with a very high ratio and fast reaction that stops the signal from going above a chosen ceiling.",
+    "seeAlso": ["ratio", "peak", "lookahead", "dynamic-range"]
+  },
+  {
+    "id": "loudness-matching",
+    "term": "Loudness matching",
+    "short": "Setting two versions of a sound to the same perceived level before comparing them, so the louder one does not just win by sounding better.",
+    "long": "Louder usually sounds better to the ear. To judge what compression actually changed, match the levels first, for example with makeup gain.",
+    "seeAlso": ["makeup-gain", "rms"]
+  },
+  {
+    "id": "transient",
+    "term": "Transient",
+    "short": "The short, sharp burst at the start of a sound, such as the hit of a drum or the pluck of a string.",
+    "seeAlso": ["attack", "peak"]
+  }
+]
