@@ -1,0 +1,19 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+---
+
+<Default {...Astro.props}><slot /></Default>
+<p class="licence-line">
+  Text and audio stems:
+  <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code:
+  <a href="https://opensource.org/license/mit">MIT</a>. By
+  <a href="https://github.com/donkeytf/fl-manual">donkeytf</a>.
+</p>
+
+<style>
+  .licence-line {
+    margin-top: 1rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

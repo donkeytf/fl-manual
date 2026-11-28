@@ -2,9 +2,11 @@
 // Stem prep: turns raw 16-bit PCM stems (data/audio, git-ignored) into exact-bar, seamless,
 // level-safe web loops in public/audio/ plus public/audio/manifest.json. (spec.md section 6)
 //
-// Usage: node scripts/prep-stems.mjs [inputDir] [--out <dir>] [--config <file>] [--target <dBFS>]
+// Usage: node scripts/prep-stems.mjs [inputDir] [--out <dir>] [--config <file>] [--target <dBFS>] [--wav]
 //
-// Node built-ins only. No npm dependencies.
+// Node built-ins only. No npm dependencies. Output is FLAC (lossless, so loops stay sample-exact and
+// gapless; decodeAudioData reads it in Chrome, Firefox and Safari), which needs `ffmpeg` on PATH.
+// Pass --wav to write plain 16-bit WAV instead (no ffmpeg needed; WAV files are git-ignored).
 //
 // Pipeline per stem:
 //   1. decode 16-bit PCM
@@ -19,6 +21,7 @@
 // Song A (140 bpm) and Song B (150 bpm) stems must never be mixed. Each manifest entry carries
 // `song`, and validateManifest rejects a manifest where one song has more than one tempo.
 
+import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -379,11 +382,38 @@ export function validateManifest(obj) {
 }
 
 // ------------------------------------------------------------------ driver
+/** Encodes 16-bit PCM WAV bytes to FLAC with ffmpeg (lossless, compression level 8). */
+export function wavToFlac(wavBytes) {
+  const r = spawnSync(
+    'ffmpeg',
+    [
+      '-v',
+      'error',
+      '-i',
+      'pipe:0',
+      '-c:a',
+      'flac',
+      '-compression_level',
+      '8',
+    ].concat(['-f', 'flac', 'pipe:1']),
+    { input: wavBytes, maxBuffer: 1 << 28 },
+  );
+  if (r.error)
+    throw new Error(
+      `ffmpeg is required for FLAC output (or pass --wav): ${r.error.message}`,
+    );
+  if (r.status !== 0)
+    throw new Error(`ffmpeg failed: ${String(r.stderr).trim()}`);
+  return r.stdout;
+}
+
 /**
  * Run the whole prep. Throws before writing anything if an input is missing/invalid or the
  * manifest does not validate.
  */
-export function prepStems({ inputDir, outDir, config }) {
+export function prepStems({ inputDir, outDir, config, format = 'flac' }) {
+  if (format !== 'flac' && format !== 'wav')
+    throw new Error(`format must be "flac" or "wav", got ${format}`);
   const target = config.targetPeakDbfs ?? DEFAULT_TARGET_DBFS;
   for (const stem of config.stems) {
     if (SONGS.has(stem.song) && stem.bpm !== SONG_BPM[stem.song])
@@ -418,7 +448,7 @@ export function prepStems({ inputDir, outDir, config }) {
     targetPeakDbfs: target,
     stems: results.map(({ stem, report }) => ({
       id: stem.id,
-      file: `${stem.id}.wav`,
+      file: `${stem.id}.${format}`,
       song: stem.song,
       bpm: stem.bpm,
       bars: stem.bars,
@@ -439,7 +469,10 @@ export function prepStems({ inputDir, outDir, config }) {
 
   mkdirSync(outDir, { recursive: true });
   for (const { stem, wavBytes } of results)
-    writeFileSync(join(outDir, `${stem.id}.wav`), wavBytes);
+    writeFileSync(
+      join(outDir, `${stem.id}.${format}`),
+      format === 'flac' ? wavToFlac(wavBytes) : wavBytes,
+    );
   writeFileSync(
     join(outDir, 'manifest.json'),
     `${JSON.stringify(manifest, null, 2)}\n`,
@@ -454,11 +487,13 @@ function main(argv) {
   let outDir = join(root, 'public', 'audio');
   let configPath = join(root, 'scripts', 'stems.config.json');
   let target;
+  let format = 'flac';
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--out') outDir = resolve(argv[++i]);
     else if (a === '--config') configPath = resolve(argv[++i]);
     else if (a === '--target') target = Number(argv[++i]);
+    else if (a === '--wav') format = 'wav';
     else if (a.startsWith('--')) throw new Error(`unknown option ${a}`);
     else inputDir = resolve(a);
   }
@@ -468,7 +503,7 @@ function main(argv) {
       throw new Error('--target must be a finite dBFS value <= 0');
     config.targetPeakDbfs = target;
   }
-  const manifest = prepStems({ inputDir, outDir, config });
+  const manifest = prepStems({ inputDir, outDir, config, format });
   console.log(
     `wrote ${manifest.stems.length} loops + manifest.json to ${outDir}`,
   );

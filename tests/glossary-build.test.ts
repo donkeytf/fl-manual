@@ -36,6 +36,7 @@ export default defineConfig({ integrations: [starlight({ title: 'T' }), mdx()] }
   mkdirSync(join(dir, 'src/content/docs'), { recursive: true });
   mkdirSync(join(dir, 'src/content/glossary'), { recursive: true });
   mkdirSync(join(dir, 'src/components'), { recursive: true });
+  mkdirSync(join(dir, 'src/dev'), { recursive: true });
   for (const f of [
     'src/content.config.ts',
     'src/content/schemas.ts',
@@ -43,6 +44,7 @@ export default defineConfig({ integrations: [starlight({ title: 'T' }), mdx()] }
     'src/content/glossary/terms.json',
     'src/components/Term.astro',
     'src/components/term-card.ts',
+    'src/dev/base-url.ts',
   ]) {
     cpSync(join(root, f), join(dir, f));
   }

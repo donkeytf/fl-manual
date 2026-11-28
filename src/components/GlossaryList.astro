@@ -2,6 +2,7 @@
 // Alphabetical list of every glossary term, each with an anchor (#<id>) that <Term> links target.
 import { getCollection } from 'astro:content';
 import { assertGlossaryIds, sortTerms } from '../content/glossary-lookup';
+import { withBase } from '../dev/base-url';
 
 const entries = sortTerms((await getCollection('glossary')).map((e) => e.data));
 for (const e of entries) {
@@ -33,7 +34,7 @@ const termOf = (id: string) => entries.find((e) => e.id === id)?.term ?? id;
           )}
           {e.lesson && (
             <p>
-              <a href={e.lesson}>Read the lesson</a>
+              <a href={withBase(e.lesson)}>Read the lesson</a>
             </p>
           )}
         </dd>

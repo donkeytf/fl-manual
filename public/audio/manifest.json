@@ -4,7 +4,7 @@
   "stems": [
     {
       "id": "bass_140",
-      "file": "bass_140.wav",
+      "file": "bass_140.flac",
       "song": "A",
       "bpm": 140,
       "bars": 8,
@@ -20,7 +20,7 @@
     },
     {
       "id": "drums_140",
-      "file": "drums_140.wav",
+      "file": "drums_140.flac",
       "song": "A",
       "bpm": 140,
       "bars": 8,
@@ -36,7 +36,7 @@
     },
     {
       "id": "kick_140",
-      "file": "kick_140.wav",
+      "file": "kick_140.flac",
       "song": "A",
       "bpm": 140,
       "bars": 8,
@@ -52,7 +52,7 @@
     },
     {
       "id": "synths_140_wet",
-      "file": "synths_140_wet.wav",
+      "file": "synths_140_wet.flac",
       "song": "A",
       "bpm": 140,
       "bars": 8,
@@ -68,7 +68,7 @@
     },
     {
       "id": "kick_150",
-      "file": "kick_150.wav",
+      "file": "kick_150.flac",
       "song": "B",
       "bpm": 150,
       "bars": 8,
@@ -84,7 +84,7 @@
     },
     {
       "id": "vocals_150_wet",
-      "file": "vocals_150_wet.wav",
+      "file": "vocals_150_wet.flac",
       "song": "B",
       "bpm": 150,
       "bars": 8,
@@ -100,7 +100,7 @@
     },
     {
       "id": "vocals_lead_150_dry",
-      "file": "vocals_lead_150_dry.wav",
+      "file": "vocals_lead_150_dry.flac",
       "song": "B",
       "bpm": 150,
       "bars": 8,
@@ -116,7 +116,7 @@
     },
     {
       "id": "vocals_quiet_double_150_dry",
-      "file": "vocals_quiet_double_150_dry.wav",
+      "file": "vocals_quiet_double_150_dry.flac",
       "song": "B",
       "bpm": 150,
       "bars": 8,
@@ -132,7 +132,7 @@
     },
     {
       "id": "vocals_wide_doubles_150_dry",
-      "file": "vocals_wide_doubles_150_dry.wav",
+      "file": "vocals_wide_doubles_150_dry.flac",
       "song": "B",
       "bpm": 150,
       "bars": 8,

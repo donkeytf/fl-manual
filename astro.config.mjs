@@ -4,15 +4,25 @@ import preact from '@astrojs/preact';
 import mdx from '@astrojs/mdx';
 import { httpsDev } from './src/dev/https-dev.ts';
 import { PREACT_EXCLUDE } from './src/dev/worklet-safe.ts';
+import { remarkBaseLinks } from './src/dev/base-url.ts';
 import { triagePlugin } from './src/components/triage/triage-plugin.ts';
 
+const BASE = '/fl-manual';
+
 export default defineConfig({
+  site: 'https://donkeytf.github.io',
+  base: BASE,
+  // Lesson links are written site-root-relative (/concepts/eq/); this adds the base.
+  markdown: { remarkPlugins: [[remarkBaseLinks, { base: BASE }]] },
   integrations: [
     // exclude src/audio: the dev HMR preamble must not reach AudioWorklet modules.
     preact({ exclude: PREACT_EXCLUDE }),
     starlight({
       title: 'FL Production and Audio Engineering for Dummy (Me)',
-      components: { PageTitle: './src/components/PageTitle.astro' },
+      components: {
+        PageTitle: './src/components/PageTitle.astro',
+        Footer: './src/components/Footer.astro',
+      },
       sidebar: [
         {
           label: 'Concepts',

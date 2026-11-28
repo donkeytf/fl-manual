@@ -1,15 +1,13 @@
 # GitHub Pages deploy for the Astro build.
 #
-# GATED: this workflow stays disabled until the repo goes public (task 12.1).
-# To enable: set repository variable PAGES_ENABLED=true and enable Pages
-# (Settings > Pages > Source: GitHub Actions). Until then it only runs via
-# manual workflow_dispatch, and the job is skipped unless PAGES_ENABLED is true.
-#
-# NOTE: at that time Astro `site` / `base` must be set in astro.config.mjs
-# for Pages (e.g. site: https://<owner>.github.io, base: /<repo>).
+# GATED: the job only runs when the repository variable PAGES_ENABLED is 'true'.
+# To enable: set PAGES_ENABLED=true and enable Pages (Settings > Pages > Source: GitHub Actions).
+# Astro `site` / `base` (https://donkeytf.github.io, /fl-manual) are set in astro.config.mjs.
 name: Deploy to GitHub Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

@@ -4,6 +4,8 @@ Source: `/home/donk/claude/fl-tools/data/audio/` (git-ignored). Generated with `
 
 All 9 files: PCM 16-bit, 44100 Hz, 2 channels (confirmed with ffprobe).
 
+Publication: the owner approved publishing all stems on 2026-11-29. The prepped loops (`public/audio/*.flac`, bit-exact FLAC encodings of the 16-bit loops) are committed and published under CC BY 4.0 (`LICENSE-CONTENT.md`). The raw stems in `data/audio/` remain git-ignored.
+
 Song assignment follows spec.md section 6 (Q1 resolved): Song A = 140 bpm, Song B = 150 bpm. One bar = 4 x 60 / bpm s (140 bpm: 75600 samples; 150 bpm: 70560 samples).
 
 ## Table

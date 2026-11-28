@@ -11,6 +11,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 import {
   parseWav,
@@ -18,6 +19,7 @@ import {
   barLengthSamples,
   processStem,
   prepStems,
+  wavToFlac,
   validateManifest,
   SONG_BPM,
   seamStep,
@@ -479,7 +481,12 @@ test('prepStems: writes loops + manifest that validates; vocals flagged barsConf
       },
     ],
   };
-  const manifest = prepStems({ inputDir: inDir, outDir, config });
+  const manifest = prepStems({
+    inputDir: inDir,
+    outDir,
+    config,
+    format: 'wav',
+  });
 
   assert.equal(validateManifest(manifest).valid, true);
   assert.ok(existsSync(join(outDir, 'manifest.json')));
@@ -526,3 +533,25 @@ test('prepStems: missing input file fails loudly; unknown input does not write a
   );
   assert.equal(existsSync(join(outDir, 'manifest.json')), false);
 });
+
+const HAS_FFMPEG = spawnSync('ffmpeg', ['-version']).status === 0;
+
+test(
+  'wavToFlac: lossless, same frame count',
+  { skip: !HAS_FFMPEG && 'ffmpeg not installed' },
+  () => {
+    const ch = stereo((i) => 0.5 * Math.sin(i * 0.02), 5000);
+    const wavBytes = encodeWav({ sampleRate: SR, channels: ch });
+    const flac = wavToFlac(wavBytes);
+    assert.equal(flac.subarray(0, 4).toString('latin1'), 'fLaC');
+    const back = spawnSync(
+      'ffmpeg',
+      ['-v', 'error', '-i', 'pipe:0', '-f', 'wav', 'pipe:1'],
+      { input: flac, maxBuffer: 1 << 26 },
+    );
+    const wav = parseWav(back.stdout);
+    assert.equal(wav.channels[0].length, 5000);
+    const orig = parseWav(wavBytes);
+    assert.deepEqual(Array.from(wav.channels[1]), Array.from(orig.channels[1]));
+  },
+);

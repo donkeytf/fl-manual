@@ -6,6 +6,7 @@
 // Looks the id up in the `glossary` collection and throws (failing the build) if it is unknown.
 import { getCollection } from 'astro:content';
 import { findTerm } from '../content/glossary-lookup';
+import { withBase } from '../dev/base-url';
 
 interface Props {
   id: string;
@@ -19,7 +20,7 @@ const counters = ((globalThis as Record<string, unknown>).__termCardCounters ??=
 const n = (counters.get(id) ?? 0) + 1;
 counters.set(id, n);
 const cardId = `term-${id}-${n}`;
-const href = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/reference/glossary/#${id}`;
+const href = withBase(`reference/glossary/#${id}`);
 ---
 
 <span class="term" data-term>

@@ -12,7 +12,8 @@ desktop.ini
 .claude/sessions/
 .harness/
 .harness-worktrees/
-# generated loops (owner audio, not public yet - spec section 6); manifest.json may be committed
+# WAV intermediates of the generated loops. The published loops are public/audio/*.flac (+ manifest.json),
+# committed under CC BY 4.0 with owner approval dated 2026-11-29 (spec.md section 6, LICENSE-CONTENT.md).
 public/audio/*.wav
 .tmp-content-build/
 wget-log*

@@ -10,7 +10,7 @@
 //  - synthetic (always runs, so CI covers it): worst-case full-scale noise bursts and square
 //    waves scaled to each stem's peak level from public/audio/manifest.json, for every source
 //    the demo offers. The WAV loops are git-ignored, so CI never has them.
-//  - real (runs only when public/audio/*.wav exist, i.e. locally after `npm run prep-stems`):
+//  - real (runs only when public/audio/*.flac exist and ffmpeg is on PATH):
 //    the owner's actual loops, for each preset's effective stem(s).
 //
 // Scope: the render models a single stem (or a main/sidechain-source pair), NOT several
@@ -19,6 +19,7 @@
 //
 // The PRE-limiter peak of every break-it preset is logged as a table (and asserted to be a
 // finite number) so it is visible which presets lean on the limiter.
+import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -124,12 +125,25 @@ function synth(id: string) {
 }
 
 const wavPath = (id: string) => resolve(audioDir, stemInfo(id).file);
-const realAvailable = Object.keys(STEMS).every((id) => existsSync(wavPath(id)));
+const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
+const realAvailable =
+  hasFfmpeg && Object.keys(STEMS).every((id) => existsSync(wavPath(id)));
+// The published loops are FLAC; decode to WAV bytes with ffmpeg (lossless) for the 16-bit parser.
+function loadWavBytes(path: string): Uint8Array {
+  if (!path.endsWith('.flac')) return new Uint8Array(readFileSync(path));
+  const r = spawnSync(
+    'ffmpeg',
+    ['-v', 'error', '-i', path, '-c:a', 'pcm_s16le', '-f', 'wav', 'pipe:1'],
+    { maxBuffer: 1 << 28 },
+  );
+  if (r.status !== 0) throw new Error(`ffmpeg failed on ${path}`);
+  return new Uint8Array(r.stdout);
+}
 const realCache = new Map<string, ReturnType<typeof parseWav16>>();
 function real(id: string) {
   let w = realCache.get(id);
   if (!w) {
-    w = parseWav16(new Uint8Array(readFileSync(wavPath(id))));
+    w = parseWav16(loadWavBytes(wavPath(id)));
     realCache.set(id, w);
   }
   return w;
