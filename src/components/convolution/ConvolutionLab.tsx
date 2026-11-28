@@ -60,6 +60,9 @@ const fmtCount = (n: number): string =>
     ? `${(n / 1e9).toFixed(1)} billion`
     : `${(n / 1e6).toFixed(0)} million`;
 
+/** Quiet time before a changed IR is sent to the audio engine. */
+export const IR_DEBOUNCE_MS = 80;
+
 export default function ConvolutionLab(
   props: ConvolutionLabProps,
 ): JSX.Element {
@@ -81,8 +84,10 @@ export default function ConvolutionLab(
   const ir = useMemo(() => buildIr(params, SAMPLE_RATE), [params]);
 
   // Push changes to the engine when this demo is the one playing (ignored otherwise).
+  // Debounced: every IR change builds a new ConvolverNode, so a slider drag must not rebuild per tick.
   useEffect(() => {
-    player.setIr(id, ir);
+    const t = setTimeout(() => player.setIr(id, ir), IR_DEBOUNCE_MS);
+    return () => clearTimeout(t);
   }, [id, ir]);
   useEffect(() => {
     player.setMix(id, mix);

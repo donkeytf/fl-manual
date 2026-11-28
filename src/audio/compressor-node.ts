@@ -68,6 +68,12 @@ function loadModule(ctx: BaseAudioContext, url: string): Promise<void> {
   return p;
 }
 
+/** A real 0 is a valid reading (0 dBFS); only non-finite values fall back. */
+function finiteOr(x: unknown, fallback: number): number {
+  const v = Number(x);
+  return Number.isFinite(v) ? v : fallback;
+}
+
 /** Loads the worklet module (once per context) and creates a compressor node. */
 export async function createCompressorNode(
   ctx: BaseAudioContext,
@@ -98,9 +104,9 @@ export async function createCompressorNode(
     const d = e.data as (Partial<CompressorMeter> & { type?: string }) | null;
     if (d?.type !== 'meter') return;
     meter = {
-      gainReductionDb: Number(d.gainReductionDb) || 0,
-      inputPeakDb: Number(d.inputPeakDb) || LEVEL_FLOOR_DB,
-      outputPeakDb: Number(d.outputPeakDb) || LEVEL_FLOOR_DB,
+      gainReductionDb: finiteOr(d.gainReductionDb, 0),
+      inputPeakDb: finiteOr(d.inputPeakDb, LEVEL_FLOOR_DB),
+      outputPeakDb: finiteOr(d.outputPeakDb, LEVEL_FLOOR_DB),
       sidechainActive: d.sidechainActive === true,
     };
   };

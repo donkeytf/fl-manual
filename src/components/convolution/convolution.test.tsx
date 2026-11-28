@@ -154,13 +154,24 @@ describe('ConvolutionLab', () => {
     expect(ir.length).toBeGreaterThan(1);
   });
 
-  it('pushes IR and mix changes to the player', () => {
-    render(<ConvolutionLab id="t-live" kinds={['tail']} />);
-    setIr.mockClear();
-    setMix.mockClear();
-    const sliders = screen.getAllByRole('slider');
-    fireEvent.keyDown(sliders[0], { key: 'ArrowRight' }); // first control: RT60
-    expect(setIr).toHaveBeenCalled();
+  it('debounces IR changes into one player.setIr and pushes mix changes at once', () => {
+    vi.useFakeTimers();
+    try {
+      render(<ConvolutionLab id="t-live" kinds={['tail']} />);
+      vi.advanceTimersByTime(200);
+      setIr.mockClear();
+      setMix.mockClear();
+      const sliders = screen.getAllByRole('slider');
+      for (let i = 0; i < 5; i++) {
+        fireEvent.keyDown(sliders[0], { key: 'ArrowRight' }); // first control: RT60
+        vi.advanceTimersByTime(20);
+      }
+      expect(setIr).not.toHaveBeenCalled(); // still inside the quiet window
+      vi.advanceTimersByTime(100);
+      expect(setIr).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
     const mixSlider = screen
       .getAllByRole('slider')
       .find((s) =>

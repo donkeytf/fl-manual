@@ -101,6 +101,29 @@ describe('createCompressorNode', () => {
     });
   });
 
+  it('keeps a real 0 dBFS peak reading instead of treating it as missing', async () => {
+    const { created, Ctor, asCtx } = setup();
+    const c = await createCompressorNode(asCtx, {
+      moduleUrl: '/c.js',
+      AudioWorkletNodeCtor: Ctor,
+    });
+    created[0].port.onmessage!({
+      data: {
+        type: 'meter',
+        gainReductionDb: 0,
+        inputPeakDb: 0,
+        outputPeakDb: 0,
+        sidechainActive: false,
+      },
+    });
+    expect(c.meter.inputPeakDb).toBe(0);
+    expect(c.meter.outputPeakDb).toBe(0);
+    created[0].port.onmessage!({
+      data: { type: 'meter', inputPeakDb: Number.NaN },
+    });
+    expect(c.meter.inputPeakDb).toBe(-120);
+  });
+
   it('connects a sidechain source to input 1 and disposes cleanly', async () => {
     const { ctx, created, Ctor, asCtx } = setup();
     const c = await createCompressorNode(asCtx, {

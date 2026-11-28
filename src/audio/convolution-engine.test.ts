@@ -25,7 +25,8 @@ class FakeParam {
     this.value = v;
     return this;
   }
-  cancelScheduledValues() {
+  cancelScheduledValues(t: number) {
+    this.calls.push(['cancel', 0, t]);
     return this;
   }
 }
@@ -163,6 +164,26 @@ describe('createConvolutionProcessor', () => {
     vi.advanceTimersByTime(500);
     expect(first.disconnected).toBe(true);
     expect(second.disconnected).toBe(false);
+  });
+
+  it('a second setIr mid-fade ramps the outgoing path from its current gain', () => {
+    const { ctx, nodes } = makeCtx();
+    const p = createConvolutionProcessor(ctx, {
+      ir: Float32Array.of(1),
+      mix: 1,
+    });
+    p.setIr(Float32Array.of(1, 0.5));
+    const second = nodes.filter((n) => n.kind === 'convolver')[1];
+    const secondFader = second.outputs[0];
+    // Pretend the fade-in is partway: the audible gain is 0.4, not the 1 the ramp targets.
+    secondFader.gain.value = 0.4;
+    secondFader.gain.calls.length = 0;
+    p.setIr(Float32Array.of(1, 0.25));
+    const calls = secondFader.gain.calls;
+    expect(calls[0][0]).toBe('cancel');
+    expect(calls[1]).toEqual(['set', 0.4, 1]);
+    expect(calls[2][0]).toBe('ramp');
+    expect(calls[2][1]).toBe(0);
   });
 
   it('reports no latency and cleans up on dispose', () => {

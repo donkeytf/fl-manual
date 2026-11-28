@@ -8,7 +8,8 @@
  *          +-> ConvolverNode -> IR fader -> wet gain (mix) ---+
  *
  * The IR is used exactly as given (`normalize = false`), so level is controlled by our own normalisation.
- * Changing the IR builds a new ConvolverNode and crossfades, so there is no click. No latency is reported:
+ * Changing the IR builds a new ConvolverNode and crossfades, so there is no click (callers should debounce
+ * rapid changes: each one builds a node). No latency is reported:
  * these IRs start at sample 0 and the native node adds no delay we need to compensate.
  */
 
@@ -92,7 +93,10 @@ export function createConvolutionProcessor(
       const old = current;
       next.fader.gain.setValueAtTime(0, now);
       next.fader.gain.linearRampToValueAtTime(1, now + CROSSFADE_S);
-      old.fader.gain.setValueAtTime(1, now);
+      // Start from where the outgoing path actually is, so a call mid-fade does not snap.
+      const level = old.fader.gain.value;
+      old.fader.gain.cancelScheduledValues(now);
+      old.fader.gain.setValueAtTime(level, now);
       old.fader.gain.linearRampToValueAtTime(0, now + CROSSFADE_S);
       retired.push(old);
       const t = setTimeout(

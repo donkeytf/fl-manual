@@ -69,6 +69,8 @@ let snapshot: PlayerSnapshot = {
   errorId: null,
 };
 const listeners = new Set<Listener>();
+/** Token for toggle(): each call takes a new one, and a call that is no longer the latest stops touching state. */
+let toggleSeq = 0;
 
 function set(patch: Partial<PlayerSnapshot>) {
   snapshot = { ...snapshot, ...patch };
@@ -116,9 +118,10 @@ export const player = {
     ir: Float32Array,
     mix: number,
   ): Promise<void> {
+    const seq = ++toggleSeq;
     if (snapshot.playing && snapshot.activeId === id) {
       engine?.stop();
-      set({ playing: false });
+      set({ playing: false, loading: false });
       return;
     }
     set({ loading: true, error: null, errorId: null });
@@ -127,7 +130,9 @@ export const player = {
       const eng = engine;
       // First await in the click handler: keeps the user gesture alive.
       if (eng.state !== 'running') await eng.start();
+      if (seq !== toggleSeq) return; // a newer click took over
       await ensureSource(eng, source);
+      if (seq !== toggleSeq) return;
       const ctx = eng.context;
       if (!ctx) throw new Error('Audio engine did not start.');
       const next = createConvolutionProcessor(ctx, { ir, mix });
@@ -138,6 +143,7 @@ export const player = {
       eng.play();
       set({ loading: false, activeId: id, playing: true, source });
     } catch (err) {
+      if (seq !== toggleSeq) return;
       set({
         loading: false,
         playing: false,
