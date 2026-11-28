@@ -52,7 +52,7 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 | Task | Content | DoD | Depends | Status |
 |------|---------|-----|---------|--------|
 | 3.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Lesson text and structure: dynamic range → threshold → ratio → transfer curve → attack/release → knee → makeup gain and the loudness trap → detection → lookahead → sidechain/ducking → parallel → limiting as extreme compression → compressor types (VCA/FET/opto/vari-mu, mapped to the owner's plugins) → playground | Every section has one demo, at least one "try this" and glossary links; deep-dive boxes are collapsed by default; build passes | 2.4, 2.5, 1.5 | cc:done [d6b1360] |
-| 3.2 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:skip:content]` Wire the demos to the stems (kick, drums, bass, dry lead vocal), plus "break it" presets | Every demo plays owner audio; every "break it" preset stays ≤ −1 dBFS (automated check) | 3.1, 2.2 | cc:TODO |
+| 3.2 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:skip:content]` Wire the demos to the stems (kick, drums, bass, dry lead vocal), plus "break it" presets | Every demo plays owner audio; every "break it" preset stays ≤ −1 dBFS (automated check) | 3.1, 2.2 | cc:done [e2243cb] |
 | 3.3 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:skip:review]` Owner review, then fixes | Owner marks the lesson approved in Plans.md | 3.2 | cc:TODO |
 
 ## Phase 4: Trick discovery (Required; runs in parallel with Phases 2–3)
