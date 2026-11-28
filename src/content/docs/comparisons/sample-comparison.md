@@ -7,6 +7,9 @@ category: Placeholder category
 plugins:
   - Placeholder plugin A
   - Placeholder plugin B
+sources:
+  - title: Placeholder vendor manual
+    url: https://example.com/manual
 ---
 
 **This is a sample page.** A real comparison has a map of the category, the owner's plugins placed on it, a "which one when" guide, and where the choice matters.

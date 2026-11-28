@@ -158,4 +158,47 @@ describe('Knob pointer drag', () => {
     fireEvent.pointerMove(el, { clientY: 0, pointerId: 1 });
     expect(spy.mock.calls.length).toBe(n);
   });
+
+  it('toggling Shift mid-drag re-anchors so the value does not jump', () => {
+    const spy = vi.fn();
+    const Harness = make(Knob);
+    render(
+      <Harness
+        initial={50}
+        min={0}
+        max={100}
+        step={1}
+        unit="none"
+        onChange={spy}
+      />,
+    );
+    const el = screen.getByRole('slider');
+    fireEvent.pointerDown(el, { clientY: 200, pointerId: 1, button: 0 });
+    fireEvent.pointerMove(el, { clientY: 150, pointerId: 1 });
+    const before = spy.mock.calls.at(-1)?.[0] as number; // 50 + 50/200*100 = 75
+    expect(before).toBe(75);
+    // Press Shift without moving the pointer: value must stay put.
+    fireEvent.pointerMove(el, { clientY: 150, pointerId: 1, shiftKey: true });
+    expect(spy.mock.calls.at(-1)?.[0]).toBe(before);
+    // Fine drag: 10px up at 5x finer = +1.
+    fireEvent.pointerMove(el, { clientY: 140, pointerId: 1, shiftKey: true });
+    expect(spy.mock.calls.at(-1)?.[0]).toBe(before + 1);
+    // Release Shift at the same position: still no jump.
+    fireEvent.pointerMove(el, { clientY: 140, pointerId: 1 });
+    expect(spy.mock.calls.at(-1)?.[0]).toBe(before + 1);
+  });
+
+  it('exposes aria-orientation (Knob vertical, Slider horizontal)', () => {
+    const K = make(Knob);
+    const S = make(Slider);
+    const { unmount } = render(<K initial={5} min={0} max={10} />);
+    expect(screen.getByRole('slider').getAttribute('aria-orientation')).toBe(
+      'vertical',
+    );
+    unmount();
+    render(<S initial={5} min={0} max={10} />);
+    expect(screen.getByRole('slider').getAttribute('aria-orientation')).toBe(
+      'horizontal',
+    );
+  });
 });

@@ -25,6 +25,7 @@ const valid: Record<string, Record<string, unknown>> = {
     ...why,
     category: 'Compressors',
     plugins: ['A', 'B'],
+    sources: [{ title: 'Manual', url: 'https://example.com/manual' }],
   },
   'trick-card': { type: 'trick-card', ...why, concepts: ['compression'] },
   reference: { type: 'reference', ...why, kind: 'glossary' },

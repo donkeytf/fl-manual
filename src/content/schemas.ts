@@ -24,6 +24,23 @@ export const TRICK_CARD_SECTIONS = [
 
 const whyItMatters = z.string().trim().min(1, 'whyItMatters must not be empty');
 
+const sourceLink = z.object({ title: z.string().min(1), url: z.url() });
+/** Official manual / vendor documentation links backing third-party claims. */
+const sources = z.array(sourceLink);
+
+/** Non-empty `sources` is required whenever the page names third-party plugins. */
+const requireSourcesWithPlugins = (
+  v: { plugins: string[]; sources?: unknown[] },
+  ctx: z.core.$RefinementCtx,
+) => {
+  if (v.plugins.length > 0 && (v.sources?.length ?? 0) === 0)
+    ctx.addIssue({
+      code: 'custom',
+      path: ['sources'],
+      message: 'sources must list at least one link when plugins is non-empty',
+    });
+};
+
 const conceptLesson = z.object({
   type: z.literal('concept'),
   whyItMatters,
@@ -31,6 +48,9 @@ const conceptLesson = z.object({
   demos: z.array(z.string()).default([]),
   /** Glossary term ids the page links to. */
   glossary: z.array(z.string()).default([]),
+  /** Plugins the lesson names (optional); sources become required when set. */
+  plugins: z.array(z.string().min(1)).default([]),
+  sources: sources.optional(),
 });
 
 const toolGuide = z.object({
@@ -38,8 +58,7 @@ const toolGuide = z.object({
   whyItMatters,
   pluginName: z.string().min(1),
   pluginVersion: z.string().min(1),
-  /** Official manual / vendor documentation links backing third-party claims. */
-  sources: z.array(z.object({ title: z.string().min(1), url: z.url() })).min(1),
+  sources: sources.min(1),
   /** Owner sign-off. The page is a draft (banner shown) until true. */
   verifiedInFL: z.boolean(),
   /** Concept lesson slugs this guide links to instead of re-explaining. */
@@ -53,6 +72,7 @@ const comparison = z.object({
   category: z.string().min(1),
   /** The owner's plugins placed on the category map. */
   plugins: z.array(z.string().min(1)).min(1),
+  sources: sources.min(1),
   glossary: z.array(z.string()).default([]),
 });
 
@@ -63,6 +83,7 @@ const trickCard = z.object({
   concepts: z.array(z.string()).default([]),
   /** Plugins used by the trick. */
   plugins: z.array(z.string()).default([]),
+  sources: sources.optional(),
   glossary: z.array(z.string()).default([]),
 });
 
@@ -76,10 +97,10 @@ const reference = z.object({
 const indexPage = z.object({ type: z.literal('index') });
 
 export const contentTypeSchema = z.discriminatedUnion('type', [
-  conceptLesson,
+  conceptLesson.superRefine(requireSourcesWithPlugins),
   toolGuide,
   comparison,
-  trickCard,
+  trickCard.superRefine(requireSourcesWithPlugins),
   reference,
   indexPage,
 ]);

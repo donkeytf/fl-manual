@@ -19,6 +19,7 @@ import {
   processStem,
   prepStems,
   validateManifest,
+  SONG_BPM,
   seamStep,
   seamLimit,
   SEAM_MAX_STEP,
@@ -396,6 +397,37 @@ test('validateManifest rejects non-objects, duplicate ids, and mixing tempos wit
   );
   assert.equal(mixed.valid, false);
   assert.match(mixed.errors.join('\n'), /song A/i);
+});
+
+test('song tempos are pinned: A=140, B=150; a Song A stem at 150 bpm is rejected', () => {
+  assert.deepEqual({ ...SONG_BPM }, { A: 140, B: 150 });
+  // every stem at the wrong tempo, so the old self-consistency check alone would pass
+  const wrong = validateManifest(
+    manifestOf(goodEntry({ bpm: 150, lengthSamples: 564480 })),
+  );
+  assert.equal(wrong.valid, false);
+  assert.match(wrong.errors.join('\n'), /pinned to 140 bpm/);
+  assert.throws(
+    () =>
+      prepStems({
+        inputDir: tmpdir(),
+        outDir: join(tmpdir(), 'never-written'),
+        config: {
+          stems: [
+            {
+              id: 'a150',
+              file: 'x.wav',
+              song: 'A',
+              bpm: 150,
+              bars: 8,
+              dryWet: 'dry',
+              sourceSong: 'Song A',
+            },
+          ],
+        },
+      }),
+    /pinned to 140 bpm/,
+  );
 });
 
 // ------------------------------------------------------------------ end to end

@@ -26,7 +26,7 @@ export interface ControlProps {
   decimals?: number;
   /** Overrides the built-in unit formatter. */
   format?: (value: number) => string;
-  /** Value restored by Enter / double-click. Defaults to min. */
+  /** Value restored by Enter or double-click (Enter = reset to default). Defaults to min. */
   defaultValue?: number;
   disabled?: boolean;
   class?: string;
@@ -34,8 +34,16 @@ export interface ControlProps {
 
 const COARSE = 10;
 
-/** Shared keyboard / pointer behaviour for Knob and Slider. */
-export function useSliderControl(p: ControlProps) {
+/**
+ * Shared keyboard / pointer behaviour for Knob and Slider.
+ *
+ * Keyboard: Arrow keys step (Shift = 10x), PageUp/PageDown step 10x, Home/End jump to min/max,
+ * Enter resets to `defaultValue` (or min). Double-click also resets.
+ */
+export function useSliderControl(
+  p: ControlProps,
+  orientation: 'horizontal' | 'vertical' = 'horizontal',
+) {
   const labelId = useId();
   const scale: Scale = { kind: p.scale ?? 'linear', min: p.min, max: p.max };
   const step = p.step ?? (p.max - p.min) / 100;
@@ -43,7 +51,12 @@ export function useSliderControl(p: ControlProps) {
     ? p.format(p.value)
     : formatValue(p.unit ?? 'none', p.value, p.decimals);
   const norm = valueToNorm(scale, p.value);
-  const drag = useRef<{ y: number; x: number; norm: number } | null>(null);
+  const drag = useRef<{
+    y: number;
+    x: number;
+    norm: number;
+    fine?: boolean;
+  } | null>(null);
 
   const commit = (next: number) => {
     const v = clamp(next, p.min, p.max);
@@ -124,6 +137,7 @@ export function useSliderControl(p: ControlProps) {
     role: 'slider',
     tabIndex: p.disabled ? -1 : 0,
     'aria-labelledby': labelId,
+    'aria-orientation': orientation,
     'aria-valuemin': p.min,
     'aria-valuemax': p.max,
     'aria-valuenow': p.value,

@@ -5,11 +5,11 @@
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const root = resolve(__dirname, '..');
 
-function buildWith(fixture: string) {
+function makeProject() {
   const base = join(root, '.tmp-content-build');
   mkdirSync(base, { recursive: true });
   const dir = mkdtempSync(join(base, 'run-'));
@@ -34,31 +34,52 @@ export default defineConfig({ integrations: [starlight({ title: 'T' })] });`,
     join(root, 'src/content/glossary/terms.json'),
     join(dir, 'src/content/glossary/terms.json'),
   );
-  cpSync(
-    join(root, 'tests/fixtures/content', fixture),
-    join(dir, 'src/content/docs/page.md'),
-  );
-  const astroBin = join(root, 'node_modules/astro/bin/astro.mjs');
-  try {
-    return spawnSync(process.execPath, [astroBin, 'build'], {
-      cwd: dir,
-      encoding: 'utf8',
-      env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', CI: '1' },
-    });
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  return dir;
 }
 
+/** One throwaway project is reused; each fixture replaces the single docs page and rebuilds. */
+function buildWith(dir: string, fixture: string) {
+  const page = join(dir, 'src/content/docs/page.md');
+  rmSync(page, { force: true });
+  cpSync(join(root, 'tests/fixtures/content', fixture), page);
+  rmSync(join(dir, 'dist'), { recursive: true, force: true });
+  const astroBin = join(root, 'node_modules/astro/bin/astro.mjs');
+  return spawnSync(process.execPath, [astroBin, 'build'], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', CI: '1' },
+  });
+}
+
+const BAD_FIXTURES: [file: string, mentions: string][] = [
+  ['bad/tool-guide-missing-pluginVersion.md', 'pluginVersion'],
+  ['bad/tool-guide-missing-sources.md', 'sources'],
+  ['bad/tool-guide-empty-sources.md', 'sources'],
+  ['bad/tool-guide-missing-verifiedInFL.md', 'verifiedInFL'],
+  ['bad/comparison-missing-sources.md', 'sources'],
+];
+
 describe('astro build content validation', () => {
-  it('fails when a tool guide is missing pluginVersion', () => {
-    const r = buildWith('bad/tool-guide-missing-pluginVersion.md');
-    expect(r.status).not.toBe(0);
-    expect(`${r.stdout}${r.stderr}`).toContain('pluginVersion');
-  }, 120_000);
+  let dir: string;
+  beforeAll(() => {
+    dir = makeProject();
+  });
+  afterAll(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it.each(BAD_FIXTURES)(
+    'fails the build for %s',
+    (fixture, mentions) => {
+      const r = buildWith(dir, fixture);
+      expect(r.status).not.toBe(0);
+      expect(`${r.stdout}${r.stderr}`).toContain(mentions);
+    },
+    120_000,
+  );
 
   it('succeeds for a valid tool guide (control)', () => {
-    const r = buildWith('good/tool-guide.md');
+    const r = buildWith(dir, 'good/tool-guide.md');
     expect(r.status, `${r.stdout}${r.stderr}`).toBe(0);
   }, 120_000);
 });

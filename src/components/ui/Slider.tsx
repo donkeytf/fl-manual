@@ -5,7 +5,7 @@ import { clamp } from './mapping';
 import './ui.css';
 
 export function Slider(props: ControlProps): JSX.Element {
-  const c = useSliderControl(props);
+  const c = useSliderControl(props, 'horizontal');
   const track = useRef<HTMLDivElement>(null);
 
   const setFromPointer = (clientX: number) => {

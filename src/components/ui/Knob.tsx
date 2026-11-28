@@ -27,18 +27,30 @@ function arc(
 }
 
 export function Knob(props: ControlProps): JSX.Element {
-  const c = useSliderControl(props);
+  const c = useSliderControl(props, 'vertical');
   const endDeg = START + SWEEP * c.norm;
 
   const onPointerDown = (e: JSX.TargetedPointerEvent<HTMLElement>) => {
     if (props.disabled || (e.button !== undefined && e.button > 0)) return;
-    c.drag.current = { y: e.clientY, x: e.clientX, norm: c.norm };
+    c.drag.current = {
+      y: e.clientY,
+      x: e.clientX,
+      norm: c.norm,
+      fine: !!e.shiftKey,
+    };
     c.capture(e);
   };
   const onPointerMove = (e: JSX.TargetedPointerEvent<HTMLElement>) => {
     const d = c.drag.current;
     if (!d) return;
-    const px = e.shiftKey ? DRAG_PX * 5 : DRAG_PX;
+    const fine = !!e.shiftKey;
+    // Shift changes the drag sensitivity; re-anchor so the value does not jump.
+    if (d.fine !== fine) {
+      d.y = e.clientY;
+      d.norm = c.norm;
+      d.fine = fine;
+    }
+    const px = fine ? DRAG_PX * 5 : DRAG_PX;
     c.commit(c.fromNorm(clamp(d.norm + (d.y - e.clientY) / px, 0, 1)));
   };
 

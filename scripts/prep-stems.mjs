@@ -288,7 +288,10 @@ export function processStem(stem, wav, opts = {}) {
 }
 
 // ------------------------------------------------------------------ manifest
-const SONGS = new Set(['A', 'B']);
+/** Pinned tempo per song (owner-confirmed). Not derived from the config, so a config that
+ *  labels every stem with the wrong song/tempo pair cannot validate itself. */
+export const SONG_BPM = Object.freeze({ A: 140, B: 150 });
+const SONGS = new Set(Object.keys(SONG_BPM));
 const DRY_WET = new Set(['dry', 'wet', 'unknown']);
 
 /** Validate a manifest object. Returns {valid, errors[]}. Never throws. */
@@ -361,6 +364,10 @@ export function validateManifest(obj) {
         );
     }
     if (SONGS.has(s.song) && typeof s.bpm === 'number') {
+      if (s.bpm !== SONG_BPM[s.song])
+        err(
+          `song ${s.song} is pinned to ${SONG_BPM[s.song]} bpm but this stem is ${s.bpm} bpm (Song A and Song B stems must not be mixed)`,
+        );
       if (songBpm.has(s.song) && songBpm.get(s.song) !== s.bpm) {
         err(
           `song ${s.song} already has tempo ${songBpm.get(s.song)} bpm but this stem is ${s.bpm} bpm (Song A and Song B stems must not be mixed)`,
@@ -378,6 +385,12 @@ export function validateManifest(obj) {
  */
 export function prepStems({ inputDir, outDir, config }) {
   const target = config.targetPeakDbfs ?? DEFAULT_TARGET_DBFS;
+  for (const stem of config.stems) {
+    if (SONGS.has(stem.song) && stem.bpm !== SONG_BPM[stem.song])
+      throw new Error(
+        `${stem.id}: song ${stem.song} is pinned to ${SONG_BPM[stem.song]} bpm but config says ${stem.bpm} bpm`,
+      );
+  }
   const results = [];
   for (const stem of config.stems) {
     const path = join(inputDir, stem.file);
