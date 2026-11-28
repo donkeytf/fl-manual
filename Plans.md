@@ -67,7 +67,7 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 
 | Task | Content | DoD | Depends | Status |
 |------|---------|-----|---------|--------|
-| 5.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` Band splitter (Linkwitz-Riley crossovers) with solo and mute per band | Test: the summed bands' magnitude response is flat within ±0.1 dB from 20 Hz to 20 kHz | 2.5 | cc:TODO |
+| 5.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` Band splitter (Linkwitz-Riley crossovers) with solo and mute per band | Test: the summed bands' magnitude response is flat within ±0.1 dB from 20 Hz to 20 kHz | 2.5 | cc:done [6995424] |
 | 5.2 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Multiband compression concept lesson | Same DoD as 3.1, applied to this lesson | 5.1, 3.3 | cc:TODO |
 | 5.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Maximus tool guide: concepts mapped to Maximus controls, sourced from the Image-Line manual, `pluginVersion: FL 26.1.3` | Every control in the manual's Maximus control list is covered; `sources` filled in; owner sets `verifiedInFL` | 5.2 | cc:TODO |
 
