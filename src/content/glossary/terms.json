@@ -390,5 +390,162 @@
     "short": "A valve (tube) compressor whose gain changes by shifting the valve's bias, so the squeeze grows gradually as the signal gets louder. Typically slow and smooth.",
     "seeAlso": ["vca-compressor", "fet-compressor", "opto-compressor"],
     "lesson": "/concepts/compression/"
+  },
+  {
+    "id": "oscillator",
+    "term": "Oscillator",
+    "short": "The part of a synth that makes the raw, repeating tone. Its waveform sets the basic colour of the sound before anything else shapes it.",
+    "seeAlso": ["waveform", "harmonic", "wavetable"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "waveform",
+    "term": "Waveform",
+    "short": "The shape of one cycle of a repeating sound wave, such as sine, triangle, square or saw. The shape decides which harmonics the sound contains.",
+    "seeAlso": ["oscillator", "harmonic"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "harmonic",
+    "term": "Harmonic",
+    "short": "A sine wave at a whole-number multiple of a note's lowest frequency (2×, 3×, 4× and so on). A sound's mix of harmonics is most of what makes it sound bright, hollow or soft.",
+    "long": "The first harmonic is the fundamental itself. A saw wave has every harmonic, the k-th at 1/k of the fundamental's level; a square has only the odd ones at 1/k; a triangle has only the odd ones too, but they fall off much faster (1/k²).",
+    "seeAlso": ["fundamental", "waveform", "fourier-series"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "fundamental",
+    "term": "Fundamental",
+    "short": "The lowest frequency in a pitched sound, the one you hear as the note. The other harmonics sit at whole-number multiples of it.",
+    "seeAlso": ["harmonic"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "fourier-series",
+    "term": "Fourier series",
+    "short": "The idea that any repeating wave can be built by adding sine waves at whole-number multiples of its frequency, each with its own level and phase.",
+    "seeAlso": ["harmonic", "waveform"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "nyquist-frequency",
+    "term": "Nyquist frequency",
+    "short": "Half the sample rate: the highest frequency a digital signal can hold. At 44.1 kHz it is 22.05 kHz.",
+    "seeAlso": ["aliasing"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "aliasing",
+    "term": "Aliasing",
+    "short": "What happens when a digital system is asked to make a frequency above the Nyquist frequency: it folds back down and comes out as a lower, unrelated frequency, which sounds harsh and out of tune.",
+    "long": "Oscillators avoid it by being band-limited: they leave out every harmonic that would land above the Nyquist frequency for the note being played.",
+    "seeAlso": ["nyquist-frequency", "harmonic"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "cent",
+    "term": "Cent",
+    "short": "One hundredth of a semitone; 1200 cents make an octave. Two tones a few cents apart are heard as one note that slowly beats, not as two different notes.",
+    "seeAlso": ["semitone", "detune", "octave"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "semitone",
+    "term": "Semitone",
+    "short": "The smallest step on a piano keyboard, from one key to the very next. Twelve semitones make an octave, and each one multiplies the frequency by about 1.0595 (the twelfth root of 2).",
+    "seeAlso": ["cent", "octave"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "detune",
+    "term": "Detune",
+    "short": "Shifting a sound's pitch slightly away from the note, usually by a few cents. Two slightly detuned copies of a tone drift in and out of phase, which you hear as beating or as a thicker sound.",
+    "seeAlso": ["cent", "unison"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "unison",
+    "term": "Unison",
+    "short": "In a synth: several copies of the same oscillator played for every note, each slightly detuned and often panned apart, to make the sound wider and thicker.",
+    "seeAlso": ["detune", "cent"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "wavetable",
+    "term": "Wavetable",
+    "short": "A set of single-cycle waveforms (frames) stored in order. A wavetable oscillator plays one position in the table, and moving the position morphs the sound from one frame to the next.",
+    "seeAlso": ["oscillator", "waveform"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "cutoff-frequency",
+    "term": "Cutoff frequency",
+    "short": "The frequency where a filter starts to act. On a low-pass filter, harmonics above the cutoff are turned down more and more the higher they are.",
+    "seeAlso": ["low-pass-filter", "resonance", "keytracking"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "resonance",
+    "term": "Resonance",
+    "short": "A boost a filter adds right around its cutoff frequency. A little makes the filter more noticeable; a lot makes it ring or whistle at the cutoff.",
+    "seeAlso": ["cutoff-frequency", "q-factor"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "keytracking",
+    "term": "Keytracking",
+    "short": "Making a setting follow the note you play. With filter keytracking, the cutoff rises as you play higher, so high and low notes keep a similar brightness.",
+    "seeAlso": ["cutoff-frequency"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "envelope",
+    "term": "Envelope",
+    "short": "In a synth: a shape that moves a setting over time every time a note is played, such as the note's volume or the filter's cutoff.",
+    "seeAlso": ["adsr", "modulation"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "adsr",
+    "term": "ADSR",
+    "short": "The four stages of a classic envelope: Attack (time to rise to full level), Decay (time to fall to the sustain level), Sustain (the level held while the key is down) and Release (time to fade out after the key is let go).",
+    "long": "Attack, decay and release are times; sustain is a level. They are not the same thing as a compressor's attack and release, which set how fast the compressor reacts.",
+    "seeAlso": ["envelope", "modulation"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "lfo",
+    "term": "LFO",
+    "short": "Low-frequency oscillator: an oscillator too slow to hear as a pitch (usually below about 20 Hz), used to move another setting up and down, such as pitch (vibrato), volume (tremolo) or filter cutoff.",
+    "seeAlso": ["modulation", "tempo-sync"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "modulation",
+    "term": "Modulation",
+    "short": "Using one signal, such as an envelope, an LFO or velocity, to change a setting automatically over time instead of turning the knob by hand.",
+    "seeAlso": ["lfo", "envelope"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "tempo-sync",
+    "term": "Tempo sync",
+    "short": "Setting a time-based control in note lengths (1/4, 1/8, dotted, triplet) instead of hertz or milliseconds, so it follows the song's tempo. One cycle lasts 60 / bpm × the note length in beats.",
+    "seeAlso": ["lfo"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "polyphony",
+    "term": "Polyphony",
+    "short": "How many notes a synth can play at the same time. Each note needs its own voice: its own oscillators, filter and envelopes.",
+    "seeAlso": ["voice-stealing"],
+    "lesson": "/concepts/synthesis/"
+  },
+  {
+    "id": "voice-stealing",
+    "term": "Voice stealing",
+    "short": "What a synth does when you play more notes than it has voices: it cuts off one of the sounding notes (often the oldest) to free a voice for the new one.",
+    "seeAlso": ["polyphony"],
+    "lesson": "/concepts/synthesis/"
   }
 ]

@@ -1,0 +1,237 @@
+---
+title: Synthesis from scratch
+description: How a subtractive synth works, one control at a time (oscillators and harmonics, pitch and detune, unison, wavetables, the filter, envelopes, LFOs), with a live synth you can play in the browser.
+type: concept
+whyItMatters: Subtractive and wavetable synths, including Serum 2 and Vital, are built from the same handful of parts. Once you can hear what an oscillator, a filter, an envelope and an LFO each do on their own, a crowded synth panel becomes a set of familiar controls, and you can build a sound on purpose instead of scrolling presets.
+demos:
+  - synth-oscillators
+  - synth-pitch
+  - synth-unison
+  - synth-wavetables
+  - synth-filter
+  - synth-envelopes
+  - synth-lfo
+  - synth-playground
+glossary:
+  - oscillator
+  - waveform
+  - harmonic
+  - fundamental
+  - fourier-series
+  - nyquist-frequency
+  - aliasing
+  - semitone
+  - cent
+  - octave
+  - detune
+  - unison
+  - wavetable
+  - low-pass-filter
+  - cutoff-frequency
+  - resonance
+  - q-factor
+  - keytracking
+  - envelope
+  - adsr
+  - lfo
+  - modulation
+  - tempo-sync
+  - polyphony
+  - voice-stealing
+  - limiter
+  - dbfs
+---
+
+import Term from '../../../components/Term.astro';
+import SynthDemo from '../../../components/synth/SynthDemo.tsx';
+
+A synth makes a sound in three steps: an **oscillator** makes a bright, buzzy tone, a **filter** carves some of it away, and **envelopes** and **LFOs** move things over time so the note has a shape. This lesson takes one control at a time. Every section has its own small synth with only that section's controls, and a "try this". The last section has everything.
+
+**How the demos work.** Nothing plays until you press **Start audio** or play a key. Play with the mouse or a finger on the on-screen keys, or click the keyboard (or Tab to it) and use your computer keys: <kbd>A</kbd> to <kbd>K</kbd> are the white keys, the row above them the black keys, and <kbd>Z</kbd> / <kbd>X</kbd> change the octave. The computer keys only play while the keyboard has focus, so the page's shortcuts keep working everywhere else; <kbd>Esc</kbd> lets go. All demos share one synth, so playing in one demo takes it over from another. The sound goes through a safety <Term id="limiter">limiter</Term> at −1 <Term id="dbfs">dBFS</Term> and a master volume that starts at −12 dB. This is a generic teaching synth built for this page, not an emulation of any plugin.
+
+## 1. Oscillators and waveforms: a note is a stack of harmonics
+
+The <Term id="oscillator">oscillator</Term> is where the sound starts. It repeats one shape, its <Term id="waveform">waveform</Term>, hundreds of times a second. How often it repeats is the pitch. The shape is the tone colour.
+
+Why do shapes sound different? Any repeating wave is a stack of sine waves at 1×, 2×, 3×, 4×… the note's frequency. These are its <Term id="harmonic">harmonics</Term>, and the lowest one, the <Term id="fundamental">fundamental</Term>, is the note you hear. A sine is the fundamental alone. A saw has every harmonic, each one quieter (the 2nd at 1/2, the 3rd at 1/3…), which is why it sounds bright and buzzy. A square has only the odd harmonics, which makes it hollow. A triangle has only the odd ones too, but they fade much faster, so it sits between a sine and a square.
+
+<SynthDemo section="oscillators" client:visible />
+
+The top plot is two cycles of the wave. The bottom plot is its harmonics: each bar is one harmonic of the note A2, placed by frequency (left to right) and level (up and down, in dB).
+
+:::tip[Try this]
+Pick **Saw** and drag **Harmonics kept** all the way down to 1: you hear a pure sine, because only the fundamental is left. Now raise it one step at a time to 2, 3, 5, 10 and listen to the tone get brighter as each harmonic arrives. Then switch to **Square** and watch every other bar disappear: no even harmonics.
+:::
+
+<details>
+<summary>Deep dive: the Fourier series and why oscillators are "band-limited"</summary>
+
+The idea that any repeating wave is a sum of sines at whole-number multiples of its frequency is the <Term id="fourier-series">Fourier series</Term>. For a wave with frequency f, harmonic k is a sine at k·f with its own level b_k. The three classic shapes have simple recipes:
+
+```text
+saw:      b_k = (2/π) · (−1)^(k+1) / k      every k
+square:   b_k = 4 / (π·k)                   odd k only
+triangle: b_k = (8/π²) · (−1)^((k−1)/2) / k²   odd k only
+```
+
+The demo builds every waveform exactly like this: it adds up the harmonics and hands them to the browser's oscillator as a custom wave. Moving **Harmonics kept** just stops the sum early.
+
+There is a catch. Digital audio can only hold frequencies below half the sample rate, the <Term id="nyquist-frequency">Nyquist frequency</Term> (22.05 kHz at 44.1 kHz). A perfect saw has harmonics forever, so on a high note many of them would land above Nyquist. They do not disappear: they fold back down as <Term id="aliasing">aliasing</Term>, unrelated tones that sound harsh and out of tune. So the synth only adds the harmonics that fit below Nyquist for the note being played (with some room for pitch changes), and the lesson's tests check that no harmonic is ever left above it. That is what "band-limited oscillator" means.
+
+</details>
+
+## 2. Pitch and detune: semitones, octaves and cents
+
+A note's pitch is a frequency. This page uses the MIDI standard: note 69 is A4 at 440 Hz. Every <Term id="semitone">semitone</Term> up multiplies the frequency by the twelfth root of 2 (about 1.0595), so twelve semitones, an <Term id="octave">octave</Term>, exactly double it. Smaller steps are measured in <Term id="cent">cents</Term>: 100 cents make a semitone.
+
+Synths usually give you three pitch controls: octave, semitones (coarse) and fine (cents). Shifting a sound a few cents away from the note is called <Term id="detune">detune</Term>. On its own, a few cents is hard to hear. Against another tone, it is what makes a sound thicker, as the next section shows.
+
+<SynthDemo section="pitch" client:visible />
+
+The readout shows which note and frequency each key you hold really plays, after the octave, semitone and fine settings.
+
+:::tip[Try this]
+Hold <kbd>H</kbd> (A3, 220 Hz) and set **Octave** to +1: the readout doubles to 440 Hz, and you hear the same note, higher. Now set **Semitones** to +7 instead: that is a fifth, about 1.5 times the frequency (329.6 Hz from A3). Finally set **Fine** to +50 cents: the note sits halfway between two keys and sounds out of tune against the rest of the keyboard.
+:::
+
+## 3. Unison: many detuned copies make one wide note
+
+<Term id="unison">Unison</Term> plays several copies of the oscillator for every
+note. Each copy is detuned by a different number of cents and panned to a
+different place. Because their frequencies differ slightly, the copies drift in
+and out of phase. You hear that drift as movement and width: the classic
+"supersaw" sound is a saw with many unison copies.
+
+Here the detune amount is the total spread from the lowest to the highest copy, spread evenly and symmetrically around the note, so the average pitch stays in tune. The stereo width spreads the copies from left to right in the same order. To keep the level about the same, each copy is turned down by 1/√(number of copies).
+
+<SynthDemo section="unison" client:visible />
+
+The plot shows each copy as a dot: left to right is its pan, up and down its detune in cents.
+
+:::tip[Try this]
+Set **Unison voices** to 1 and play a chord: plain. Now set it to 7 and play the same chord: much wider. Then drag **Unison detune** slowly from 0 up to 100 cents. At 0 the copies line up and you hear one tone; at a few cents it shimmers; past about 50 cents it starts to sound out of tune. Use headphones and move **Stereo width** to hear the sound spread out.
+:::
+
+## 4. Wavetables: moving between waveforms
+
+A <Term id="wavetable">wavetable</Term> is a list of single-cycle waveforms, called frames, stored in order. A wavetable oscillator plays one position in that list, and moving the position morphs the tone from one frame into the next. Turn the position while a note plays, by hand or with an envelope or LFO, and the timbre moves.
+
+This demo has two small tables: **Basic shapes** goes sine → triangle → square → saw, and **Pulse width** goes from a square (a pulse that is high half the time) to a thin pulse that is high only 5 % of the time. Between two frames, the synth blends their harmonics, which gives exactly the same result as crossfading the two waveforms.
+
+<SynthDemo section="wavetables" client:visible />
+
+:::tip[Try this]
+Hold a low note and slowly drag **Wavetable position** from 0 to 100 %. Watch the plots: harmonics appear as the sine turns into a triangle, the even ones arrive only at the end, with the saw. Then switch to **Pulse width** and do the same: the sound gets thinner and more nasal as the pulse narrows, and even harmonics appear that a square does not have.
+:::
+
+<details>
+<summary>Deep dive: how the morph is computed</summary>
+
+Each frame is stored as its list of harmonic levels. For a position p between 0 and 1 in a table of N frames, the synth finds the two neighbouring frames, i = ⌊p·(N − 1)⌋ and i + 1, and the fraction f between them. Each harmonic becomes (1 − f) · frame*i + f · frame*(i+1). Because a waveform is just the sum of its harmonics, blending the harmonics is the same as blending the waveforms; the tests check this sample by sample. The pulse frames use the pulse-wave series a_k = (4 / (k·π)) · sin(k·π·d) for a pulse that is high for a fraction d of each cycle.
+
+In this demo, moving the slider rebuilds the wave in steps (the browser's oscillator needs a whole new wave each time), so very fast moves can sound slightly stepped. The idea is the same.
+
+</details>
+
+## 5. The filter: cutoff, resonance and keytracking
+
+The oscillator gives you lots of harmonics; the filter takes some away. That is why this style is called subtractive synthesis. The most common filter in a synth is a <Term id="low-pass-filter">low-pass filter</Term>: it lets the low frequencies through and turns down everything above its <Term id="cutoff-frequency">cutoff frequency</Term>. Lower the cutoff and the sound gets darker and softer.
+
+<Term id="resonance">Resonance</Term> boosts the frequencies right around the
+cutoff. A little makes the filter's movement easier to hear; a lot makes it ring
+or whistle at the cutoff. It is the same idea as an EQ's
+<Term id="q-factor">Q</Term>: a narrow, tall peak.
+
+<Term id="keytracking">Keytracking</Term> makes the cutoff follow the note you
+play. Without it, the same cutoff that sounds right on a bass note makes high
+notes dull, because their harmonics are all further up. At 100 % keytracking the
+cutoff moves up one octave for every octave you play (measured from middle C,
+MIDI 60), so every note keeps the same brightness.
+
+<SynthDemo section="filter" client:visible />
+
+The grey bars are the oscillator's harmonics, the blue line is the filter's response, and the orange bars are what is left after the filter. The plot shows the note A2 with the filter standing still (no envelope or LFO).
+
+:::tip[Try this]
+Sweep **Cutoff** from 20 kHz down to about 200 Hz while holding a note, and watch the orange bars drop from the right. Set **Resonance** to about 70 % and sweep again: you hear a whistle that follows the cutoff. Now play a low C and a high C with **Keytracking** at 0 %: the high note sounds muffled. Set it to 100 % and play both again: they sound equally bright.
+:::
+
+<details>
+<summary>Deep dive: the numbers behind the filter</summary>
+
+The synth uses the browser's built-in low-pass filter, which follows Robert Bristow-Johnson's "Audio EQ Cookbook" formulas: a 2-pole filter (−12 dB per octave far above the cutoff). Resonance 0 % is a Q of 1/√2 (about 0.707), the flattest response with no peak. 100 % is a Q of 12, which boosts the cutoff by about 21.6 dB, and the steps in between are spaced evenly on a log scale. The filter's level at the cutoff equals Q, and the tests check that against an independent calculation of the formula.
+
+With keytracking k (0 to 1) and played note n, the cutoff is `cutoff × 2^(k · (n − 60) / 12)`. The filter envelope and the LFO (next sections) then move it by a number of octaves: `× 2^(amount × envelope + LFO)`.
+
+</details>
+
+## 6. Envelopes: giving each note a shape over time
+
+An <Term id="envelope">envelope</Term> moves a setting over time each time you press a key. The classic shape has four stages, <Term id="adsr">ADSR</Term>:
+
+- **Attack:** the time to rise from silence to full level when you press the key.
+- **Decay:** the time to fall from full level to the sustain level.
+- **Sustain:** the level held for as long as you keep the key down. This one is a level, not a time.
+- **Release:** the time to fade to silence after you let go.
+
+The **amp envelope** shapes the volume of every note. A short attack and no sustain gives a pluck; a slow attack gives a pad that swells in. The **filter envelope** moves the filter's cutoff. Its **amount** says how far, in octaves, the cutoff moves at the envelope's peak. A fast filter envelope with a positive amount is the classic "pew" of a synth bass: the note starts bright and quickly closes down.
+
+Two details that matter when you play fast. If you let go during the attack or decay, the release starts from wherever the level is at that moment, not from the sustain level. And if you press a key again while it is still releasing, the attack starts from the current level instead of jumping back to silence, so there is no click.
+
+<SynthDemo section="envelopes" client:visible />
+
+The plot shows both envelopes for a key held half a second past the end of the decay, then released: orange for the amp envelope, blue for the filter envelope.
+
+:::tip[Try this]
+Make a pluck: amp **Attack** 1 ms, **Decay** 300 ms, **Sustain** 0 %, **Release** 200 ms. Now make a pad: amp **Attack** 1.5 s, **Sustain** 100 %, **Release** 2 s, and hold a chord. Then go back to the default and set **Filter envelope amount** to 0: the "pew" is gone. Finally switch **Envelope curves** between Linear and Exponential with a slow decay and listen to how the fade changes.
+:::
+
+<details>
+<summary>Deep dive: linear and exponential segments</summary>
+
+A linear segment moves at a constant rate. An exponential segment here follows `(1 − e^(−5x)) / (1 − e^(−5))` as it goes from start (x = 0) to end (x = 1): it moves fast at first and slows down, like a capacitor charging, and lands exactly on the target at the end of the stage. Our ears judge loudness roughly on a log scale, so exponential decays and releases usually sound more natural than linear ones. The synth computes the curve in a tested function and schedules it on the browser's gain and filter controls; the tests check the exact level at every stage boundary, the release from the current level, and the retrigger without a jump.
+
+</details>
+
+## 7. LFOs and modulation: movement on repeat
+
+<Term id="modulation">Modulation</Term> means letting something else turn a knob
+for you. An envelope is one kind. An <Term id="lfo">LFO</Term> (low-frequency
+oscillator) is another: an oscillator too slow to hear as a pitch, used to move
+a setting up and down over and over. The same LFO gives different effects
+depending on where you send it:
+
+- **Pitch:** vibrato (here up to ±1 semitone).
+- **Filter cutoff:** a wah or wobble (here up to ±4 octaves).
+- **Volume:** tremolo.
+
+The LFO's shape matters as much as its speed. A sine moves smoothly, a triangle moves at a steady speed, a saw rises and then drops, and a square jumps between two values.
+
+The rate can be free (in hertz) or <Term id="tempo-sync">synced to the tempo</Term> as a note length. A synced cycle lasts 60 / bpm × the note length in beats. At 140 bpm, a 1/4 note is 60 / 140 ≈ 0.429 s and a 1/8 note is half that, about 0.214 s. Dotted notes are 1.5 times longer and triplets 2/3 as long.
+
+<SynthDemo section="lfo" client:visible />
+
+The plot shows two cycles of the LFO and how long they take.
+
+:::tip[Try this]
+Hold a note and set **LFO target** to Pitch, **LFO depth** about 15 %, **LFO rate** about 5 Hz: a natural vibrato. Push the depth up and it becomes a siren. Now set the target to Filter cutoff, tick **Sync LFO to tempo** and choose 1/8: a wobble at 140 bpm, the tempo of Song A. Try 1/8T and 1/4. to hear triplet and dotted rhythms, and switch the shape to Square for a choppy gate.
+:::
+
+<details>
+<summary>Deep dive: how the LFO is wired</summary>
+
+The LFO is a single slow oscillator shared by all notes, running freely (it does not restart with each note). Its output goes through three depth controls: one into every oscillator's pitch offset in cents, one into every filter's cutoff offset in cents (1200 cents = 1 octave), and one into the output volume. Only the chosen target's depth is non-zero. The tests check that a synced period equals 60 / bpm × the division at several tempos, and that the LFO shapes match the browser oscillator's shapes.
+
+</details>
+
+## 8. Playground: everything at once
+
+Here are all the controls together. Two more appear only here. **Polyphony** is how many notes can sound at once. Each note needs a voice: its own oscillators, filter and envelopes. When you play more notes than there are voices, the synth has to cut one off. This is called <Term id="voice-stealing">voice stealing</Term>, and this synth picks in this order: a voice already playing the same note, then a free voice, then the voice whose release started longest ago, then the oldest held note. **Synth level** is the synth's own output before the safety limiter and master volume.
+
+<SynthDemo section="playground" client:visible />
+
+:::tip[Try this]
+Rebuild three classic sounds from scratch. **Supersaw lead:** saw, 7 unison voices, 30 cents of detune, full width, cutoff around 5 kHz. **Pluck bass:** square, octave −1, cutoff 300 Hz, resonance 30 %, filter envelope amount +3 octaves with a 200 ms decay and 0 % sustain. **Wobble:** saw, cutoff 400 Hz, LFO on the filter, synced at 1/8, depth 50 %. Then set **Polyphony** to 1 and play a chord to hear voice stealing: only the last note sounds.
+:::
+
+Once these controls feel familiar, the tool guides show where each one lives in the synths you own: [Vital](../../tool-guides/vital/) and [Serum 2](../../tool-guides/serum-2/).

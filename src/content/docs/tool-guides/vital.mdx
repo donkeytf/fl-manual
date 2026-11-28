@@ -1,0 +1,87 @@
+---
+title: Vital
+description: Skeleton guide mapping the synthesis lesson onto Vital. No control locations are filled in yet, because Vital has no official manual to source them from.
+type: tool-guide
+whyItMatters: Vital is a free wavetable synth with the same building blocks as the synthesis lesson (oscillators, wavetables, unison, filters, envelopes and LFOs). Knowing which concepts to look for means you can build a sound in it on purpose instead of scrolling presets.
+pluginName: Vital
+pluginVersion: 'Vital: unknown'
+sources:
+  - title: Vital - Spectral Warping Wavetable Synth (vendor product page; feature text only, no manual)
+    url: https://vital.audio/
+  - title: mtytel/vital source repository (first-party; its README links no manual)
+    url: https://github.com/mtytel/vital
+verifiedInFL: false
+concepts:
+  - synthesis
+glossary:
+  - oscillator
+  - wavetable
+  - unison
+  - detune
+  - cutoff-frequency
+  - resonance
+  - keytracking
+  - envelope
+  - adsr
+  - lfo
+  - modulation
+  - tempo-sync
+  - polyphony
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[Control locations pending sourcing]
+**This page does not yet say where any control is in Vital.** No official Vital manual was found, so none of the control names, panels or tabs below have been checked against a first-party source or in FL Studio. Every "Location in Vital" cell reads "pending" on purpose. Nothing here should be read as describing Vital's interface.
+:::
+
+## What this guide is for
+
+The [synthesis lesson](../../concepts/synthesis/) explains the ideas: <Term id="oscillator">oscillators</Term>, <Term id="wavetable">wavetables</Term>, <Term id="unison">unison</Term> and <Term id="detune">detune</Term>, the filter's <Term id="cutoff-frequency">cutoff</Term>, <Term id="resonance">resonance</Term> and <Term id="keytracking">keytracking</Term>, <Term id="adsr">ADSR</Term> <Term id="envelope">envelopes</Term>, <Term id="lfo">LFOs</Term> and <Term id="tempo-sync">tempo sync</Term>, <Term id="modulation">modulation</Term> and <Term id="polyphony">polyphony</Term>. This guide's job is to point from each idea to the control in Vital that does it, without re-explaining the idea. That second half is not done yet. The [Serum 2 guide](../serum-2/) maps the same list of concepts.
+
+## What is known and what is not
+
+| Fact                                     | Status                        | Source                                                                                                                                                                                    |
+| ---------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Owner's Vital version                    | **Unknown**                   | Project spec: "version rarely matters"                                                                                                                                                    |
+| Version shown by the vendor              | **None found**                | The [product page](https://vital.audio/) and the [source repository](https://github.com/mtytel/vital) state no version                                                                    |
+| Official manual                          | **None found**                | No manual link on the [product page](https://vital.audio/); a `/manual` page on that site returned "not found". Forum users also say there is none (user statements, not the developer's) |
+| Community manuals                        | Exist, **not used here**      | They are not first-party, so this guide does not cite them                                                                                                                                |
+| Control names, panels, tabs and settings | **Unknown**                   | Pending sourcing                                                                                                                                                                          |
+| The features the vendor describes        | Feature text only (see below) | [vital.audio](https://vital.audio/)                                                                                                                                                       |
+
+Unknown means unknown: until a first-party source turns up, filling this table needs the owner to check each control in Vital (inside FL Studio) and record what they see.
+
+## Concept map
+
+One row per concept in the synthesis lesson. "What the vendor says" quotes the product page's feature text where it touches the concept; that text names features, not where their controls are.
+
+| Concept                         | Explained in the lesson                                                                           | Location in Vital                        | What the vendor says                                                                                                                                                                                    | Source                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Oscillators and waveform choice | [Section 1](../../concepts/synthesis/#1-oscillators-and-waveforms-a-note-is-a-stack-of-harmonics) | pending: source from the official manual | "Generate clean sounds using Vital's oscillators that have an extremely low noise floor". No control names or oscillator count given.                                                                   | [vital.audio](https://vital.audio/) |
+| Wavetable position              | [Section 4](../../concepts/synthesis/#4-wavetables-moving-between-waveforms)                      | pending: source from the official manual | "Create wavetables from scratch using the built-in wavetable editor"; "Spectral warping acts on a waveform's harmonics and can create drastically different shapes". The position control is not named. | [vital.audio](https://vital.audio/) |
+| Octave                          | [Section 2](../../concepts/synthesis/#2-pitch-and-detune-semitones-octaves-and-cents)             | pending: source from the official manual | Nothing found. (The page says "Vital loads .tun, .scl, and .kbd files so you can play microtonally", which is about tuning systems, not transposition.)                                                 | [vital.audio](https://vital.audio/) |
+| Semitones (coarse tune)         | [Section 2](../../concepts/synthesis/#2-pitch-and-detune-semitones-octaves-and-cents)             | pending: source from the official manual | Nothing found.                                                                                                                                                                                          |                                     |
+| Fine tune (cents)               | [Section 2](../../concepts/synthesis/#2-pitch-and-detune-semitones-octaves-and-cents)             | pending: source from the official manual | Nothing found.                                                                                                                                                                                          |                                     |
+| Unison voices                   | [Section 3](../../concepts/synthesis/#3-unison-many-detuned-copies-make-one-wide-note)            | pending: source from the official manual | Listed as "Efficient unison": "There are some clever SSE optimizations to keep the oscillators easy on your CPU". No control names given.                                                               | [vital.audio](https://vital.audio/) |
+| Unison detune                   | [Section 3](../../concepts/synthesis/#3-unison-many-detuned-copies-make-one-wide-note)            | pending: source from the official manual | Nothing found.                                                                                                                                                                                          |                                     |
+| Unison stereo width             | [Section 3](../../concepts/synthesis/#3-unison-many-detuned-copies-make-one-wide-note)            | pending: source from the official manual | Nothing found.                                                                                                                                                                                          |                                     |
+| Filter type (low-pass)          | [Section 5](../../concepts/synthesis/#5-the-filter-cutoff-resonance-and-keytracking)              | pending: source from the official manual | "See what's happening behind the scenes with animated controls, filter responses, waveforms". No filter types named.                                                                                    | [vital.audio](https://vital.audio/) |
+| Filter cutoff                   | [Section 5](../../concepts/synthesis/#5-the-filter-cutoff-resonance-and-keytracking)              | pending: source from the official manual | Nothing found.                                                                                                                                                                                          |                                     |
+| Filter resonance                | [Section 5](../../concepts/synthesis/#5-the-filter-cutoff-resonance-and-keytracking)              | pending: source from the official manual | Nothing found.                                                                                                                                                                                          |                                     |
+| Filter keytracking              | [Section 5](../../concepts/synthesis/#5-the-filter-cutoff-resonance-and-keytracking)              | pending: source from the official manual | Nothing found for the filter. The page mentions a "keytracked LFO setting" ("Easily create keytracked basses"), which is an LFO feature, not filter keytracking.                                        | [vital.audio](https://vital.audio/) |
+| Amp envelope (ADSR)             | [Section 6](../../concepts/synthesis/#6-envelopes-giving-each-note-a-shape-over-time)             | pending: source from the official manual | "Modulate your sound with custom LFO shapes, snappy envelopes and randomized sources like perlin noise." Which envelope shapes the volume, and its controls, are not described.                         | [vital.audio](https://vital.audio/) |
+| Filter envelope and amount      | [Section 6](../../concepts/synthesis/#6-envelopes-giving-each-note-a-shape-over-time)             | pending: source from the official manual | Nothing found beyond the "snappy envelopes" line above.                                                                                                                                                 |                                     |
+| Envelope curve shape            | [Section 6](../../concepts/synthesis/#6-envelopes-giving-each-note-a-shape-over-time)             | pending: source from the official manual | Nothing found.                                                                                                                                                                                          |                                     |
+| LFO shape                       | [Section 7](../../concepts/synthesis/#7-lfos-and-modulation-movement-on-repeat)                   | pending: source from the official manual | "custom LFO shapes" (same line as above). How shapes are chosen or drawn is not described.                                                                                                              | [vital.audio](https://vital.audio/) |
+| LFO rate and tempo sync         | [Section 7](../../concepts/synthesis/#7-lfos-and-modulation-movement-on-repeat)                   | pending: source from the official manual | Nothing found about rate or tempo sync.                                                                                                                                                                 |                                     |
+| Modulation routing              | [Section 7](../../concepts/synthesis/#7-lfos-and-modulation-movement-on-repeat)                   | pending: source from the official manual | "Modulate Vital's controls with a fast, drag and drop workflow"; "Vital gives you a preview of the modulation before committing". This names a method, not where the sources and targets are.           | [vital.audio](https://vital.audio/) |
+| Polyphony and voice stealing    | [Section 8](../../concepts/synthesis/#8-playground-everything-at-once)                            | pending: source from the official manual | Nothing found.                                                                                                                                                                                          |                                     |
+
+## Research pass needed
+
+To fill the "Location in Vital" column:
+
+1. Look again for a first-party source (a manual, help pages, or in-plugin documentation from the developer).
+2. If there is none, the owner opens Vital in FL Studio 26.1.3, finds each control, and writes down its name and where it is, noting the Vital version shown in the plugin. Each filled cell then cites "checked in Vital &lt;version&gt; by the owner" instead of a manual.
+3. Set `verifiedInFL: true` only after that check.

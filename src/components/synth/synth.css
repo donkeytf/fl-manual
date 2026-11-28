@@ -1,0 +1,140 @@
+.synth-demo {
+  border: 1px solid var(--sl-color-gray-5, #ccc);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  background: var(--sl-color-bg-nav, #f7f7f7);
+  color: var(--sl-color-text, #222);
+  font-size: 0.875rem;
+}
+.synth-bar,
+.synth-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+.synth-bar button,
+.synth-octave button {
+  font: inherit;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--sl-color-gray-4, #999);
+  border-radius: 0.3rem;
+  background: var(--sl-color-bg, #fff);
+  color: inherit;
+  cursor: pointer;
+}
+.synth-start {
+  font-weight: 600;
+}
+.synth-status {
+  margin: 0.4rem 0;
+  color: var(--sl-color-gray-2, #555);
+}
+.synth-select select {
+  font: inherit;
+  padding: 0.2rem 0.3rem;
+}
+.synth-check {
+  flex-direction: row;
+  gap: 0.3rem;
+}
+.synth-env {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--sl-color-gray-5, #ccc);
+  border-radius: 0.3rem;
+  padding: 0.2rem 0.4rem;
+  margin: 0.25rem 0;
+}
+.synth-env legend {
+  font-weight: 600;
+  padding: 0 0.3rem;
+}
+.synth-plots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0.5rem 0;
+}
+.synth-plot {
+  margin: 0;
+  flex: 1 1 280px;
+  max-width: 520px;
+}
+.synth-plot canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--sl-color-gray-5, #ccc);
+  border-radius: 0.25rem;
+  background: var(--sl-color-bg, #fff);
+}
+.synth-plot figcaption {
+  font-size: 0.75rem;
+  color: var(--sl-color-gray-3, #777);
+}
+.synth-pitch ul {
+  margin: 0.25rem 0;
+  padding-left: 1.2rem;
+}
+.synth-octave {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+.synth-keyboard {
+  position: relative;
+  height: 7.5rem;
+  max-width: 720px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 0.3rem;
+  outline-offset: 3px;
+}
+.synth-keyboard:focus-visible,
+.synth-keyboard:focus {
+  outline: 2px solid var(--sl-color-accent, #7a3cff);
+}
+.synth-key {
+  position: absolute;
+  top: 0;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+.synth-key.white {
+  height: 100%;
+  border: 1px solid var(--sl-color-gray-4, #999);
+  border-radius: 0 0 0.25rem 0.25rem;
+  background: #fff;
+  z-index: 1;
+}
+.synth-key.black {
+  height: 62%;
+  border-radius: 0 0 0.2rem 0.2rem;
+  background: #222;
+  z-index: 2;
+}
+.synth-key.active.white {
+  background: #f6c79f;
+}
+.synth-key.active.black {
+  background: #e5833a;
+}
+.synth-key-label {
+  position: absolute;
+  bottom: 0.25rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.65rem;
+  color: #555;
+  pointer-events: none;
+}
+.synth-help {
+  font-size: 0.75rem;
+  color: var(--sl-color-gray-3, #777);
+  margin: 0.4rem 0 0;
+}
