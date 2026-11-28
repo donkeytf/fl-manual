@@ -1,0 +1,65 @@
+.ear-game .ear-score {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: var(--sl-text-sm, 0.875rem);
+  font-variant-numeric: tabular-nums;
+}
+.ear-game .ear-question {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+}
+.ear-game .ear-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.ear-game button.ear-answer {
+  min-width: 5.5rem;
+  min-height: 2.25rem;
+}
+.ear-game button.ear-answer kbd {
+  font-size: 0.75em;
+  padding: 0 0.3rem;
+  border: 1px solid var(--eq-line);
+  border-radius: 0.2rem;
+}
+.ear-game button.ear-answer[data-state='right'] {
+  background: #2a7d2a;
+  border-color: #2a7d2a;
+  color: #fff;
+}
+.ear-game button.ear-answer[data-state='wrong'] {
+  background: #b3261e;
+  border-color: #b3261e;
+  color: #fff;
+}
+.ear-game button:focus-visible,
+.ear-game select:focus-visible {
+  outline: 2px solid var(--eq-warn);
+  outline-offset: 2px;
+}
+.ear-game .ear-feedback {
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--eq-line);
+}
+.ear-game .ear-feedback[data-correct='true'] {
+  border-left-color: #2a7d2a;
+}
+.ear-game .ear-feedback[data-correct='false'] {
+  border-left-color: #b3261e;
+}
+.ear-game .ear-feedback > * + * {
+  margin-top: 0.5rem;
+}
+.ear-transfer {
+  display: block;
+  width: 100%;
+  max-width: 16rem;
+  height: auto;
+}
+.ear-threshold {
+  stroke: var(--eq-warn);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}

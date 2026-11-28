@@ -90,7 +90,7 @@ const trickCard = z.object({
 const reference = z.object({
   type: z.literal('reference'),
   whyItMatters,
-  kind: z.enum(['glossary', 'shortcuts']),
+  kind: z.enum(['glossary', 'shortcuts', 'ear-training']),
 });
 
 /** Section index pages and the home page. */

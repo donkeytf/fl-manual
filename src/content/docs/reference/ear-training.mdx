@@ -1,0 +1,32 @@
+---
+title: Ear training
+description: Two short listening games. Name the boosted EQ band, and hear whether a stem is compressed (or by how much).
+type: reference
+whyItMatters: Knowing what an EQ boost or a bit of compression sounds like is what lets you reach for the right move without staring at a curve. A few minutes of listening a day builds that faster than any lesson.
+kind: ear-training
+---
+
+import BandGame from '../../../components/ear/BandGame.tsx';
+import CompressionGame from '../../../components/ear/CompressionGame.tsx';
+
+Two listening games that train the ears the [EQ lesson](/concepts/eq/) and the [compression lesson](/concepts/compression/) talk about. Put on headphones, press **Start game**, and keep the master volume low to begin with: audio never starts until you press the button, and everything goes through a safety limiter.
+
+How both games work:
+
+- Each round plays one stem (or a set from the same song, never from two). Press **A** or **B** to switch, as often as you like.
+- A and B are loudness-matched, so the louder one cannot win by being louder. If the badge says "Matching…", wait a moment.
+- Answer with the buttons or the number keys. You see the right answer, and a plot of what was done.
+- Difficulty is **adaptive** by default: three correct answers in a row make it harder, a miss makes it easier. You can also pin a level.
+- Score is worth more at harder levels, and a streak adds a bonus.
+
+## Which band was boosted?
+
+A peaking boost (Q about 1.4) is added in one octave band. A is the original and B is the EQ'd version. Easy levels have 3 bands and a big boost; the hardest has 10 octave bands and a +6 dB boost. If you need to learn where each band sits, see where frequencies live in the [EQ lesson](/concepts/eq/).
+
+<BandGame client:visible />
+
+## Compressed or not?
+
+The same stem plays as A and B, and one of them is compressed with random settings (harder levels use a lower ratio and a higher threshold). Pick which. Switch the game to **Which ratio?** for a harder test: A is the original, B is compressed, and you pick the ratio. Listen for the level of the loud hits against the quiet parts, and for how the sustain and the punch change. The [compression lesson](/concepts/compression/) explains what each control does.
+
+<CompressionGame client:visible />
