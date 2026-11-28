@@ -351,7 +351,11 @@ export function PitchReadout({
   const shown = notes.length > 0 ? notes : [69];
   return (
     <div class="synth-pitch" aria-live="polite">
-      {notes.length === 0 && <p>Play a key. For example, A4 (MIDI 69):</p>}
+      {/* Always rendered (hidden while keys are held) and the list has a fixed height,
+          so pressing keys never moves the keyboard. */}
+      <p class="synth-pitch-hint" data-hidden={notes.length > 0}>
+        Play a key. For example, A4 (MIDI 69):
+      </p>
       <ul>
         {shown.map((n) => {
           const sounding = n + 12 * params.octave + params.semitones;

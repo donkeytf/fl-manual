@@ -2,7 +2,8 @@ import type { JSX } from 'preact';
 import { AudioError } from '../ui/AudioError';
 import { Slider } from '../ui/Slider';
 import { LevelMeter } from '../ui/LevelMeter';
-import { formatValue } from '../ui/mapping';
+import { StableText } from '../ui/StableText';
+import { MATCH_BADGE_SIZERS, matchBadge } from '../ui/match-badge';
 import type { EqDemoState } from './useEqDemo';
 import './eq.css';
 
@@ -16,17 +17,7 @@ export interface DemoTransportProps {
   allowMatchToggle?: boolean;
 }
 
-function matchText(demo: EqDemoState): { text: string; state: string } {
-  const m = demo.match;
-  if (!demo.active || !m) return { text: 'Matched A/B: idle', state: 'idle' };
-  if (!m.enabled) return { text: 'Matching OFF: louder may win', state: 'off' };
-  if (m.matched)
-    return {
-      text: `Matched (${formatValue('db', m.gainDb)} on B)`,
-      state: 'matched',
-    };
-  return { text: 'Matching…', state: 'measuring' };
-}
+const PLAY_SIZERS = ['Loading…', 'Stop', 'Play'] as const;
 
 /**
  * Start/stop, A/B, the loudness-match indicator, master volume and the output meter. Audio
@@ -35,8 +26,8 @@ function matchText(demo: EqDemoState): { text: string; state: string } {
 export function DemoTransport(props: DemoTransportProps): JSX.Element {
   const { demo } = props;
   const showAB = props.showAB ?? true;
-  const m = matchText(demo);
   const running = demo.active && demo.playing;
+  const m = matchBadge({ running, match: demo.active ? demo.match : null });
 
   return (
     <div class="eq-transport">
@@ -48,7 +39,10 @@ export function DemoTransport(props: DemoTransportProps): JSX.Element {
           aria-pressed={running}
           onClick={() => (running ? demo.stop() : demo.start())}
         >
-          {demo.busy ? 'Loading…' : running ? 'Stop' : 'Play'}
+          <StableText
+            text={demo.busy ? 'Loading…' : running ? 'Stop' : 'Play'}
+            sizers={PLAY_SIZERS}
+          />
         </button>
         <span class="eq-source">{props.source}</span>
       </div>
@@ -70,8 +64,13 @@ export function DemoTransport(props: DemoTransportProps): JSX.Element {
               B: EQ
             </button>
           </div>
-          <span class="eq-badge" data-state={m.state} role="status">
-            {m.text}
+          <span
+            class="eq-badge"
+            data-state={m.state}
+            data-testid="matched"
+            role="status"
+          >
+            <StableText text={m.text} sizers={MATCH_BADGE_SIZERS} />
           </span>
           {props.allowMatchToggle && (
             <label class="eq-check">
@@ -107,13 +106,12 @@ export function DemoTransport(props: DemoTransportProps): JSX.Element {
         />
       </div>
       <AudioError message={demo.error} />
-      {demo.active === false && demo.playing === false && (
-        <p class="eq-note">
-          Audio starts only when you press Play, and every demo runs through a
-          safety limiter (ceiling −1 dBFS). Only one demo on the page plays at a
-          time.
-        </p>
-      )}
+      {/* Always shown: hiding it once a demo plays would shift the page. */}
+      <p class="eq-note">
+        Audio starts only when you press Play, and every demo runs through a
+        safety limiter (ceiling −1 dBFS). Only one demo on the page plays at a
+        time.
+      </p>
     </div>
   );
 }

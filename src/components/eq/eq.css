@@ -159,10 +159,13 @@
   gap: 0;
 }
 .eq-badge {
+  display: inline-block;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--eq-line) 60%, transparent);
   font-size: var(--sl-text-xs, 0.8rem);
+  text-align: center;
+  white-space: nowrap;
 }
 .eq-badge[data-state='matched'] {
   background: #2a7d2a;
@@ -172,7 +175,8 @@
   background: #b07a00;
   color: #fff;
 }
-.eq-badge[data-state='off'] {
+.eq-badge[data-state='off'],
+.eq-badge[data-state='limited'] {
   background: var(--eq-warn);
   color: #000;
 }

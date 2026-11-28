@@ -59,10 +59,18 @@ export function IrScope(props: IrScopeProps): JSX.Element {
         <strong data-testid="ir-length">
           {formatSeconds(seconds)} ({ir.length.toLocaleString('en-US')} samples)
         </strong>
-        {Number.isFinite(rt60) && (
-          <span data-testid="ir-rt60">
+        {props.showRt60 && (
+          // Kept in place (hidden) while there is no estimate, so the caption does not
+          // re-wrap and move the controls below it while you drag.
+          <span
+            class="cv-rt60"
+            data-testid={Number.isFinite(rt60) ? 'ir-rt60' : undefined}
+            data-hidden={!Number.isFinite(rt60)}
+            aria-hidden={!Number.isFinite(rt60)}
+          >
             {' '}
-            · measured RT60 about {rt60.toFixed(2)} s
+            · measured RT60 about{' '}
+            {Number.isFinite(rt60) ? rt60.toFixed(2) : '0.00'} s
           </span>
         )}
       </figcaption>

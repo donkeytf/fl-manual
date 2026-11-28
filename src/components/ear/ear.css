@@ -5,6 +5,9 @@
   font-size: var(--sl-text-sm, 0.875rem);
   font-variant-numeric: tabular-nums;
 }
+.ear-game .ear-score > span {
+  white-space: nowrap;
+}
 .ear-game .ear-question {
   margin: 0 0 0.35rem;
   font-weight: 600;
@@ -62,4 +65,10 @@
   stroke: var(--eq-warn);
   stroke-width: 1;
   stroke-dasharray: 3 3;
+}
+/* The round description replaces the "press Start" hint and changes every round: reserve
+   two lines so a longer description does not change the row height. */
+.ear-game .eq-source {
+  flex: 1 1 18rem;
+  min-height: 2lh;
 }

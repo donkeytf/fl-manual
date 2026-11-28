@@ -88,16 +88,33 @@
   margin: 0.4rem 0;
 }
 .cmp-badge {
+  display: inline-block;
   padding: 0.1rem 0.55rem;
   border-radius: 999px;
   background: var(--sl-color-gray-6, #eee);
   font-size: 0.8rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.cmp-badge[data-state='measuring'] {
+  background: #b07a00;
+  color: #fff;
+}
+.cmp-limiter[data-active='false'] {
+  visibility: hidden;
+}
+.cmp-num {
+  font-variant-numeric: tabular-nums;
+}
+.cmp-listen[data-stale='true'] {
+  opacity: 0.6;
 }
 .cmp-badge[data-state='matched'] {
   background: #2a7d2a;
   color: #fff;
 }
-.cmp-badge[data-state='off'] {
+.cmp-badge[data-state='off'],
+.cmp-badge[data-state='limited'] {
   background: #b85c00;
   color: #fff;
 }

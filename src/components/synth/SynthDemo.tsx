@@ -8,6 +8,7 @@ import {
 } from '../../audio/synth-params';
 import { AudioError } from '../ui/AudioError';
 import { Slider } from '../ui/Slider';
+import { StableText } from '../ui/StableText';
 import { LevelMeter } from '../ui/LevelMeter';
 import { Keyboard } from './Keyboard';
 import {
@@ -471,6 +472,8 @@ function Control(props: {
   }
 }
 
+const START_SIZERS = ['Audio on', 'Start audio'] as const;
+
 function statusText(s: SessionSnapshot, mine: boolean): string {
   switch (s.status) {
     case 'off':
@@ -538,7 +541,10 @@ export function SynthDemo(props: SynthDemoProps): JSX.Element {
           class="synth-start"
           onClick={() => void getPageSession().claim(id, params)}
         >
-          {snap.status === 'on' && mine ? 'Audio on' : 'Start audio'}
+          <StableText
+            text={snap.status === 'on' && mine ? 'Audio on' : 'Start audio'}
+            sizers={START_SIZERS}
+          />
         </button>
         <button type="button" onClick={() => getPageSession().allNotesOff()}>
           All notes off

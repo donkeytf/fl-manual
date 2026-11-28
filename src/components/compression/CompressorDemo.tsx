@@ -15,6 +15,8 @@ import { Knob } from '../ui/Knob';
 import { LevelMeter } from '../ui/LevelMeter';
 import { AudioError } from '../ui/AudioError';
 import { Slider } from '../ui/Slider';
+import { StableText } from '../ui/StableText';
+import { MATCH_BADGE_SIZERS, matchBadge } from '../ui/match-badge';
 import { TransferCurve } from '../ui/TransferCurve';
 import { WaveformScope } from '../ui/WaveformScope';
 import { DEMO_CONFIGS, type DemoId, type VisualKey } from './demos';
@@ -31,7 +33,6 @@ import {
   applySettings,
   controlValue,
   describeSettings,
-  formatDb,
   formatMs,
   formatRatio,
   isNumericControl,
@@ -71,6 +72,8 @@ const HISTORY_STEP_MS = 50;
 const SCOPE_STEP_MS = 66;
 const LOOKAHEAD_DEBOUNCE_MS = 200;
 const EMPTY = new Float32Array(0);
+const PLAY_SIZERS = ['Loading…', 'Stop', 'Play'] as const;
+const AB_SIZERS = ['Hearing: A (original)', 'Hearing: B (compressed)'] as const;
 
 function useSessionSnapshot(session: CompressionSession): SessionSnapshot {
   const [snap, setSnap] = useState(session.getSnapshot());
@@ -113,6 +116,9 @@ export function CompressorDemo(props: CompressorDemoProps): JSX.Element {
     return parseSourceId(sourceId(keyStem ? { stem, keyStem } : { stem }));
   });
   const [presetId, setPresetId] = useState<string | null>(null);
+  // The last preset picked: its "Listen for" note stays (dimmed) after a control moves, so
+  // the note does not vanish and shift everything below it.
+  const [lastPresetId, setLastPresetId] = useState<string | null>(null);
   const snap = useSessionSnapshot(session);
   const mine = snap.activeId === id;
   const playing = mine && snap.playing;
@@ -200,6 +206,7 @@ export function CompressorDemo(props: CompressorDemoProps): JSX.Element {
     const next = applySettings(settings, p.settings);
     setSettings(next);
     setPresetId(p.id);
+    setLastPresetId(p.id);
     if (p.stem && p.stem !== source.stem) {
       const src: SourceChoice = { stem: p.stem };
       setSource(src);
@@ -215,7 +222,7 @@ export function CompressorDemo(props: CompressorDemoProps): JSX.Element {
   const hasKey = Boolean(source.keyStem);
   const visibleControls = CONTROL_ORDER.filter((k) => controls.includes(k));
   const fixedLine = describeSettings(settings, controls);
-  const activePreset = presets.find((p) => p.id === presetId);
+  const shownPreset = presets.find((p) => p.id === lastPresetId);
   const showDot =
     playing && live !== null && !live.sidechainActive && live.inputPeakDb > -60;
 
@@ -288,19 +295,12 @@ export function CompressorDemo(props: CompressorDemoProps): JSX.Element {
     return null;
   };
 
-  const match = live?.match;
-  const matchText = !settings.matching
-    ? 'matching off: louder wins'
-    : !playing
-      ? 'loudness matching on'
-      : match?.matched
-        ? `loudness matched (B ${match.gainDb >= 0 ? '+' : ''}${formatDb(match.gainDb)})`
-        : 'matching…';
-  const matchState = !settings.matching
-    ? 'off'
-    : playing && match?.matched
-      ? 'matched'
-      : 'measuring';
+  const badge = matchBadge({
+    running: playing,
+    enabled: settings.matching,
+    match: live?.match,
+  });
+  const limiting = playing && live !== null && live.limiterDb < -0.1;
 
   return (
     <section
@@ -333,14 +333,14 @@ export function CompressorDemo(props: CompressorDemoProps): JSX.Element {
           ))}
         </div>
       )}
-      {activePreset?.listenFor && (
-        <p class="cmp-listen">
+      {shownPreset?.listenFor && (
+        <p class="cmp-listen" data-stale={presetId !== shownPreset.id}>
           <strong>
-            {activePreset.kind === 'break-it'
+            {shownPreset.kind === 'break-it'
               ? "What you'll hear:"
               : 'Listen for:'}
           </strong>{' '}
-          {activePreset.listenFor}
+          {shownPreset.listenFor}
         </p>
       )}
 
@@ -410,7 +410,10 @@ export function CompressorDemo(props: CompressorDemoProps): JSX.Element {
             aria-pressed={playing}
             onClick={() => void session.toggle({ id, source, settings })}
           >
-            {loading ? 'Loading…' : playing ? 'Stop' : 'Play'}
+            <StableText
+              text={loading ? 'Loading…' : playing ? 'Stop' : 'Play'}
+              sizers={PLAY_SIZERS}
+            />
           </button>
           {sourceOptions.length > 1 ? (
             <label>
@@ -440,12 +443,18 @@ export function CompressorDemo(props: CompressorDemoProps): JSX.Element {
             disabled={!playing}
             onClick={() => session.setBypass(!snap.bypassed)}
           >
-            {mine && snap.bypassed
-              ? 'Hearing: A (original)'
-              : 'Hearing: B (compressed)'}
+            <StableText
+              text={mine && snap.bypassed ? AB_SIZERS[0] : AB_SIZERS[1]}
+              sizers={AB_SIZERS}
+            />
           </button>
-          <span class="cmp-badge" data-state={matchState} data-testid="matched">
-            {matchText}
+          <span
+            class="cmp-badge"
+            data-state={badge.state}
+            data-testid="matched"
+            role="status"
+          >
+            <StableText text={badge.text} sizers={MATCH_BADGE_SIZERS} />
           </span>
           <Slider
             label="Master volume"
@@ -459,12 +468,19 @@ export function CompressorDemo(props: CompressorDemoProps): JSX.Element {
             defaultValue={-12}
           />
         </div>
-        {playing && live && live.limiterDb < -0.1 && (
-          <p class="cmp-note">
-            Safety limiter is reducing the output by{' '}
-            {(-live.limiterDb).toFixed(1)} dB.
-          </p>
-        )}
+        {/* Always rendered (hidden when idle) so it never pushes the layout around. */}
+        <p
+          class="cmp-note cmp-limiter"
+          data-active={limiting}
+          aria-hidden={!limiting}
+          data-testid="limiter-note"
+        >
+          Safety limiter is reducing the output by{' '}
+          <span class="cmp-num">
+            {limiting ? (-live!.limiterDb).toFixed(1) : '0.0'}
+          </span>{' '}
+          dB.
+        </p>
         <AudioError message={snap.errorId === id ? snap.error : null} />
       </div>
     </section>

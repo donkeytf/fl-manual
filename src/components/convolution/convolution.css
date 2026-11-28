@@ -45,12 +45,22 @@
   color: var(--sl-color-gray-2, #555);
   margin-top: 0.25rem;
 }
+/* Captions and readouts change while you drag a control below them: tabular digits and a
+   reserved height keep them from re-wrapping and moving the control. */
+.cv-scope figcaption {
+  font-variant-numeric: tabular-nums;
+  min-height: 2lh;
+}
+.cv-rt60[data-hidden='true'] {
+  visibility: hidden;
+}
 .cv-plot figcaption {
   font-weight: 600;
   margin: 0 0 0.15rem;
 }
 .cv-readout {
   font-variant-numeric: tabular-nums;
+  min-height: 2lh;
   margin: 0.5rem 0;
 }
 .cv-note {
@@ -79,10 +89,28 @@
   font-weight: 600;
 }
 .cv-badge {
+  display: inline-block;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   background: var(--sl-color-gray-5, #ccc);
   font-size: 0.8rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.cv-badge[data-state='measuring'] {
+  background: #b07a00;
+  color: #fff;
+}
+.cv-badge[data-state='off'],
+.cv-badge[data-state='limited'] {
+  background: #b85c00;
+  color: #fff;
+}
+.cv-limiter[data-active='false'] {
+  visibility: hidden;
+}
+.cv-num {
+  font-variant-numeric: tabular-nums;
 }
 .cv-badge[data-state='matched'] {
   background: #2a7d2a;

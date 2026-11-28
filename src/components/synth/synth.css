@@ -30,6 +30,8 @@
 .synth-status {
   margin: 0.4rem 0;
   color: var(--sl-color-gray-2, #555);
+  /* the longest status wraps to two lines on narrow pages: keep that height always */
+  min-height: 2lh;
 }
 .synth-select select {
   font: inherit;
@@ -77,6 +79,16 @@
 .synth-pitch ul {
   margin: 0.25rem 0;
   padding-left: 1.2rem;
+  /* room for a three-note chord; more notes scroll instead of growing the box */
+  height: 3lh;
+  overflow-y: auto;
+  font-variant-numeric: tabular-nums;
+}
+.synth-pitch-hint {
+  margin: 0;
+}
+.synth-pitch-hint[data-hidden='true'] {
+  visibility: hidden;
 }
 .synth-octave {
   display: flex;

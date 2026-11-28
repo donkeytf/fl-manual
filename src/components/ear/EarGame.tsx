@@ -13,6 +13,8 @@ import type { StemInfo } from '../../audio/manifest';
 import { LevelMeter } from '../ui/LevelMeter';
 import { AudioError } from '../ui/AudioError';
 import { Slider } from '../ui/Slider';
+import { StableText } from '../ui/StableText';
+import { MATCH_BADGE_SIZERS, matchBadge } from '../ui/match-badge';
 import { audioBase, getManifest, session } from '../eq/page-engine';
 import { SONG_LABEL, resolveSelection } from '../eq/stem-selection';
 import {
@@ -37,6 +39,8 @@ import '../eq/eq.css';
 import './ear.css';
 
 export type Side = 'A' | 'B';
+
+const START_SIZERS = ['Loading…', 'Stop game', 'Start game'] as const;
 
 export interface Rig<R> {
   processor: AudioProcessor;
@@ -238,13 +242,13 @@ export function EarGame<R extends Round>(props: {
     }
   }
 
-  const matchText = !active
-    ? 'Matched A/B: idle'
-    : match?.enabled && match.matched
-      ? 'Loudness matched'
-      : 'Matching…';
-  const matchState = active && match?.matched ? 'matched' : 'idle';
   const playing = active && phase !== 'idle';
+  // No gain in the text: the size of B's correction could give the answer away.
+  const badge = matchBadge({
+    running: playing,
+    match: active ? match : null,
+    showGain: false,
+  });
   const answers = round ? answerList(round) : [];
   const right = round ? correctAnswer(round) : null;
   const ok = round && answer !== null ? checkAnswer(round, answer) : false;
@@ -303,7 +307,10 @@ export function EarGame<R extends Round>(props: {
           disabled={busy}
           onClick={() => (playing ? stop() : void beginRound(true))}
         >
-          {busy ? 'Loading…' : playing ? 'Stop game' : 'Start game'}
+          <StableText
+            text={busy ? 'Loading…' : playing ? 'Stop game' : 'Start game'}
+            sizers={START_SIZERS}
+          />
         </button>
         <span class="eq-source">
           {round
@@ -327,6 +334,32 @@ export function EarGame<R extends Round>(props: {
         )}
       </div>
 
+      {/* Above the round: the answer feedback below appears and disappears every round,
+          and must not move the volume control or the meter. */}
+      <div class="eq-row eq-row-end">
+        <Slider
+          label="Master volume"
+          min={-48}
+          max={0}
+          step={1}
+          unit="db"
+          decimals={0}
+          defaultValue={-12}
+          value={masterDb}
+          onChange={(db: number) => {
+            setMasterDb(db);
+            if (session.owner === id) session.engine().setMasterVolumeDb(db);
+          }}
+        />
+        <LevelMeter
+          label="Out"
+          class="eq-meter"
+          getLevels={
+            active ? () => session.engine().getLevels('post') : undefined
+          }
+        />
+      </div>
+
       {round && (
         <>
           <div class="eq-row">
@@ -342,8 +375,13 @@ export function EarGame<R extends Round>(props: {
                 </button>
               ))}
             </div>
-            <span class="eq-badge" data-state={matchState} role="status">
-              {matchText}
+            <span
+              class="eq-badge"
+              data-state={badge.state}
+              data-testid="matched"
+              role="status"
+            >
+              <StableText text={badge.text} sizers={MATCH_BADGE_SIZERS} />
             </span>
           </div>
 
@@ -394,30 +432,6 @@ export function EarGame<R extends Round>(props: {
           )}
         </>
       )}
-
-      <div class="eq-row eq-row-end">
-        <Slider
-          label="Master volume"
-          min={-48}
-          max={0}
-          step={1}
-          unit="db"
-          decimals={0}
-          defaultValue={-12}
-          value={masterDb}
-          onChange={(db: number) => {
-            setMasterDb(db);
-            if (session.owner === id) session.engine().setMasterVolumeDb(db);
-          }}
-        />
-        <LevelMeter
-          label="Out"
-          class="eq-meter"
-          getLevels={
-            active ? () => session.engine().getLevels('post') : undefined
-          }
-        />
-      </div>
 
       <p class="eq-note">
         Keys, with focus inside this game: number keys answer, A and B switch
