@@ -75,7 +75,7 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 
 | Task | Content | DoD | Depends | Status |
 |------|---------|-----|---------|--------|
-| 6.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` Demo DSP for the chain: EQ (biquad), de-esser (split-band compressor), saturation, send reverb/delay with ducking | Unit tests for the de-esser band detection and saturation transfer pass | 2.5, 5.1 | cc:TODO |
+| 6.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` Demo DSP for the chain: EQ (biquad), de-esser (split-band compressor), saturation, send reverb/delay with ducking | Unit tests for the de-esser band detection and saturation transfer pass | 2.5, 5.1 | cc:done [348addf] |
 | 6.2 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Vocal chain concept guide: the stages, why the order matters, and a reorderable chain demo using the dry lead vocal | Every stage has an explanation and an audible toggle; chain order can be changed; build passes | 6.1, 3.3 | cc:TODO |
 | 6.3 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:skip:review]` Owner review, then fixes | Owner approval recorded | 6.2 | cc:TODO |
 
