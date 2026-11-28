@@ -1,0 +1,279 @@
+"""Orchestral humanizer - FL Studio Piano roll script.
+
+Humanizes selected notes (all notes if none are selected) for orchestral MIDI:
+- Timing: seeded random offset +-N ticks, optional "section lag" (lower
+  pitches later, up to N ticks for the lowest note relative to the highest),
+  optional per-chord-group offsets so chord tones stay together.
+- Velocity: seeded random +-N% of the 0..1 range (clamped) and an optional
+  phrase arc (gentle rise and fall over each phrase; phrases split at gaps
+  longer than X beats).
+- Length: legato overlap (extend each note to overlap the next note of the
+  same voice by N ticks; voices approximated by nearest pitch in sequence) or
+  a staccato shorten %. Length is never below 1 tick; time never below 0.
+
+Deterministic for a given seed. Self-contained: only `flpianoroll` and the
+stdlib (math, random) are used. API casing uncertainty (AddInputKnob vs
+addInputKnob) is handled in _method(); knobs are rounded instead of using
+AddInputKnobInt. See fl-scripts/README.md.
+"""
+
+import math
+import random
+
+import flpianoroll as flp
+
+# --------------------------------------------------------------------------
+# Pure logic. A note is a dict: number, time, length, velocity.
+# --------------------------------------------------------------------------
+
+L_OFF, L_LEGATO, L_STACCATO = range(3)
+LENGTH_MODES = ["Off", "Legato overlap", "Staccato shorten"]
+
+DEFAULTS = {
+    "seed": 1,
+    "time_ticks": 0,
+    "section_lag": 0,
+    "chord_group": False,
+    "chord_tol": 4,
+    "vel_amount": 0,
+    "phrase_arc": 0,
+    "phrase_gap_beats": 1.0,
+    "length_mode": L_OFF,
+    "legato_ticks": 6,
+    "staccato_pct": 30,
+}
+
+
+def clamp(v, lo=0.0, hi=1.0):
+    return max(lo, min(hi, v))
+
+
+def group_chords(times, tol):
+    """Group index per note for ascending `times`; a new group starts when
+    the gap to the previous note's time exceeds `tol` ticks."""
+    out = []
+    g = -1
+    prev = None
+    for t in times:
+        if prev is None or t - prev > tol:
+            g += 1
+        out.append(g)
+        prev = t
+    return out
+
+
+def split_phrases(times, lengths, ppq, gap_beats):
+    """Phrase index per note for notes ascending by time. A new phrase starts
+    when the silence since the latest note end exceeds `gap_beats` beats."""
+    limit = gap_beats * ppq
+    out = []
+    p = -1
+    end = None
+    for t, ln in zip(times, lengths):
+        if end is None or t - end > limit:
+            p += 1
+        out.append(p)
+        end = t + ln if end is None else max(end, t + ln)
+    return out
+
+
+def phrase_arc(vels, phrase_ids, amount):
+    """Add amount% * sin(pi * position) per phrase: zero at both ends, peak in
+    the middle. Single-note phrases are unchanged."""
+    a = amount / 100.0
+    counts = {}
+    for p in phrase_ids:
+        counts[p] = counts.get(p, 0) + 1
+    seen = {}
+    out = []
+    for v, p in zip(vels, phrase_ids):
+        i = seen.get(p, 0)
+        seen[p] = i + 1
+        n = counts[p]
+        d = 0.0 if n < 2 else a * math.sin(math.pi * i / (n - 1))
+        out.append(clamp(v + d))
+    return out
+
+
+def assign_voices(order, notes):
+    """Voice id per note index. Walk notes by time; each note joins the voice
+    (whose last note started earlier) with the nearest last pitch, else
+    starts a new voice."""
+    voices = []  # [last_time, last_pitch]
+    ids = {}
+    for i in order:
+        n = notes[i]
+        best, dist = None, None
+        for vi, (lt, lp) in enumerate(voices):
+            if lt < n["time"]:
+                d = abs(lp - n["number"])
+                if dist is None or d < dist:
+                    best, dist = vi, d
+        if best is None:
+            voices.append([n["time"], n["number"]])
+            best = len(voices) - 1
+        else:
+            voices[best] = [n["time"], n["number"]]
+        ids[i] = best
+    return ids
+
+
+def humanize(notes, p, ppq):
+    """Return new note dicts (same order as `notes`); input is not modified."""
+    out = [dict(n) for n in notes]
+    if not out:
+        return out
+    seed = int(p["seed"])
+    order = sorted(range(len(out)), key=lambda i: (notes[i]["time"], notes[i]["number"]))
+
+    # ---- timing ----
+    span = int(round(p["time_ticks"]))
+    lag = p["section_lag"]
+    lo = min(n["number"] for n in notes)
+    hi = max(n["number"] for n in notes)
+
+    def lag_for(pitch):
+        if hi == lo:
+            return 0
+        return int(round(lag * (hi - pitch) / float(hi - lo)))
+
+    rng = random.Random("time%d" % seed)
+    if p["chord_group"]:
+        gids = group_chords([notes[i]["time"] for i in order], p["chord_tol"])
+        offsets = {}
+        members = {}
+        for i, g in zip(order, gids):
+            members.setdefault(g, []).append(i)
+        for g in sorted(members):
+            off = rng.randint(-span, span)
+            mean_pitch = sum(notes[i]["number"] for i in members[g]) / float(len(members[g]))
+            for i in members[g]:
+                offsets[i] = off + lag_for(mean_pitch)
+    else:
+        offsets = {}
+        for i in order:
+            offsets[i] = rng.randint(-span, span) + lag_for(notes[i]["number"])
+    for i in order:
+        out[i]["time"] = max(0, notes[i]["time"] + offsets[i])
+
+    # ---- velocity (phrases are judged on the original timing) ----
+    vels = [n["velocity"] for n in notes]
+    if p["phrase_arc"]:
+        ids = split_phrases(
+            [notes[i]["time"] for i in order],
+            [notes[i]["length"] for i in order],
+            ppq,
+            p["phrase_gap_beats"],
+        )
+        arced = phrase_arc([vels[i] for i in order], ids, p["phrase_arc"])
+        for i, v in zip(order, arced):
+            vels[i] = v
+    vspan = p["vel_amount"] / 100.0
+    vrng = random.Random("vel%d" % seed)
+    for i in order:
+        vels[i] = clamp(vels[i] + vrng.uniform(-vspan, vspan))
+        out[i]["velocity"] = vels[i]
+
+    # ---- length ----
+    mode = p["length_mode"]
+    if mode == L_STACCATO:
+        keep = 1.0 - p["staccato_pct"] / 100.0
+        for o in out:
+            o["length"] = max(1, int(round(o["length"] * keep)))
+    elif mode == L_LEGATO:
+        run = sorted(range(len(out)), key=lambda i: (out[i]["time"], out[i]["number"]))
+        voice = assign_voices(run, out)
+        last = {}
+        for i in run:
+            v = voice[i]
+            if v in last:
+                j = last[v]
+                gap = out[i]["time"] - out[j]["time"]
+                out[j]["length"] = max(1, gap + int(round(p["legato_ticks"])))
+            last[v] = i
+    for o in out:
+        o["length"] = max(1, int(o["length"]))
+    return out
+
+
+# --------------------------------------------------------------------------
+# FL glue (thin)
+# --------------------------------------------------------------------------
+
+
+def _method(obj, *names):
+    """First attribute found among `names` (handles Add*/add* casing)."""
+    for n in names:
+        fn = getattr(obj, n, None)
+        if fn is not None:
+            return fn
+    raise AttributeError("none of %s on %r" % (names, obj))
+
+
+def _add_knob(form, name, value, lo, hi, hint=""):
+    _method(form, "AddInputKnob", "addInputKnob")(name, value, lo, hi, hint)
+
+
+def _add_check(form, name, value):
+    _method(form, "AddInputCheckbox", "addInputCheckbox")(name, value, "")
+
+
+def _get(form, name):
+    return _method(form, "GetInputValue", "getInputValue")(name)
+
+
+def createDialog():
+    form = flp.ScriptDialog(
+        "Orchestral humanizer",
+        "Humanize timing, velocity and length of selected notes (or all notes).",
+    )
+    _add_knob(form, "Seed", DEFAULTS["seed"], 0, 9999)
+    _add_knob(form, "Timing +-ticks", 6, 0, 48)
+    _add_knob(form, "Section lag ticks (low = later)", 0, 0, 48)
+    _add_check(form, "Offset per chord group", True)
+    _add_knob(form, "Chord tolerance ticks", DEFAULTS["chord_tol"], 0, 24)
+    _add_knob(form, "Velocity +-%", 6, 0, 50)
+    _add_knob(form, "Phrase arc %", 0, 0, 50)
+    _add_knob(form, "Phrase gap beats", DEFAULTS["phrase_gap_beats"], 0, 16)
+    _method(form, "AddInputCombo", "addInputCombo")("Length", LENGTH_MODES, 0, "")
+    _add_knob(form, "Legato overlap ticks", DEFAULTS["legato_ticks"], 0, 48)
+    _add_knob(form, "Staccato shorten %", DEFAULTS["staccato_pct"], 0, 95)
+    return form
+
+
+def apply(form):
+    score = flp.score
+    p = {
+        "seed": int(round(float(_get(form, "Seed")))),
+        "time_ticks": float(_get(form, "Timing +-ticks")),
+        "section_lag": float(_get(form, "Section lag ticks (low = later)")),
+        "chord_group": bool(_get(form, "Offset per chord group")),
+        "chord_tol": float(_get(form, "Chord tolerance ticks")),
+        "vel_amount": float(_get(form, "Velocity +-%")),
+        "phrase_arc": float(_get(form, "Phrase arc %")),
+        "phrase_gap_beats": float(_get(form, "Phrase gap beats")),
+        "length_mode": int(_get(form, "Length")),
+        "legato_ticks": float(_get(form, "Legato overlap ticks")),
+        "staccato_pct": float(_get(form, "Staccato shorten %")),
+    }
+
+    all_notes = [score.getNote(i) for i in range(score.noteCount)]
+    chosen = [n for n in all_notes if getattr(n, "selected", False)]
+    chosen = chosen or all_notes
+    if not chosen:
+        return
+    # Stable order so seeded randomness is reproducible.
+    chosen.sort(key=lambda n: (n.time, n.number))
+
+    result = humanize(
+        [
+            {"number": n.number, "time": n.time, "length": n.length, "velocity": n.velocity}
+            for n in chosen
+        ],
+        p,
+        score.PPQ,
+    )
+    for n, r in zip(chosen, result):
+        n.time = r["time"]
+        n.length = r["length"]
+        n.velocity = r["velocity"]

@@ -1,6 +1,6 @@
 # FL Studio Piano roll scripts
 
-Two self-contained scripts (only `flpianoroll` and the Python stdlib are used):
+Three self-contained scripts (only `flpianoroll` and the Python stdlib are used):
 
 - `pianoroll/Chord labels as markers.pyscript` - names chords among the selected
   notes (all notes if none are selected) and adds a marker per chord. Chord
@@ -12,6 +12,14 @@ Two self-contained scripts (only `flpianoroll` and the Python stdlib are used):
   centre, randomise +-N (seeded), ramp (crescendo/decrescendo by time) and
   accent by beat position. Velocity is a 0-1 float in the API; results are
   clamped to 0-1.
+- `pianoroll/Orchestral humanizer.pyscript` - humanizes selected notes (all if
+  none selected) for orchestral MIDI. Timing: seeded +-N ticks, optional
+  section lag (lower pitches later) and per-chord-group offsets so chord tones
+  stay together; time never goes below 0. Velocity: seeded +-N% (clamped 0-1)
+  and an optional phrase arc (phrases split at gaps > X beats). Length: legato
+  overlap (N ticks into the next note of the same voice, voices guessed by
+  nearest pitch) or staccato shorten %; length is never below 1 tick.
+  Deterministic for a given seed. Owner check pending: runs in FL 26.
 
 ## Install and run
 
