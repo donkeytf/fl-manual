@@ -1,0 +1,94 @@
+---
+title: Kick and bass polarity and alignment
+description: Flip the polarity of the bass or nudge it by a few samples against the kick, and keep whichever version makes the low end sum louder.
+type: trick-card
+whyItMatters: When the kick and the bass play at the same time, their low frequencies add up. If their waveforms point in opposite directions, part of the low end cancels and you lose weight you never get back with EQ. Checking polarity and timing takes a minute and costs nothing.
+concepts:
+  - eq
+plugins: []
+sources:
+  - title: Image-Line FL Studio online manual, Mixing & Effects (Mixer track control icons, Invert phase, Track delay)
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/mixer.htm
+  - title: Image-Line FL Studio online manual, Fruity Phase Inverter
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Phase%20Inverter.htm
+  - title: Wikipedia, Phase (waves)
+    url: https://en.wikipedia.org/wiki/Phase_(waves)
+glossary:
+  - polarity
+  - phase-shift
+  - masking
+  - fundamental
+  - latency
+sidebar:
+  order: 5
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[From the manual, not yet checked in FL Studio]
+The FL steps below come from the Image-Line Mixer manual page listed in the sources, read as text and paraphrased. They target FL Studio 26.1.3 but have not been checked in FL yet. The page lists the Mixer track control icons but does not say exactly where each icon sits on the track strip.
+:::
+
+## Problem
+
+Kick and bass each sound full on their own, but together the low end gets thinner instead of bigger, or the kick's thump seems to come and go depending on the bass note. EQ and level changes don't fix it, because the problem is not how much low end there is but how the two waveforms add up.
+
+## Concept
+
+When two sounds overlap at the same frequency, they add. If their waves rise and fall together they reinforce each other; if one rises while the other falls they cancel ([Wikipedia: Phase](<https://en.wikipedia.org/wiki/Phase_(waves)>)). The [EQ lesson's phase deep dive in section 4](/concepts/eq/#4-filter-types-high-pass-low-pass-shelf-bell-notch) covers the same cancellation between a sound and a shifted copy, and [section 7](/concepts/eq/#7-masking-kick-versus-bass) covers kick-versus-bass <Term id="masking">masking</Term>. This trick handles the part EQ can't: the timing and direction of the two waves.
+
+Two tools do it:
+
+- **<Term id="polarity">Polarity</Term> flip:** turns the waveform upside down. If kick and bass were pushing in opposite directions, flipping one makes them push together.
+- **Time offset:** shifts one sound by a few samples. Low frequencies have long cycles (a 60 Hz wave repeats every 16.7 ms), so even a few milliseconds of offset changes how much of the low end adds up or cancels.
+
+## Signal flow
+
+```text
+Kick track ──────────────────────────────► Master
+Bass track ──► [Invert phase?] ──► [Track delay: n samples] ──► Master
+                         (both summed: listen for the louder, fuller low end)
+```
+
+Change only one of the two, usually the bass, so the kick stays as the timing reference.
+
+## Steps in FL
+
+1. **Put kick and bass on their own Mixer tracks** and loop a section where they play together.
+2. **Flip the bass's polarity.** On the bass Mixer track, click the **Invert phase** icon, one of the Mixer track control icons. Per the manual it flips the sign of the waveform, so positive peaks become negative and vice versa (Mixer page).
+3. **Compare.** Toggle Invert phase on and off and keep the setting where the kick and bass together sound fuller and louder in the low end.
+4. **Optional: nudge the timing.** The **Track delay** icon, also among the Mixer track control icons, is a time-offset delay for the track: click it and choose an offset in samples. Per the manual, its colour shows its state: grey for no value, orange for an automatic value from plugin delay compensation, blue for a manual value (Mixer page).
+5. **Try small offsets** on the bass track in both polarity states and keep the combination with the fullest low end.
+
+The **Swap channels** icon in the same group swaps left and right and is not part of this trick (Mixer page). **Fruity Phase Inverter** is also not the right tool here: per its manual page it inverts only the left **or** the right channel, not both ([Fruity Phase Inverter](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Phase%20Inverter.htm)).
+
+## Starting values
+
+Rules of thumb, worked out from the wave periods; tune by ear.
+
+| Setting               | Start at                                                                               | Why                                                                                                                                                                                     |
+| --------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Invert phase          | try both states first                                                                  | It is the biggest, quickest change, and either state can be right: it depends on how the two sounds were made.                                                                          |
+| Track delay           | a few samples to a few dozen at a time, in both directions if possible, up to a few ms | At 44.1 kHz, 1 ms is about 44 samples. A 60 Hz wave's half cycle is about 8.3 ms (about 370 samples), so offsets of a few ms already move the low end between adding up and cancelling. |
+| Which track to change | the bass                                                                               | The kick usually anchors the groove; moving it changes the feel of the whole beat.                                                                                                      |
+
+## How to hear it
+
+- **Listen at a moderate volume on speakers or headphones with real low end.** The difference is in the lowest octave and may be inaudible on laptop speakers.
+- **Watch the Master meter** while toggling Invert phase. The version where kick and bass add up should read higher on the hits, even though neither track changed level.
+- **Listen to the kick's thump, not the bass note.** When it is wrong, the kick seems to lose its weight whenever the bass plays.
+- **Check several bass notes.** With a moving bassline the best setting can differ from note to note. Pick the one that works best across the section, or fix the worst notes another way (see below).
+
+## Variations and mistakes
+
+**Variations**
+
+- **Layered kicks.** The same check applies between a sub layer and a click layer of one kick, and between any two sounds that share low frequencies.
+- **When it can't be fixed.** If kick and bass still fight after polarity and timing, give each its own time ([sidechain ducking](/tricks/fruity-limiter-sidechain/)) or its own frequencies ([EQ lesson, section 7](/concepts/eq/#7-masking-kick-versus-bass)).
+
+**Mistakes**
+
+- **Judging by "different" instead of "fuller".** A polarity flip always sounds different. Keep it only when the low end is clearly bigger.
+- **Overwriting plugin delay compensation.** The manual says Track delay is usually set automatically by plugin delay compensation (orange). Note any existing value before you type your own, so you know what you changed.
+- **Flipping a stereo source with a one-channel inverter.** Inverting only one side makes left and right cancel in mono, which the Fruity Phase Inverter page itself warns about.
+- **Doing it with a synth bass whose phase drifts.** If the bass oscillator starts at a random phase on every note, polarity and offset can't be fixed once for all notes. Sidechain ducking or EQ is the better fix there.

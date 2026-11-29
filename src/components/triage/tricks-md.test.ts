@@ -77,6 +77,28 @@ describe('tricks-md parse', () => {
     });
     expect(parseSourceLink('`TODO-source`')).toBeNull();
   });
+
+  it('keeps items with a "→ card:" suffix parseable and editable', () => {
+    const items = allItems(parseTricks(real)).filter((i) =>
+      i.source.includes('→ card: /tricks/'),
+    );
+    expect(items.length).toBeGreaterThan(0);
+    for (const i of items) {
+      expect(i.status).toBe('new');
+      expect(i.todoSource).toBe(false);
+      // The suffix must not change how the source link is read.
+      expect(parseSourceLink(i.source)).toEqual(
+        parseSourceLink(i.source.replace(/ → card: .*$/, '')),
+      );
+      expect(i.source).toMatch(/ → card: \/tricks\/[a-z0-9-]+\/$/);
+    }
+    const first = items[0];
+    const line = lineOf(real, first.lineIndex);
+    const edited = lineOf(setStatus(real, first.id, 'known'), first.lineIndex);
+    expect(edited.slice(edited.indexOf(' | '))).toBe(
+      line.slice(line.indexOf(' | ')),
+    );
+  });
 });
 
 describe('tricks-md serialize', () => {

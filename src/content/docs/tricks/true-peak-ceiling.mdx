@@ -1,0 +1,106 @@
+---
+title: True-peak ceiling with oversampling
+description: Set the master limiter's output to about −1 dBTP with True Peak Limiting and oversampling on, so peaks between samples don't clip after export.
+type: trick-card
+whyItMatters: A master can look safe on a normal peak meter and still clip once it is converted to analogue or encoded for streaming, because the real waveform swings higher between the samples. A true-peak ceiling is a one-time setting on the last limiter that removes that risk.
+concepts:
+  - compression
+plugins:
+  - Pro-L 2
+sources:
+  - title: FabFilter Pro-L 2 help, True peak limiting
+    url: https://www.fabfilter.com/help/pro-l/using/truepeaklimiting
+  - title: FabFilter Pro-L 2 help, Oversampling
+    url: https://www.fabfilter.com/help/pro-l/using/oversampling
+  - title: FabFilter Pro-L 2 help, Input and output options
+    url: https://www.fabfilter.com/help/pro-l/using/outputoptions
+  - title: FabFilter Pro-L 2 help, Metering
+    url: https://www.fabfilter.com/help/pro-l/using/metering
+  - title: FabFilter Pro-L 2 help, Knobs (Gain slider)
+    url: https://www.fabfilter.com/help/pro-l/using/knobs
+  - title: FabFilter Pro-L 2 help, Advanced settings
+    url: https://www.fabfilter.com/help/pro-l/using/advancedsettings
+  - title: Image-Line FL Studio online manual, Mixing & Effects (track fader is post-effects)
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/mixer.htm
+  - title: Spotify for Artists, Loudness normalization
+    url: https://support.spotify.com/us/artists/article/loudness-normalization/
+glossary:
+  - true-peak
+  - oversampling
+  - limiter
+  - peak
+  - dbfs
+  - aliasing
+  - lookahead
+  - latency
+sidebar:
+  order: 6
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[From the manual, not yet checked in FL Studio]
+The plugin steps below come from FabFilter's Pro-L 2 help pages listed in the sources, read as text and paraphrased. They have not been checked in FL Studio 26.1.3 yet. The help pages read do not say where the **Oversampling** selector sits in the interface: unknown / not in the pages read.
+:::
+
+## Problem
+
+Your master's peak meter never goes above −0.1 dBFS, yet the exported file, or the same song on a streaming service, has small crackles on the loudest hits. Nothing in the mix changed. The clipping happens later, in the D/A converter or the lossy encoder, from peaks the normal meter never showed.
+
+## Concept
+
+A <Term id="limiter">limiter</Term> ([compression lesson, section 12](/concepts/compression/#12-limiting-compression-taken-to-the-extreme)) keeps the **samples** under its ceiling. But the smooth waveform that a converter rebuilds from those samples can rise higher between them. Those are inter-sample peaks, or <Term id="true-peak">true peaks</Term> (Pro-L 2 help, True peak limiting). A true-peak limiter estimates and limits that rebuilt waveform, and <Term id="oversampling">oversampling</Term>, running the limiter at a higher internal sample rate, is what lets it see between the samples (Pro-L 2 help, Oversampling).
+
+## Signal flow
+
+```text
+Mix ──► (mastering EQ, compression, ...) ──► Pro-L 2 on the Master, last slot
+        Gain: sets how hard it limits
+        Output Level: −1.0 dBTP, True Peak Limiting on, oversampling 4x
+   ──► export
+```
+
+Pro-L 2 goes last, so nothing after it can raise the peaks again.
+
+## Steps in FL
+
+1. **Put Pro-L 2 in the last effect slot of the Master track.**
+2. **Turn on True Peak Limiting** in the bottom bar. Per the help it works in two stages: it reduces true peaks already in the input, then smooths out overshoot that the limiting itself creates, so the true-peak output stays at or below the set maximum (True peak limiting page).
+3. **Set the ceiling.** Click the **Output Level** button at the right of the bottom bar to open its panel, and set the **Output Level** knob, which sets the limiter's maximum output level. With True Peak Limiting on, the value reads in dBTP instead of dB. You can also drag the button vertically or double-click it to type a value (Input and output options page).
+4. **Turn on oversampling.** The help recommends 4x, or possibly 8x, for normal use; 16x and 32x are mainly for offline rendering because they are too heavy for real time on most systems (Oversampling page). The page does not say where the selector is.
+5. **Turn on true-peak metering** with the **TP** button next to the meter scale button, so the output meter shows true peaks (Metering page).
+6. **Set the loudness with the Gain slider**, not the ceiling. Per the help, Gain raises the limiting threshold and the output gain together, and is reverse-linked to Output Level (Pro-L 2 help, [Knobs](https://www.fabfilter.com/help/pro-l/using/knobs)).
+
+## Starting values
+
+| Setting                                                                                  | Start at         | Why                                                                                                                                                                                                                         |
+| ---------------------------------------------------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Output Level                                                                             | **−1.0 dBTP**    | Spotify's own guidance is to keep a master below −1 dB true peak, and below −2 dB if the master is louder than −14 LUFS integrated, because louder tracks gain more distortion in its lossy encoding (Spotify for Artists). |
+| True Peak Limiting                                                                       | on               | Without it, the ceiling only applies to the samples (True peak limiting page).                                                                                                                                              |
+| Oversampling                                                                             | 4x               | FabFilter's recommendation for normal use; it reduces both <Term id="aliasing">aliasing</Term> and inter-sample peaks (Oversampling page).                                                                                  |
+| Lookahead (in the Advanced panel, opened with the Advanced button under the Gain slider) | not below 0.1 ms | Per the help, 4x oversampling together with at least 0.1 ms lookahead keeps inter-sample peaks within about 0.1 dB (True peak limiting page).                                                                               |
+
+The −1 dBTP figure is a delivery target for streaming, not a law. Other platforms and standards may ask for a different value; the Pro-L 2 help names EBU R128 and ATSC A/85 as standards that set a maximum true-peak level.
+
+## How to hear it
+
+This trick is mostly about what you **don't** hear later, so check it with meters and an export:
+
+- **Compare the meters.** With TP metering on, play the loudest section with True Peak Limiting off and then on. With it off, the true-peak reading can go above the ceiling you set; with it on, it should stay at or below it.
+- **Listen to the delta.** **Audition Limiting** in the Output Level panel plays the difference between input and output (Input and output options page). With true-peak limiting on, you may hear a little more being taken off the loudest hits.
+- **A/B at matched loudness.** **Unity Gain** sets the Output Level to the inverse of the Gain, so you can compare limited and unlimited at about the same level (Input and output options page). On most material, the true-peak version should sound the same; if it sounds duller, you are limiting too hard overall.
+- **Export and re-check.** Render the master and check its true peak in another meter. It should match what Pro-L 2 showed.
+
+## Variations and mistakes
+
+**Variations**
+
+- **Louder masters need more room.** If your master is louder than about −14 LUFS integrated, Spotify suggests keeping true peak below −2 dB (Spotify for Artists).
+- **Higher oversampling for the final render.** 8x, or 16x/32x offline, if the CPU allows it (Oversampling page).
+
+**Mistakes**
+
+- **Leaving the ceiling at −0.1 dB with true-peak off.** The samples are safe, but the rebuilt waveform can still clip after encoding.
+- **Turning the ceiling down to make it quieter.** The ceiling is a safety limit. Use Gain for loudness, or turn the mix down before the limiter.
+- **Anything after the limiter.** Any effect after Pro-L 2 can raise the peaks again, and so can pushing the Master fader up: FL's track fader is applied after the effects (Mixer page).
+- **Expecting it to fix a slammed master.** True-peak limiting stops overs; it doesn't make an over-limited master sound open again.

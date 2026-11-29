@@ -1,0 +1,96 @@
+---
+title: Transient shaping before compression
+description: Use Transient Processor to add snap or cut the ring of drums directly, instead of coaxing a compressor into doing it.
+type: trick-card
+whyItMatters: When a drum lacks punch or rings too long, a compressor can only fix that indirectly, through threshold, attack and release, and the result changes with how hard you hit it. A transient shaper changes the start and the tail of each hit directly, whatever the level, so it is the faster and more predictable tool for that job.
+concepts:
+  - compression
+plugins:
+  - Transient Processor
+  - Fruity Limiter
+sources:
+  - title: Image-Line FL Studio online manual, Transient Processor
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Transient%20Processor.htm
+  - title: Image-Line FL Studio online manual, Fruity Limiter
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Limiter.htm
+glossary:
+  - transient
+  - transient-shaper
+  - attack
+  - release
+  - threshold
+  - peak
+  - crest-factor
+sidebar:
+  order: 3
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[From the manual, not yet checked in FL Studio]
+The FL steps below come from the Image-Line manual pages listed in the sources, read as text and paraphrased. They target FL Studio 26.1.3 but have not been checked in FL yet. The Transient Processor page gives no numeric ranges for Attack, Release, Drive or Gain, so the amounts below are described as directions, not numbers.
+:::
+
+## Problem
+
+A drum loop or a snare sounds soft and flat, or the opposite: the hits are fine but each one rings on and the groove sounds washy. The usual reflex is a compressor with a slow attack (for punch) or a fast release (for less ring). That works, but only around one input level: the effect changes as soon as the drums get louder or quieter, and the compressor also changes the overall dynamics you may have been happy with.
+
+## Concept
+
+A <Term id="transient">transient</Term> is the short burst at the start of a hit. The [compression lesson, section 5](/concepts/compression/#5-attack-and-release-how-fast-it-reacts-and-lets-go) shows how a compressor's attack lets that burst through or clamps it, and how release sets what happens to the tail. A <Term id="transient-shaper">transient shaper</Term> skips the threshold: it detects the start and the decay of each hit and turns them up or down directly. No threshold means the result doesn't depend on how loud the drums are.
+
+## Signal flow
+
+```text
+Drums ──► Transient Processor (shape attack and tail)
+      ──► compressor, if still needed (control level)
+      ──► Mixer track fader
+```
+
+- Shape first, then compress. The compressor then works on drums that already have the envelope you want, and only has to control level.
+- Transient Processor itself splits the signal: below its **Split Frequency** the sound passes unprocessed, above it the transient processing applies (Transient Processor page).
+
+## Steps in FL
+
+1. **Put Transient Processor on the drum track or drum bus**, in the slot before any compressor.
+2. **Hear what it is working on.** Per the manual, set **Split Balance** fully wet while you adjust, so you hear only the processed part (Transient Processor page).
+3. **Set Split Frequency.** It is the crossover between the unprocessed low band and the processed high band, 5 Hz to 1000 Hz, default 260 Hz. Lower it to include more of the low-end thump (Transient Processor page).
+4. **Shape the start with Attack.** Turning it up adds snap; turning it down softens an overly snappy sound. **Attack Shape** (Sharp / Medium / Soft) sets the detection window: Sharp is faster with more distortion, Soft is gentler (Transient Processor page).
+5. **Shape the tail with Release.** Turning it up brings out the decay and room; turning it down tightens the hit. The manual notes that Release has the biggest effect on perceived loudness, and that low settings can suppress reverb tails. **Release Shape** works like Attack Shape (Transient Processor page).
+6. **Bring Split Balance back** to blend the unprocessed low band in again.
+7. **Set Gain** to match the level with the plugin bypassed, so you compare shape, not loudness. If you used **Drive** (analog-style saturation; an LED lights when it is active), you may need to adjust Gain more (Transient Processor page).
+8. **Then compress, if you still need to.** For example, Fruity Limiter's COMP tab with **THRESH**, **RATIO**, **ATT** and **REL** (Fruity Limiter page). Often you will need less compression than before, or none.
+
+## Starting values
+
+Rules of thumb, to be tuned by ear. Directions rather than numbers, because the manual gives no ranges.
+
+| Control                | Start at                                                                                     | Why                                                                                                                                       |
+| ---------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Split Frequency        | default 260 Hz                                                                               | A safe middle: kick and bass weight stays untouched, snare and hats get shaped. Lower it only if you want the kick's thump processed too. |
+| Attack / Release Shape | **Sharp** on single hits (kick, snare, hats); **Medium** or **Soft** on loops and full mixes | This is the manual's own advice: complex material needs a wider, gentler detection window.                                                |
+| Attack                 | a small boost first                                                                          | Easy to overdo: the manual warns that boosting Attack can raise peaks considerably, which then hits the compressor or limiter harder.     |
+| Release                | a small cut for tighter drums, a small boost for more room                                   | Release changes perceived loudness the most, so small moves go a long way.                                                                |
+| Drive                  | off                                                                                          | Keep saturation as a separate decision, so you can hear what the shaping alone does.                                                      |
+
+## How to hear it
+
+- **Loop one bar of drums** and bypass Transient Processor on and off, after matching the level with **Gain**. Listen to the start of each snare hit: more Attack should make it sound closer and sharper, without the hit getting longer.
+- **Listen to the gaps between hits** while you move Release. Cutting it should make the gaps drier and the groove tighter; boosting it brings the room up.
+- **Watch the output meter** when you boost Attack. Taller peaks with the same average level mean a higher <Term id="crest-factor">crest factor</Term>, and that is what the next compressor or limiter will react to.
+- **Check it in the mix.** Snap that sounds good solo can poke out once everything plays.
+
+## Variations and mistakes
+
+**Variations**
+
+- **Softening harsh drums.** Turn Attack down instead of up to tame clicky kicks or spiky hats without EQ.
+- **Drying a roomy loop.** A low Release can pull reverb and room out of a sampled loop (Transient Processor page).
+- **Shape, then parallel compress.** Shaping first gives a parallel compressor ([compression lesson, section 11](/concepts/compression/#11-parallel-compression-blend-instead-of-squash)) cleaner transients to blend against.
+
+**Mistakes**
+
+- **Using it on sustained sounds.** Transient processing needs transients. Pads and smooth sustained sounds respond poorly (Transient Processor page).
+- **Comparing louder against quieter.** A boosted Attack or Release makes the drums louder, and louder tends to win. Match with Gain before deciding.
+- **Boosting Attack, then crushing it with a compressor.** A fast compressor afterwards catches exactly the peaks you just made. If you compress after shaping, use a slower attack, or ease off one of the two.
+- **Sharp shape on a full mix.** The manual reserves Sharp for single hits; on complex material it is the setting most likely to distort.

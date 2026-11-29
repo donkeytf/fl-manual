@@ -1,0 +1,107 @@
+---
+title: Sidechain ducking with Fruity Limiter
+description: Route the kick to the bass track and let Fruity Limiter's compressor section duck the bass on every hit, the standard FL Studio sidechain.
+type: trick-card
+whyItMatters: Kick and bass share the same low frequencies, and only one of them can own that space at any moment. Sidechain ducking hands it to the kick for a split second on every hit, and knowing how FL routes the key signal means you can set it up on purpose instead of copying a preset.
+concepts:
+  - compression
+plugins:
+  - Fruity Limiter
+sources:
+  - title: Image-Line FL Studio online manual, Fruity Limiter
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Limiter.htm
+  - title: Image-Line FL Studio online manual, Mixing & Effects (Mixer, send and sidechain switches)
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/mixer.htm
+glossary:
+  - sidechain
+  - ducking
+  - threshold
+  - ratio
+  - knee
+  - attack
+  - release
+  - pumping
+  - send
+sidebar:
+  order: 1
+---
+
+import Term from '../../../components/Term.astro';
+import CompressorDemo from '../../../components/compression/CompressorDemo.tsx';
+
+:::caution[From the manual, not yet checked in FL Studio]
+The FL steps below come from the Image-Line manual pages listed in the sources, read as text and paraphrased. They target FL Studio 26.1.3 but have not been checked in FL yet. The manual gives no numeric ranges for most Fruity Limiter knobs, so the numbers here are rules of thumb, not settings copied from the manual.
+:::
+
+## Problem
+
+The kick and the bass both play in the lowest octave or two. When they hit together, they add up into one blurred thump, and neither the kick's punch nor the bass note comes through. Turning the bass down for the whole song costs you the bass; EQ alone can only split the space by frequency, not by time.
+
+## Concept
+
+This is <Term id="sidechain">sidechain</Term> compression used for <Term id="ducking">ducking</Term>: a compressor sits on the bass, but its detector listens to the kick. The [compression lesson, section 10](/concepts/compression/#10-sidechain-and-ducking-let-another-sound-do-the-pushing) explains and demonstrates it. Threshold, ratio, attack and release behave exactly as in [sections 2 to 5](/concepts/compression/#2-threshold-where-compression-starts) of that lesson, but on the kick's level.
+
+## Signal flow
+
+```text
+Kick track ──► Master
+     │
+     └─(sidechain send, level 0)──► Bass track
+                                      │
+Bass audio ──► Fruity Limiter (COMP, key = kick track) ──► Master
+```
+
+- The kick still plays through its own track to the Master. The sidechain send only feeds the detector; it does not add kick audio to the bass track.
+- Only the bass is turned down. The kick is not processed at all.
+
+## Steps in FL
+
+1. **Give the kick and the bass their own Mixer tracks.** Any insert track can receive audio from another through the send switches (Mixer manual page).
+2. **Put Fruity Limiter on the bass track** in an effect slot.
+3. **Create the sidechain send.** Select the **kick** track. On the **bass** track, right-click the send switch (the manual calls it the Track Send / Sidechain Enable Switch) and choose **Sidechain to this track**. Per the Mixer page this is a macro that creates a send with its volume at 0, so no kick audio is added to the bass (Fruity Limiter page, Mixer page).
+4. **Open the COMP tab** in Fruity Limiter. The page describes LIMIT and COMP tabs, each showing its own controls (Fruity Limiter page).
+5. **Pick the key.** Right-click the **SIDECHAIN** selector in the COMP envelope section and choose the kick track. Per the manual, its options only appear after a sidechain track is set in the Mixer. From then on the compressor's envelope follows the kick, not the bass (Fruity Limiter page).
+6. **Engage compression.** Lower **THRESH** below the kick's peaks, raise **RATIO**, and optionally raise **KNEE** (Fruity Limiter page). With THRESH at its maximum (0 dB) the compressor stage is off.
+7. **Shape the duck** with **ATT** (attack, ms), **REL** (release, ms) and **CURVE** (attack and release curve tension, 1 = immediate to 8 = slow). Use **GAIN** (post-compression makeup gain) only if the bass ends up too quiet overall (Fruity Limiter page).
+
+## Starting values
+
+All of these are rules of thumb to adjust by ear, not values from the manual.
+
+| Control | Start at                                                   | Why                                                                                                                                                                                   |
+| ------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| THRESH  | well below the kick's peaks, for example 15 to 25 dB below | The threshold now refers to the **kick's** level. It must sit under every kick hit, or quiet kicks won't duck the bass.                                                               |
+| RATIO   | about 4:1 or higher                                        | Ducking is about a clear, repeatable dip; a gentle ratio gives a dip too small to hear.                                                                                               |
+| ATT     | as short as it goes (near 0 to 1 ms)                       | The bass must get out of the way at the kick's start, which is where its punch is.                                                                                                    |
+| REL     | about 80 to 200 ms                                         | At 140 bpm a beat lasts about 429 ms. A release much longer than about 150 ms leaves the bass still recovering when the next kick arrives (see the lesson's deep dive in section 10). |
+| KNEE    | low to middle                                              | A softer knee makes the start of the duck less abrupt; it matters less than threshold and release here.                                                                               |
+| CURVE   | leave at default first                                     | The manual ties CURVE to the "bounce-back" of pumping effects at long releases; change it only once the release is right.                                                             |
+| SUSTAIN | leave at default                                           | It sets the RMS averaging window (0 to 1000 ms) and stops the envelope releasing too early. Not needed for a basic duck.                                                              |
+
+## How to hear it
+
+Try it here first, on Song A's kick and bass. This is the same demo as in the compression lesson: the compressor sits on the bass and listens to the kick.
+
+<CompressorDemo client:visible demo="sidechain" />
+
+Then in FL:
+
+- **Solo the kick and bass tracks** and loop a bar where both play. Bypass Fruity Limiter and listen, then switch it back on. With the duck, the kick's start should sound clearer and the bass should "breathe" with the beat.
+- **Watch the bass track's meter**: it should dip on every kick and come back up before the next one.
+- **Listen in the full mix at a moderate volume.** The goal is usually a kick that cuts through, not an audible wobble. If you can hear the bass pumping and you did not want that, the duck is too deep or the release too long.
+
+## Variations and mistakes
+
+**Variations**
+
+- **Pumping on purpose.** Longer release plus more gain reduction gives the obvious dance-music <Term id="pumping">pumping</Term>. Try **Break it: big pump** in the demo above.
+- **Duck other things from the kick.** The same routing works on pads, chords or a reverb return. Several sources can feed the same destination track (Fruity Limiter page).
+- **Duck from a ghost kick.** Route a silent copy of the kick pattern as the key (its own track, not sent to the Master) so that the duck keeps going in sections where the audible kick stops.
+
+**Mistakes**
+
+- **Kick audio doubled.** Using a normal send instead of **Sidechain to this track** sends kick audio into the bass track. The sidechain option sets the send level to 0 (Mixer page).
+- **SIDECHAIN selector is empty.** The sidechain send has not been created yet, or was made from the wrong track. Select the kick track first, then right-click the bass track's send switch.
+- **Threshold set by eye.** The threshold must be judged against the kick's level, not the bass's. If only some kicks duck, lower it.
+- **Release too long.** The bass never recovers between kicks and the low end sounds hollow. Try **Break it: over-ducking** in the demo.
+- **Judging it louder.** Ducking lowers the bass on average. Compare at matched loudness, or the version with more bass will tend to win.
