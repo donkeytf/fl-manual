@@ -619,7 +619,7 @@
   {
     "id": "diode-bridge-compressor",
     "term": "Diode-bridge compressor",
-    "short": "A compressor whose gain element is a bridge of diodes, the circuit behind some classic British console compressors. This is a separate family from VCA, FET, opto and vari-mu.",
+    "short": "A compressor whose gain element is a bridge of diodes. This is a separate family from VCA, FET, opto and vari-mu.",
     "seeAlso": [
       "vca-compressor",
       "fet-compressor",
