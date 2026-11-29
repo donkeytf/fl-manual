@@ -111,7 +111,7 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 | 10.2 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Piano Roll scripts, only if cheap: chord labels as markers, velocity tools | Script logic tested outside FL; runs in FL 26 (owner check) | - | cc:done [ba65238] (owner FL check pending) |
 | 10.3 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:required]` Orchestral humanizer Piano Roll script (low priority) | Same as 10.2 | 10.2 | cc:done [c1bb654] (owner FL check pending) |
 | 11.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:planning]` Genre-focused theory and composition lessons, to be planned separately. Owner 2026-11-29: first topic is chord progressions and basic functional harmony; needs a discussion before planning | Separate plan approved | Phase 8 | cc:TODO |
-| 12.1 | `[model:sonnet]` `[effort:low]` `[lane:release]` `[tdd:skip:release]` Go public: choose a licence, get the owner's OK for each stem, enable Pages | Owner approvals recorded; the public site loads | Phase 6 | cc:TODO |
+| 12.1 | `[model:sonnet]` `[effort:low]` `[lane:release]` `[tdd:skip:release]` Go public: choose a licence, get the owner's OK for each stem, enable Pages | Owner approvals recorded; the public site loads | Phase 6 | cc:done [c7ec3c4] (owner 2026-11-29: MIT code + CC BY 4.0 content, all stems published as FLAC; repo public; Pages live at https://donkeytf.github.io/fl-manual/) |
 
 ## Phase 13: Owner feedback fixes (Required, added 2026-11-28)
 
