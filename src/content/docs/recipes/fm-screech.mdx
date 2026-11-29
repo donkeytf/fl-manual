@@ -1,0 +1,114 @@
+---
+title: FM screech
+description: Build a piercing, metallic FM screech with a pitch sweep in Serum 2 from inharmonic FM, a scream filter, a pitch envelope on Main Tuning and a high-passed FX chain. Every control is cited to the Serum 2 User Guide.
+type: sound-recipe
+whyItMatters: A screech is the opposite of a sub bass. It lives in the upper mids, it is all harmonics, and its drama comes from a pitch sweep, not from the low end. FM makes those harmonics from almost nothing, and knowing which Serum 2 controls move the pitch and the harmonics together lets you shape the scream without making it painful.
+concepts:
+  - bass-sound-design
+plugins:
+  - Serum 2
+  - Edison
+sources:
+  - title: Serum 2 User Guide v2.0.18 (PDF, owner-supplied copy; manual version 1.0.3, April 27, 2025)
+    url: https://www.xferrecords.com/
+  - title: 'FL Studio online manual: Edison'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm
+  - title: 'FL Studio online manual: Edison menu buttons'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm
+verifiedInFL: false
+glossary:
+  - fm-synthesis
+  - operator
+  - modulation-index
+  - inharmonic
+  - harmonic
+  - envelope
+  - lfo
+  - aliasing
+  - oversampling
+  - resampling
+  - wavetable
+  - cutoff-frequency
+sidebar:
+  order: 4
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[Draft: not yet checked in FL Studio]
+Control names and page numbers come from the Serum 2 User Guide v2.0.18. Nothing here has been checked in Serum 2 inside FL Studio yet (`verifiedInFL: false`), and the FL Studio step comes from the Image-Line manual pages in the sources. **Starting values are rules of thumb**, not manual values: tune them by ear. Where the guide is silent, the recipe says "not in manual".
+:::
+
+## Target sound
+
+A short, piercing, metallic scream that dives or rises in pitch: bright and inharmonic, like a siren made of broken glass, sitting well above the bass. It is a lead-style stab you drop in fills and transitions, one note at a time. Because it is bright and loud in the region where hearing is most sensitive, set the level low while you build it.
+
+## Concepts used
+
+- <Term id="fm-synthesis">FM</Term> with a non-whole ratio for the metallic,
+  <Term id="inharmonic">inharmonic</Term> partials: [FM: harsh harmonics from
+  two sines](/concepts/bass-sound-design/#2-fm-harsh-harmonics-from-two-sines).
+- Folding and digital edges: [Distortion and wavefolding](/concepts/bass-sound-design/#3-distortion-and-wavefolding-as-tone-generators), and [bit and sample-rate reduction](/concepts/glitch-ear-candy/#7-bit-and-sample-rate-reduction) if you want the aliasing crunch.
+- Moving the harmonics with a synced LFO: [Wobble rates](/concepts/bass-sound-design/#6-tempo-synced-movement-wobble-rates).
+- Why a bounce loses the sweep: [Resampling as a workflow](/concepts/bass-sound-design/#7-resampling-as-a-workflow).
+
+Tool guides: [Serum 2](/tool-guides/serum-2/), [Edison resampling](/tool-guides/edison-resampling/), and [Gross Beat](/tool-guides/gross-beat/) (a tape-stop on the bounce, see Variations).
+
+## Patch steps in Serum 2
+
+1. **Start clean.** Main menu > Initialization > Init Preset (Serum 2 User Guide v2.0.18, p. 324).
+2. **OSC A: the carrier.** Pick a plain wavetable, ideally a sine or a simple saw: use the 2D view to see one cycle (Serum 2 User Guide v2.0.18, p. 39, p. 40, p. 45). Factory wavetable names are not in manual.
+3. **OSC B: the modulator.** Click the OSC B header to switch it on (Serum 2 User Guide v2.0.18, p. 28). Right-click OCT or SEM and choose **Ratio**, set SRC to OSC A, and start at a ratio of 1.41 (rule of thumb; a non-whole ratio gives inharmonic, metallic partials, per the lesson) (Serum 2 User Guide v2.0.18, p. 30). Turn OSC B's LEVEL down so it only modulates (Serum 2 User Guide v2.0.18, p. 54, p. 57).
+4. **FM on OSC A.** Set WARP 1 to **FM (B)** and raise the knob until the tone is bright and hard: start at about half (rule of thumb) (Serum 2 User Guide v2.0.18, p. 49, p. 54). Then compare **Exp** (the guide: "often described as brighter or harsher") and **Thru-Zero** (the guide says it is especially useful for "lush, metallic, or bell-like tones") (Serum 2 User Guide v2.0.18, p. 54, p. 55). Where Exp, Linear and Thru-Zero take their modulator from is not in manual; test each against FM (B).
+5. **A digital edge (optional).** Set WARP 2 to **Quantize**: a sample-rate reduction on the waveform itself, so "the aliasing sound" follows "the pitch perfectly" rather than ringing at one pitch on every note (Serum 2 User Guide v2.0.18, p. 51, p. 56). Which warp slot runs first is not in manual; **Swap Warps** compares (Serum 2 User Guide v2.0.18, p. 56).
+6. **FILTER 1: the scream.** Switch FILTER 1 on with its **A** switch and choose **Scream LP** in the Misc category: "A high-feedback filter effect that can have a scream-like quality." The SCREAM knob sets the cutoff of the feedback circuit, and "The DRIVE knob affects the amount of scream (raise DRIVE above 50% to hear the scream)" (Serum 2 User Guide v2.0.18, p. 134, p. 135, p. 138, p. 142). Start with DRIVE just above 50% and CUTOFF high (rule of thumb).
+7. **No sub.** Leave the SUB oscillator off: this is a mid-and-top sound, and the low end belongs to your bass (Serum 2 User Guide v2.0.18, p. 124).
+8. **Mono, with glide.** Switch **MONO** on; PORTA sets the glide rate between notes and CURVE its contour (Serum 2 User Guide v2.0.18, p. 216, p. 217, p. 218). Keep PORTA short, since the pitch sweep comes from an envelope below. Whether the glide is perceived through FM needs listening: the ratio keeps the pair related, but whether OSC B's ratio follows a portamento glide of OSC A is not in manual.
+9. **Quality.** In the GLOBAL tab, set the Quality drop-down to High or Ultra: "High quality sets 2x oversampling, while Ultra results in 4x oversampling." (Serum 2 User Guide v2.0.18, p. 312, p. 319). Bright FM aliases easily and the extra oversampling costs CPU.
+
+## Modulation
+
+1. **The pitch sweep: ENV 2 on Main Tuning.** Open the MATRIX tab, create a row with SOURCE **ENV 2** and DESTINATION **Global > Main Tuning**, so "all oscillators follow a coarse pitch change" (Serum 2 User Guide v2.0.18, p. 30, p. 210, p. 211). Using Main Tuning moves the carrier and the modulator together. Set AMOUNT for the sweep range (its units are not in manual) and shape ENV 2: ATK 0, a decay of about 300 to 600 ms and zero sustain gives a dive from high to the note (rule of thumb); a negative AMOUNT inverts it into a rise (Serum 2 User Guide v2.0.18, p. 186, p. 211).
+2. **Harmonic movement: LFO 1 on the FM amount.** Drag **LFO 1** onto OSC A's WARP 1 knob, set BPM and a fast synced RATE (1/8 or 1/16), MODE **RETRIG** so each note starts the same way, and keep the depth moderate (Serum 2 User Guide v2.0.18, p. 191, p. 192, p. 194, p. 195).
+3. **Scream movement: LFO 2 on SCREAM.** A slow LFO (1/2 note or 1 bar) on the filter's SCREAM variable knob, so the filter's scream drifts (Serum 2 User Guide v2.0.18, p. 138, p. 194).
+4. **Mod wheel for depth.** In the matrix, set a row's AUX SOURCE to **Mod Wheel**: the two sources are multiplied, so the LFO's influence is "inaudible unless the ModWheel is raised above zero" (Serum 2 User Guide v2.0.18, p. 211). That gives you a hand-held control over how much screech you get.
+5. **A bark on the FM (optional).** ENV 3 onto the WARP 1 knob with a short decay (Serum 2 User Guide v2.0.18, p. 186, p. 187).
+
+## FX chain
+
+The rack runs top to bottom (Serum 2 User Guide v2.0.18, p. 155).
+
+1. **DISTORTION.** Pick a hard mode by ear (Hard Clip is among the warp modes; the full list of the 13 effect types is not written out in the manual), DRIVE about half, MIX at 100%, LEVEL down to compensate (Serum 2 User Guide v2.0.18, p. 167, p. 168). The module's optional filter (OFF/PRE/POST, TYPE, FREQ, Q) can high-pass the signal before the drive, so the drive does not add low-frequency mud (Serum 2 User Guide v2.0.18, p. 168).
+2. **EQUALIZER.** Left band **High Pass** at roughly 300 to 500 Hz (rule of thumb) to clear the low end for the bass and kick; right band **Low Pass** to tame fizz in the top, or **Peak** to cut a harsh region (Serum 2 User Guide v2.0.18, p. 169, p. 170).
+3. **COMPRESSOR (optional).** SINGLE mode, ratio 2:1 to 4:1, the range the guide calls typical, to keep the sweep from jumping in level (Serum 2 User Guide v2.0.18, p. 163, p. 164).
+4. **DELAY or REVERB (optional, for a transition).** A tempo-synced DELAY with BPM on, a little FEEDBACK and a low MIX, or a REVERB with LO CUT raised so the tail does not add low-end mud (Serum 2 User Guide v2.0.18, p. 166, p. 175).
+5. **UTILITY.** MONO BASS on, WIDTH and LEVEL to finish (Serum 2 User Guide v2.0.18, p. 182). The units of WIDTH are not in manual.
+
+## Resampling
+
+A screech rarely needs resampling to sound right. You bounce it to layer, reverse or stretch the finished scream, or to feed the [granular ear-candy recipe](/recipes/granular-ear-candy-texture/).
+
+**The caveat that matters, and it hits this sound hard.** Serum 2's **Resample to** (Main menu, Rendering) captures one bar "as a wavetable in the selected oscillator (or OSC A and OSC B)" (Serum 2 User Guide v2.0.18, p. 324). Single-cycle slicing means "pitch information is effectively removed": the guide says "if you load a sound that has a pitch bend, the pitch bend will no longer exist" (Serum 2 User Guide v2.0.18, p. 291). The whole point of the screech is its pitch sweep, so a wavetable resample throws it away.
+
+Bounce through audio:
+
+- **Drag one note out of Serum 2.** Hover left of the Serum logo and drag the wave icon to an audio track: "You can quickly export the last played note or chord (in WAV format) to your DAW." (Serum 2 User Guide v2.0.18, p. 22, p. 23).
+- **Or record a pass with Edison**: it "loads into an effect slot (in any mixer track) and will then record or play audio from that position" ([Edison](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm)); its Reverse "Reverses the entire wave or selection." and Send to Playlist as audio clip "Dumps the selection to the Playlist as an Audio Clip." ([Edison menu buttons](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm)). Details are in the [Edison resampling guide](/tool-guides/edison-resampling/).
+- **Reload as audio** only if you want it again in Serum 2: drop the WAV on **Switch OSC type** with Sample or Granular, where "the audio is imported directly without creating a wavetable." (Serum 2 User Guide v2.0.18, p. 294).
+
+## Variations and mistakes
+
+**Variations**
+
+- **Vowel screech.** Swap Scream LP for **Formant-I** and put LFO 1 on its CUTOFF (Serum 2 User Guide v2.0.18, p. 138): the [talking growl recipe](/recipes/talking-growl/).
+- **Rising scream.** Invert the ENV 2 AMOUNT (Serum 2 User Guide v2.0.18, p. 211) and lengthen the decay into a riser.
+- **Octave stack.** Raise UNISON on OSC A and set STACK to **12 (1-3x)**, which distributes voices between the original pitch and octaves above it (Serum 2 User Guide v2.0.18, p. 45, p. 47).
+- **Tape-stop ending.** Bounce the note and put [Gross Beat](/tool-guides/gross-beat/) on the track: its Time envelope's downward slopes "play slower (lower in pitch)" ([Gross Beat](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Gross%20Beat.htm)). The glitch recipe uses it: [glitch stutter fill](/recipes/glitch-stutter-fill/).
+
+**Mistakes**
+
+- **Index too high.** The tone turns to hiss and the pitch disappears. Lower the FM amount or raise oversampling.
+- **Too loud in the 2 to 5 kHz region.** It is tiring and masks the lead and vocals. Check the level against your lead, matched in loudness.
+- **Low end left in.** Without the high-pass, FM sidebands and distortion add mud under the bass.
+- **Resample to for the sweep.** Pitch movement does not survive a wavetable (see above).
+- **Forgetting the ratio.** A whole-number ratio makes a harmonic, almost saw-like tone; the metal comes from a non-whole one.
