@@ -197,6 +197,35 @@ describe('glitch session', () => {
     expect(chain.applyPreset).toHaveBeenLastCalledWith(late.chain);
   });
 
+  it.each(['replaced', 'closed'] as const)(
+    'when the engine slot is %s: the transport listener goes first, then the chain is disposed',
+    async (how) => {
+      const { session, engine, chain, createChain } = setup();
+      const log: string[] = [];
+      const orig = engine.onTransportChange.bind(engine);
+      vi.spyOn(engine, 'onTransportChange').mockImplementation((fn) => {
+        const off = orig(fn);
+        return () => {
+          log.push('unfollow');
+          off();
+        };
+      });
+      chain.dispose.mockImplementation(() => log.push('dispose'));
+      await session.start('stutter', initialSettings('stutter'));
+      if (how === 'replaced') engine.setProcessor(null);
+      else await engine.close();
+      expect(log.slice(0, 2)).toEqual(['unfollow', 'dispose']);
+      if (how === 'replaced') {
+        // a disposed rig never hears the transport again, and the next start builds a new one
+        chain.setTransportStart.mockClear();
+        engine.play();
+        expect(chain.setTransportStart).not.toHaveBeenCalled();
+        await session.start('stutter', initialSettings('stutter'));
+        expect(createChain).toHaveBeenCalledTimes(2);
+      }
+    },
+  );
+
   it('a failed start shows the error on its own demo', async () => {
     const { session, createChain } = setup();
     createChain.mockRejectedValueOnce(new Error('worklet failed'));

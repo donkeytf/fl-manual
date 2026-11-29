@@ -12,7 +12,7 @@
  * rough K-weighting, k-weighting.ts), mono down-mix, 50 ms blocks gated on the dry path at
  * −60 dBFS, 3 s of gated material, clamped to ±24 dB. Because a glitch pattern changes the level
  * from step to step, the 3 s estimate depends on where the measurement starts; the render tries
- * a start on every beat and uses the LARGEST gain (the worst case for the limiter), and reports
+ * a start on every 1/16 step (every glitch-step boundary) and uses the LARGEST gain (the worst case for the limiter), and reports
  * the whole-loop value too. Master volume at its loudest (0 dB).
  */
 
@@ -212,11 +212,12 @@ export function renderLesson(input: LessonRenderInput): LessonRenderResult {
   let matchDb = 0;
   let wholeDb: number | null = null;
   if (settings.matching) {
-    const beat = (60 / settings.chain.bpm) * fs;
+    // a measurement can start on any glitch step: try every 1/16 step boundary
+    const step = (60 / settings.chain.bpm / 4) * fs;
     const blockLen = Math.round(MATCH_BLOCK_SECONDS * fs);
-    const beats = Math.floor(dry[0].length / beat);
-    const starts = Array.from({ length: Math.max(1, beats) }, (_, k) =>
-      Math.round((k * beat) / blockLen),
+    const steps = Math.floor(dry[0].length / step);
+    const starts = Array.from({ length: Math.max(1, steps) }, (_, k) =>
+      Math.floor((k * step) / blockLen),
     );
     const est = estimateMatch(
       blockLoudness(dry, fs),
