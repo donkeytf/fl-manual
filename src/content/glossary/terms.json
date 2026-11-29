@@ -929,5 +929,82 @@
     "short": "A table in a synth that lists every modulation: which source (an LFO, an envelope, velocity) moves which destination (a knob), and by how much. It shows at a glance what is moving what.",
     "seeAlso": ["modulation", "lfo", "envelope"],
     "lesson": "/concepts/bass-sound-design/"
+  },
+  {
+    "id": "ear-candy",
+    "term": "Ear candy",
+    "short": "Small, often glitchy or textural sounds placed in the background of a mix to add interest and detail: stutters, reversed snippets, granular sparkles. They decorate the main parts rather than compete with them.",
+    "seeAlso": ["botanica", "stutter", "granular-synthesis"],
+    "lesson": "/concepts/glitch-ear-candy/"
+  },
+  {
+    "id": "botanica",
+    "term": "Botanica",
+    "short": "In this handbook, the owner's name for a style of bass music full of very glitchy synths used as ear candy. Its sounds are often made with granular synthesis on top of dubstep-style sound design.",
+    "long": "The definition is the handbook owner's own; we could not find a published source that defines the genre.",
+    "seeAlso": ["ear-candy", "granular-synthesis", "growl"],
+    "lesson": "/concepts/glitch-ear-candy/"
+  },
+  {
+    "id": "stutter",
+    "term": "Stutter",
+    "short": "Repeating a short slice of audio (a 1/16, a 1/32) several times in a row, in time with the track, so the sound seems to stammer. Faster and faster repeats make a roll; this is also called a retrigger.",
+    "seeAlso": ["tempo-sync", "ear-candy", "step-sequencer"],
+    "lesson": "/concepts/glitch-ear-candy/"
+  },
+  {
+    "id": "tape-stop",
+    "term": "Tape stop",
+    "short": "Slowing audio down to a standstill, so its pitch and speed fall together, like a tape machine or turntable losing power. The reverse, speeding up from a standstill, is a tape start.",
+    "seeAlso": ["stutter", "ear-candy"],
+    "lesson": "/concepts/glitch-ear-candy/"
+  },
+  {
+    "id": "slice",
+    "term": "Slice",
+    "short": "A short piece cut out of a longer recording, usually on the beat grid (one 1/8 or 1/16 of a bar). Slices can be replayed, reordered or reversed to make new rhythms.",
+    "seeAlso": ["stutter", "resampling"],
+    "lesson": "/concepts/glitch-ear-candy/"
+  },
+  {
+    "id": "granular-synthesis",
+    "term": "Granular synthesis",
+    "short": "Making sound from many tiny snippets of a recording, called grains, each a few to a few hundred milliseconds long, played back overlapped, re-pitched, scattered in time or reversed. It can stretch, freeze or smear any audio into a texture.",
+    "seeAlso": ["grain", "resampling", "ear-candy"],
+    "lesson": "/concepts/glitch-ear-candy/"
+  },
+  {
+    "id": "grain",
+    "term": "Grain",
+    "short": "One tiny snippet of audio in granular synthesis, typically 5 to 500 ms long, faded in and out by a window shape so it starts and ends without a click. Many overlapping grains make a cloud.",
+    "seeAlso": ["granular-synthesis"],
+    "lesson": "/concepts/glitch-ear-candy/"
+  },
+  {
+    "id": "sample-rate-reduction",
+    "term": "Sample-rate reduction",
+    "short": "Holding each sample value for longer, as if the audio were recorded at a much lower sample rate. High frequencies fold back as new, unrelated tones (aliasing), giving a metallic, robotic sound. Often paired with bit reduction in a bitcrusher.",
+    "seeAlso": ["bit-reduction", "aliasing"],
+    "lesson": "/concepts/glitch-ear-candy/"
+  },
+  {
+    "id": "step-sequencer",
+    "term": "Step sequencer",
+    "short": "A pattern editor that divides a bar into equal steps (often 16 sixteenth notes) and lets you switch something on or off on each step, such as a note, a drum hit or a glitch effect.",
+    "seeAlso": ["stutter", "tempo-sync"],
+    "lesson": "/concepts/glitch-ear-candy/"
+  },
+  {
+    "id": "arpeggiator",
+    "term": "Arpeggiator",
+    "short": "A synth feature that turns held notes into a rhythmic pattern, playing them one after another in time with the track, with settings such as rate, direction, gate length and repeats.",
+    "seeAlso": ["step-sequencer", "tempo-sync"]
+  },
+  {
+    "id": "stereo-width",
+    "term": "Stereo width",
+    "short": "How spread out a sound is between the left and right speakers, from mono (both sides the same, in the middle) to wide (the sides differ). Widening background parts leaves the centre free for the main elements.",
+    "seeAlso": ["masking", "ear-candy"],
+    "lesson": "/concepts/glitch-ear-candy/"
   }
 ]

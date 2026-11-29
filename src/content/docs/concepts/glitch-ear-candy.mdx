@@ -1,0 +1,422 @@
+---
+title: Glitch and granular ear candy
+description: How botanica-style ear candy is made, one idea at a time (stutters and retriggers, reverse and tape stop, slice shuffles, granular synthesis, granular on a resampled growl, bitcrushing, a 16-step glitch pattern, and placing it all in a mix), with a live demo on Song A's synths or a bounced growl and, for every idea, where it lives in Serum 2.
+type: concept
+whyItMatters: Ear candy is what makes a bass track sound detailed instead of empty, but it is easy to overdo. Each glitch is a simple move (repeat a slice, play it backwards, slow it down, scatter it into grains, crush it), and the art is in choosing one, putting it on the right step, and keeping it quiet, wide and out of the low end. Once you can hear what each move does, you can build these sounds in Serum 2 on purpose and place them so they decorate the track instead of cluttering it.
+demos:
+  - candy
+  - stutter
+  - reverse-tape
+  - shuffle
+  - granular
+  - granular-bass
+  - crush
+  - sequencer
+  - placement
+  - playground
+glossary:
+  - ear-candy
+  - botanica
+  - growl
+  - granular-synthesis
+  - masking
+  - loudness-matching
+  - limiter
+  - dbfs
+  - stutter
+  - tempo-sync
+  - lfo
+  - arpeggiator
+  - step-sequencer
+  - tape-stop
+  - envelope
+  - slice
+  - grain
+  - resampling
+  - wavetable
+  - bit-reduction
+  - sample-rate-reduction
+  - aliasing
+  - stereo-width
+  - high-pass-filter
+  - modulation-matrix
+plugins:
+  - Serum 2
+  - Gross Beat
+  - Edison
+sources:
+  - title: Serum 2 User Guide v2.0.18 (PDF, owner-supplied copy; manual version 1.0.3, April 27, 2025)
+    url: https://www.xferrecords.com/
+  - title: 'FL Studio online manual: Gross Beat'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Gross%20Beat.htm
+  - title: 'FL Studio online manual: Edison'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm
+  - title: 'FL Studio online manual: Edison menu buttons'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm
+  - title: 'FL Studio online manual: Audio Clips'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/playlist_audioclip.htm
+sidebar:
+  order: 8
+---
+
+import Term from '../../../components/Term.astro';
+import GlitchDemo from '../../../components/glitch/GlitchDemo.tsx';
+
+<Term id="ear-candy">Ear candy</Term> is the small stuff in the background of a
+track: a stutter at the end of a phrase, a reversed swell, a sparkle of grains,
+a crunchy little fill. This page is about the glitchy kind used in
+<Term id="botanica">botanica</Term>. The handbook owner describes botanica as "a
+genre that features a lot of very glitchy synths used as 'ear candy', background
+elements to add interest and texture. Creating these sounds is often complex,
+sometimes using granular synthesis on top of more dubstep-style sound design."
+That description is the owner's own: we could not find a published definition of
+the genre. So this lesson builds on the [bass sound design
+lesson](/concepts/bass-sound-design/): take a dubstep-style sound such as a
+<Term id="growl">growl</Term>, bounce it to audio, then mangle it, one move at a
+time.
+
+Every section ends with an **In Serum 2** box: the controls that do the same job in Serum 2, with the page of the Serum 2 User Guide (version 2.0.18) they come from. Where the guide does not say something, the box says "not in manual". FL Studio tools appear only where Serum 2 can't do the job: glitching audio that is already on a mixer track (Gross Beat) and bouncing a sound to audio (Edison).
+
+**How the demos work.** Nothing plays until you press **Play**. Every demo runs a source through the same glitch chain: stutter, reverse, tape stop/start, slice shuffle, granular and bitcrush, in that order, each with an **On / Bypassed** button. The source is either **Song A's synths stem** (8 bars at 140 bpm) or a **resampled growl**: one bar of the talking growl from the bass lesson, bounced in your browser at 140 bpm. Song B never plays on this page. The glitches follow a one-bar, 16-step pattern locked to the loop. Only one demo plays at a time, and everything goes through a safety <Term id="limiter">limiter</Term> (ceiling −1 <Term id="dbfs">dBFS</Term>) and a master volume that starts at −12 dB. This is a teaching chain built for this page, not an emulation of Serum 2.
+
+**The A/B is loudness matched.** **Hearing: A / B** flips between the dry source (A) and the glitched one (B). Because louder sounds better, B is <Term id="loudness-matching">loudness matched</Term> to A: one fixed gain, measured over at least 3 seconds of sound, so that you compare the effect and not the level. A glitch pattern changes the level from step to step, so the match is a long-term average and the badge shows the gain it settled on. After a preset or a change of source the badge says "Measuring…" for a few seconds: let the loop play.
+
+## 1. What ear candy is and where it sits
+
+**Why this matters:** ear candy is a supporting part. Turned up, full range and busy, it stops decorating the track and starts fighting the lead for the same space, which is <Term id="masking">masking</Term>. Most of the craft is restraint: low level, kept out of the low end, spread to the sides, and only as dense as the track has room for.
+
+Three things decide whether a glitch reads as background detail or as clutter:
+
+- **Level.** Ear candy sits below the main parts; in the first preset here it is 14 dB under the synths. A good test: you notice it more when it stops than while it plays.
+- **Where in the spectrum and the stereo field.** A high-pass filter keeps it out of the bass and kick, and a wider <Term id="stereo-width">stereo width</Term> moves it to the sides, leaving the centre to the lead, bass and vocals.
+- **Density.** A glitch on every step is a texture you stop hearing; a glitch at the end of a phrase is an event. Leave gaps.
+
+In this demo the glitch chain plays as a **layer under the dry synths** (B = synths + layer, A = synths alone).
+
+<GlitchDemo client:visible demo="candy" />
+
+:::tip[Try this]
+Press **Play** on **Ear candy in the background** and flip **Hearing: A / B**. The difference is small, but B has a shimmer around the synths that A lacks. Now pick **Too loud, full range**: the same cloud at full level turns into a second lead. Then **Too busy: glitches on every step**: it is impressive for a bar, then tiring. In the placement panel, lower **Layer level** on the busy preset until it sits behind the synths.
+:::
+
+:::note[In Serum 2]
+
+- **What the granular mode is for:** the guide says "Using the granular mode, you can create everything from shimmering, ethereal pads to glitchy, fragmented effects, offering limitless possibilities for sonic exploration." (Serum 2 User Guide v2.0.18, p. 85).
+- **Level, width and a high-pass in one place:** the UTILITY module in the FX rack has LPF, HPF, WIDTH, PAN, MIX and LEVEL (p. 182).
+- **Per-oscillator level and pan:** each granular oscillator has PAN and LEVEL knobs (p. 102).
+- **How loud a glitch should sit in your track:** not in manual (it is a mixing choice; section 9 comes back to it).
+
+:::
+
+## 2. Stutter and retrigger
+
+**Why this matters:** the <Term id="stutter">stutter</Term> is the most recognisable glitch: a slice of the sound repeated in time, like a skipping CD. Because the repeats are locked to the tempo (<Term id="tempo-sync">tempo sync</Term>), it stays in the groove, and speeding the repeats up from 1/16 to 1/32 to 1/64 makes the classic build-up roll.
+
+A stutter captures the first slice of a step, say a 1/16 note, and plays it again and again until the step ends. Three settings shape it:
+
+- **Slice length.** 1/8 sounds like a rhythmic hiccup; 1/32 and 1/64 are so fast that the repeats blur into a buzzy, pitched tone.
+- **Pitch per repeat.** Raising each repeat by a semitone makes a rising roll.
+- **Decay per repeat.** Dropping a few dB per repeat makes the stutter fade like an echo instead of chopping.
+
+In a synth the same rhythmic chop is usually made with a tempo-synced <Term id="lfo">LFO</Term> drawn in steps, or with the <Term id="arpeggiator">arpeggiator</Term> retriggering notes; the box below shows where both live in Serum 2.
+
+<GlitchDemo client:visible demo="stutter" />
+
+:::tip[Try this]
+Play **1/8 repeat on beat 4** and listen to the end of each bar. Then **Stutter roll** (beat 3 repeats a 1/16, beat 4 rolls at 1/32 then 1/64) and **Pitched 1/32 roll**. On **Decaying 1/16 echo**, raise **Decay per repeat** to 6 dB and back to 0. Paint your own: pick **Stutter** in **Paint with**, set **Slice length** to 1/32, and click steps 13 to 16. With the keyboard, Tab to the grid, move with the arrow keys and press Space to paint.
+:::
+
+:::note[In Serum 2]
+
+- **Rhythmic gates and retriggers with an LFO:** Shift-click in the LFO graph to "Draw steps at the grid size (step sequencer)" (Serum 2 User Guide v2.0.18, p. 190); GRID sets the step size and BPM, TRIP and DOT sync the RATE to the tempo (p. 192). Drag the LFO onto a level knob to chop the sound in time (assigning an LFO, p. 194).
+- **Restart on every note:** the LFO MODE RETRIG "Retriggers the LFO, causing the LFO to start with a new note."; ENVELOPE plays one cycle, and a loopback point can loop part of it (p. 191).
+- **The arpeggiator:** RATE with BPM or HZ, TRIP and DOT (p. 248); REPEATS, GATE and CHANCE (p. 262). Its RETRIGGER pane can restart the pattern when the slot is launched (LAUNCH), on an incoming note (NOTE, FIRST) or at a set interval (RATE): "The rate sets the interval at which the arpeggiator is retriggered." (p. 262).
+- **The clip sequencer:** the CLIP module's piano roll uses a 1/16 grid by default, and smaller grids such as 32nd notes allow "rapid hi-hat patterns, rolls" (p. 228). Chop (Cmd-U/Ctrl-U) chops the selected notes (p. 226).
+- **Repeating a slice of a sample:** in Sample or Granular mode, a Fwd Loop between the loop markers repeats one section (p. 77, p. 79); Link Loop Length keeps the loop the same length while you modulate its start (p. 78).
+- **A tempo-synced stutter of audio that is already playing on another track:** not in manual (Serum 2 is a synth; see Gross Beat below).
+
+:::
+
+**In FL Studio**, to stutter audio that is already on a mixer track (a bounced growl, a vocal, a whole bus), use **Gross Beat**. The manual calls it a "real-time, audio-stream playback, pitch, position and volume manipulation effect" and says "Gross Beat stores audio in a 2-bar rolling buffer controlled by 36 time and 36 volume mapping envelopes", for beat-synced glitch, stutter, repeat, scratching and gating effects ([Gross Beat](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Gross%20Beat.htm)). Its Time envelope is a sample offset: the top of the mapping panel is real time, and mappings further down play audio from further back ([Gross Beat](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Gross%20Beat.htm)), which is how a time envelope repeats a slice.
+
+<details>
+<summary>Deep dive: how the demo's stutter stays in time and click-free</summary>
+
+Every stage records its input into a ring buffer indexed by the absolute sample frame and only reads the past, so the chain has no latency and the dry A path needs no delay. The grid is sample-accurate: step k of a bar starts at `t0 + round(k·L)`, rounded per step and never accumulated, so 32 slices of 1/32 at 140 bpm are exactly one bar (75600 samples at 44.1 kHz). Repeat 0 of a stutter is the live signal, so a run starts without a seam, and every jump crossfades over 2 ms with a raised cosine. The DSP tests check that no sample-to-sample step exceeds three times the input's own largest step, and that the same stutter without the crossfade fails that check.
+
+</details>
+
+## 3. Reverse and tape stop
+
+**Why this matters:** reversed audio swells in and cuts off, the opposite of a normal note, so a reversed slice pulls the ear forward into the next beat. A <Term id="tape-stop">tape stop</Term> slows the sound until it stops, pitch and speed falling together: a dramatic way to end a phrase or announce a drop.
+
+- **Reverse** plays the slice just heard backwards, once per slice length (1/8 by default) for as long as the step lasts. It always lags one slice behind, because it can only reverse what it has already heard.
+- **Tape stop** ramps the playback speed from normal to zero over the step. Halfway through a linear stop the speed is half, so the pitch is an octave down. The **Curve** setting shapes the ramp: below 1 the speed holds up and then falls away at the end, above 1 it drops quickly at first and then crawls.
+- **Tape start** is the reverse ramp: a wind-up from a standstill that then splices back to the music in time.
+
+Inside a synth, a tape stop is a pitch drop driven by an <Term id="envelope">envelope</Term>, ideally together with slower sample playback.
+
+<GlitchDemo client:visible demo="reverse-tape" />
+
+:::tip[Try this]
+Play **Reverse on beats 2 and 4** and listen for the swell before each cut. Then **Tape stop**: the downbeat winds up, the last beat winds down. Pick **Slow, curved tape stop** and drag **Curve** from 0.5 to 3: low values hold on and then fall off a cliff, like a turntable losing power; high values drop the pitch at once and then crawl to a stop.
+:::
+
+:::note[In Serum 2]
+
+- **Reversing a sample:** right-click the sample and choose Reverse ("Reverse the audio sample."), a non-destructive operation (Serum 2 User Guide v2.0.18, p. 73). The loop menu has Rev Loop and Fwd/Rwd Loop (p. 78), and dragging the loop end marker before the loop start reverses the loop direction (p. 79).
+- **Reversing on the fly:** the SCAN menu's Reverse can be automated or modulated to switch direction (p. 80, p. 100). In Granular mode a negative SCAN reverses the playhead (p. 99), and Reverse Grains on the DIR knob reverses the grains themselves (p. 103).
+- **A pitch drop for a tape stop:** CRS tunes in continuous semitones and the guide calls it "most useful as a modulation destination or automation parameter for wide sweeps"; Global > Main Tuning makes every oscillator follow a coarse pitch change (p. 29–30). Drag an envelope onto it to drop the pitch at note on (assigning an envelope, p. 187), or use an LFO in ENVELOPE mode, which plays a single cycle (p. 191).
+- **Slowing a sample down:** in Sample mode SCAN sets "the speed and direction of the sample playback" (p. 80), so an envelope on SCAN slows the playback. Whether that also lowers the pitch, as a real tape stop does, is not in manual.
+- **A tape-stop effect for audio from another track:** not in manual (see Gross Beat below).
+
+:::
+
+**In FL Studio**, Gross Beat does tape stops on any mixer track: in its Time envelope, horizontal segments play at normal speed, segments that slope upward from left to right play faster and higher, and segments that slope downward play slower and lower in pitch; matching the Safety Line pauses playback ([Gross Beat](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Gross%20Beat.htm)). A downward slope that bends towards the Safety Line is a tape stop.
+
+<details>
+<summary>Deep dive: the tape-stop maths</summary>
+
+The demo's speed during a stop is `(1 − u)^curve`, where `u` runs from 0 to 1 over the step, and the pitch is `12·log2(speed)` semitones. The read position is the integral of the speed, `(1 − (1 − u)^(c+1))/(c+1)` of the step for a stop, so a linear stop travels half the step's worth of audio and is −12 st halfway. The last 10% fades out. A tape start lags behind the music by the distance it did not travel and then jumps back to the live signal at the end of the step, with the 2 ms crossfade hiding the splice.
+
+</details>
+
+## 4. Slice shuffle and micro-edits
+
+**Why this matters:** cutting a bar into equal <Term id="slice">slices</Term> and playing them in a new order keeps the timing and the sound but scrambles the phrase. Large slices give a new riff from old material; tiny slices with a new order every bar give the restless micro-edits that make glitch music sound hand-cut.
+
+The shuffle cuts each bar into equal slices (2 to 32) and plays slice 1 from slice 5, slice 2 from slice 3, and so on. **Random** uses a seeded order, so the same seed always gives the same order; **New order every bar** draws a fresh one each bar. **Swap pairs** plays 2-1-4-3, and **Reverse order** plays the last slice first.
+
+<GlitchDemo client:visible demo="shuffle" />
+
+:::tip[Try this]
+Play **Shuffle, 8 slices**, then step **Seed** up a few times: each seed is a different, repeatable riff. Try **Swap pairs**: still in time, but the phrase stumbles. Then **Micro-edits: 32 slices, new order every bar**, and drag **Slices per bar** from 32 down to 4 while it plays.
+:::
+
+:::note[In Serum 2]
+
+- **Slicing a sample:** right-click the sample and choose Slice Auto (slices at a threshold you set with the yellow line) or Slice Manual (adjust or add slices by hand) (Serum 2 User Guide v2.0.18, p. 74–75). Each slice gets its own trigger note (p. 74). Slicing works the same in Sample, Granular and Spectral modes (p. 74).
+- **Slices into the clip sequencer:** Send to Selected Clip or Auto-Sync to Clip put the slices on successive notes of a clip (p. 76). Play Single Slice plays one slice per note, and a mod source on the "single slice" destination picks which (p. 76).
+- **Random order:** the clip MODE Random makes the "Playback position jumps between slices at random", and Rand.No Dup never plays the same slice twice in a row (p. 234). The arpeggiator's pattern MODE has Random, Rand Start and Rand End, with TIME setting how often it jumps (p. 251). An S&H LFO (p. 191) on the single-slice destination picks a random slice.
+- **Hand edits:** in the clip piano roll, Reverse "Reverse the order of selected notes" and Chop chops them (p. 226–227).
+- **No clicks at the cuts:** Fade Edges applies a 1 ms to 128 ms fade at the start and end of the sample (p. 73); Snap to Zero puts markers on zero crossings (p. 72).
+
+:::
+
+<details>
+<summary>Deep dive: why the shuffle never needs the future</summary>
+
+A shuffle that plays slice 5 in the place of slice 1 would need audio that has not happened yet. The demo avoids this: slice j plays this bar's copy of slice perm[j] if that slice has already been heard (perm[j] ≤ j), and otherwise the previous bar's copy. In the very first bar, which has no previous bar, such a slice plays straight instead of silence. The random order is a seeded Fisher–Yates shuffle, so it is deterministic for a seed.
+
+</details>
+
+## 5. Granular synthesis
+
+**Why this matters:** <Term id="granular-synthesis">granular synthesis</Term> turns any recording into raw material. Cut into tiny <Term id="grain">grains</Term> and replayed overlapped, scattered and re-pitched, the same audio can become a frozen pad, a shimmering halo, a buzzing texture or a spray of fragments. It is the main tool behind botanica's sparkles and smears.
+
+A grain is a short snippet (5 to 500 ms) with a fade in and out, the **window**, so it never clicks. The engine starts grains at a steady rate and sums them. The controls, and what they do:
+
+- **Grain size.** Long grains (100 ms and up) still sound like the source; short ones (10 to 30 ms) turn into a buzzy, pitched texture.
+- **Density.** Grains per second. Low density gives separate fragments; high density a continuous cloud.
+- **Position and scan speed.** Where in the recent audio the grains come from, and how fast that point moves. At 1× the cloud follows the music; at 0 the read point stays put, so the grains hang on one moment (until it is 2 seconds old, then it jumps to fresh audio); negative values play backwards.
+- **Spray.** Random jitter of each grain's position, which smears the timing.
+- **Pitch and random pitch.** Transposes every grain (an octave up for sparkle), or each by a random amount for a chorus-like spread.
+- **Window.** Hann (smooth), Gaussian (soft and round) or trapezoid (short ramps and a flat top).
+- **Stereo spread.** Pans each grain randomly, for width.
+- **Mix.** Grains against the dry sound.
+
+<GlitchDemo client:visible demo="granular" />
+
+:::tip[Try this]
+Play **Granular cloud** and flip **Hearing: A / B**. Then drag **Grain size** slowly from 500 ms down to 5 ms: the cloud turns from smeared synths into a buzz (this is **Tiny grains**). Try **Octave-up shimmer**, then set **Scan speed** to 0: the cloud hangs on one moment, then jumps on. **Sparse long grains** sprays fragments a full second around; raise **Density** to hear them fuse into a texture. **Frozen grain pad** freezes each downbeat into a pad that lasts until the next bar.
+:::
+
+:::note[In Serum 2]
+
+- **The granular oscillator:** click the header of OSC A, OSC B or OSC C and choose Granular (Serum 2 User Guide v2.0.18, p. 85), then choose a sample from the menu or Load Sample (p. 86). The guide warns that "Granular synthesis can be CPU intensive, especially when compared to Wavetable, Sample, or Multisample modes." (p. 85).
+- **Position and scan:** SCAN sets how fast the playhead moves through the sample; "a higher scan rate can be used to maintain rhythmic accuracy or to create fast-paced, glitch-like effects. A slower scan rate allows for dramatic time-stretching effects" (p. 99). A negative SCAN reverses the playhead and 0 stops it, which freezes the cloud (p. 99). The SCAN menu sets the range (up to ±800%), Key Track, Lock Scan Rate and Sample Length to BPM (p. 100). In Manual mode the playhead becomes a red X|Y dot that you move or modulate yourself (p. 89).
+- **Density:** DENS spawns grains in Free (Hz), BPM Sync or Grains mode; Jump Start spawns full density at note start, and Max Grains limits the grain count to save CPU (p. 101).
+- **Grain size:** LENGTH, in Free (seconds or milliseconds), BPM Sync or Percent of the density period (p. 101–102).
+- **Spray, random pitch, stereo spread:** the randomization row has OFFSET, DIR, PITCH, RAND (LENGTH), RAND (PAN) and RAND (LEVEL), each a per-grain randomization (p. 102). The guide describes OFFSET only as "the per-grain randomization of the offset", the closest match to the demo's spray.
+- **Pitch:** OCT, SEM, FIN and CRS on the oscillator (p. 29).
+- **Window:** the window settings have AMOUNT, SKEW and SHAPE, with Hann, Welch, Gaussian, Blackman-Harris, Sinc, Tukey, Triangle, Trapezoid, ExpDec and Exp Dec Rev shapes (p. 91–93).
+- **More grains:** UNISON stacks granular voices, and SPAWN PATTERN offsets when unison grains start (p. 93–95).
+- **Mix:** a wet/dry knob inside the granular oscillator is not in manual; balance it against another oscillator with the oscillators' LEVEL knobs (p. 102).
+- **Onset jitter (the demo's Jitter):** not in manual.
+
+:::
+
+<details>
+<summary>Deep dive: how the demo schedules and levels its grains</summary>
+
+One grain starts every `fs / density` samples. Each grain draws four values from a seeded random generator, always in the same order (onset jitter, position spray, pitch, pan), so the same seed gives the same cloud, and every new play restarts it. At most 128 grains sound at once. Each grain is scaled by `1 / max(1, overlap × mean(window))`, where overlap is density × size, so a cloud of a steady tone sums to about its own level. Uncorrelated grains add in power and come out quieter, which is why the presets add some grain level. The window is 2 s of recent audio; grains never read audio that has not been recorded yet.
+
+</details>
+
+## 6. Granular on a resampled growl
+
+**Why this matters:** this is botanica's signature move, and it joins this lesson to the bass lesson. A growl is already full of harmonics and movement. Bounce it to audio, feed that audio to a granular engine, and every grain carries a piece of that movement: the result is a texture no plain oscillator gives you. Pitched up, it becomes chirps and squeaks that still sound related to the bass.
+
+The workflow is <Term id="resampling">resampling</Term>: render the growl, then load the **audio** into a sample or granular player and mangle it. In this demo the source is one bar of the talking growl from the bass lesson, bounced in your browser from that lesson's bass chain (a fixed preset, rendered offline), then looped and run through the granular stage and the rest of the glitch chain.
+
+It has to be audio, not a wavetable. Serum 2's **Resample to** captures the result as a <Term id="wavetable">wavetable</Term> (Serum 2 User Guide v2.0.18, p. 324), and the guide explains that a wavetable is not a sample: it is cut into single cycles, so "pitch information is effectively removed", and "Use Sample mode (in any of the oscillators) to work directly with source samples" (p. 291). A wavetable also holds at most 256 cycles (p. 299). The growl's movement in time is what the grains need, so bounce it as audio.
+
+<GlitchDemo client:visible demo="granular-bass" />
+
+:::tip[Try this]
+Play **Growl into a cloud** and flip **Hearing: A / B**: the "wow" is still there, but smeared. Try **Growl, two octaves up**: the bass becomes chirps. Then **Frozen growl grains** (each beat freezes into a buzz) and **Grains, then a stutter fill**. Switch the **Source** to Song A's synths on any preset to hear how much the material matters: the same settings on a growl and on synths are two different sounds.
+:::
+
+:::note[In Serum 2]
+
+- **Bounce the growl as audio:** hover to the left of the Serum logo and drag the wave icon to an audio track; it exports "the last played note or chord (in WAV format)" and keeps a copy in the Serum Presets > Renders folder (Serum 2 User Guide v2.0.18, p. 22–23).
+- **Load the audio into a granular oscillator:** drag the WAV onto an oscillator's waveform display and drop it on Switch OSC type, choosing Granular; "In these cases, the audio is imported directly without creating a wavetable." (p. 294). Or choose Load Sample in the Granular menu (p. 86).
+- **Why not Resample to:** it captures a wavetable in the oscillator (p. 324); wavetables "do not behave like samples in a sampler" (p. 291).
+- **Then glitch it:** everything in sections 2 to 5 applies: slices (p. 74), loop modes (p. 77–78), SCAN (p. 99), grains (p. 101–102).
+
+:::
+
+**In FL Studio**, to bounce the growl as audio in your project: Edison "loads into an effect slot (in any mixer track) and will then record or play audio from that position" ([Edison](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm)), and its Send to Playlist as audio clip (Shift+C) "Dumps the selection to the Playlist as an Audio Clip" ([Edison menu buttons](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm)), where it can be sliced and arranged ([Audio Clips](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/playlist_audioclip.htm)). The bass lesson's [resampling section](/concepts/bass-sound-design/) walks through it. Drag the file into Serum 2's granular oscillator, or put Gross Beat on the audio clip's mixer track.
+
+<details>
+<summary>Deep dive: how the demo's growl is bounced</summary>
+
+The demo renders the bass lesson's talking growl offline on the same bass DSP code as that lesson (FM, distortion, vowel filter), with no loudness-matching trims, so the bounce never depends on that lesson's bypass settings. It keeps the second bar of a longer render (so the first bar's release tail is inside it), crossfades the first 10 ms with what follows the bar so the loop wraps smoothly, and normalises the peak to −3 dBFS. That one bar is handed to the audio engine as an in-memory WAV and loops on the engine's stem bus, exactly like the synths stem, so the A/B, the loudness match and the glitch pattern work the same on both sources.
+
+</details>
+
+## 7. Bit and sample-rate reduction
+
+**Why this matters:** a bitcrusher makes a clean sound digital and broken: grit, hiss and metallic whistles. On ear candy it adds a lo-fi character that sets the glitch apart from the clean main parts, and it is often the last step on a glitch fill.
+
+A crusher does two different things:
+
+- <Term id="bit-reduction">Bit reduction</Term> rounds each sample to fewer
+  levels. At 8 bits there is a fine hiss; at 4 bits the sound breaks up into a
+  crackly, gated buzz.
+- <Term id="sample-rate-reduction">Sample-rate reduction</Term> holds each
+  sample for longer, as if the audio had a much lower sample rate. Frequencies
+  above half the new rate fold back as unrelated tones, called
+  <Term id="aliasing">aliasing</Term>: the robotic, ringing part of the crush.
+
+<GlitchDemo client:visible demo="crush" />
+
+:::tip[Try this]
+Play **8 bit, 11 kHz** and drag **Bits** down from 16 to 1. Then pick **Sample rate only: 2 kHz, 16 bit** and drag **Sample rate** from 44.1 kHz down: no grit, just whistles that move with the notes. **Crushed stutter** puts a 6-bit crusher after a stutter roll.
+:::
+
+:::note[In Serum 2]
+
+- **Sample-rate reduction in the FX rack:** the DISTORTION module offers 13 types of distortion (Serum 2 User Guide v2.0.18, p. 167); "With Downsample filter type, the DRIVE knob controls the sample rate reduction amount." (p. 168).
+- **On the oscillator:** the Quantize warp is "Similar to sample-and-hold, that is, a sample rate reduction." applied to the waveform itself, so "the aliasing sound to follow the pitch perfectly" instead of ringing at the same pitch on every note (p. 51).
+- **Bit-depth reduction:** a control for the number of bits is not in manual (the full list of the 13 distortion types is not written out).
+- **Taming it:** the DISTORTION module's filter (OFF/PRE/POST, TYPE, FREQ, Q) and MIX (p. 168).
+
+:::
+
+<details>
+<summary>Deep dive: the demo's crusher is the bass lesson's distortion block</summary>
+
+The crush stage reuses the bass chain's distortion block in crush mode with no drive and no bias: a quantiser to the chosen number of bits, then a sample-and-hold at the chosen rate, at the base sample rate (no oversampling, so the aliasing is the point, and no added latency). Its own loudness-matched bypass is off, so a bypassed crusher is a plain wire like every other glitch stage.
+
+</details>
+
+## 8. Sequencing glitches with a 16-step pattern
+
+**Why this matters:** the same glitch sounds musical on one step and random on another. A <Term id="step-sequencer">step sequencer</Term> puts each effect on a chosen 1/16 of the bar, so glitches become part of the arrangement: a fill at the end of the phrase, a reverse into the downbeat, a freeze on beat 3.
+
+The pattern has 16 steps, one per 1/16 of a 4/4 bar, each **off** or one effect: **S** stutter, **R** reverse, **T** tape stop, **U** tape start, **X** shuffle, **F** grain freeze. Neighbouring steps with the same effect join into one longer event (four **S** steps are one stutter lasting a beat), and nothing crosses the bar line, so every bar starts fresh. Stutter and reverse steps can carry their own slice length, shown under the letter.
+
+<GlitchDemo client:visible demo="sequencer" />
+
+:::tip[Try this]
+Start from **Blank pattern** and paint one effect at a time: **S** on steps 13 to 16, then **R** on steps 7 and 8, then **T** on step 4. The outline shows the playhead. Compare **A fill every bar** with **Everything glitch**: the first leaves three beats alone and answers at the end, the second never rests. With the keyboard: Tab to the grid, arrows to move, Space or Enter to paint, Delete to clear.
+:::
+
+:::note[In Serum 2]
+
+- **An LFO as a step sequencer:** Shift-click draws "steps at the grid size (step sequencer)" (Serum 2 User Guide v2.0.18, p. 190); the GRID setting helps "align modulation to the rhythm of your production" (p. 192). Assign one LFO per effect amount (a filter, a level, a pitch) to switch effects per step (p. 194), and check them in the MATRIX tab, the <Term id="modulation-matrix">modulation matrix</Term> (p. 209).
+- **Patterns of notes:** the CLIP module has 12 clips per bank, each a MIDI clip with "notes and controller data" (p. 219, p. 235), and you can assign macros to clip settings (p. 220). Clips can be launched from the CLIP keyboard while you edit the sound (p. 236).
+- **The arpeggiator as a sequencer:** its graph editor has Accent and Strum lanes and automation lanes "to control various parameters over time" (p. 253). It is an <Term id="arpeggiator">arpeggiator</Term>, so its patterns follow the notes you hold (p. 244).
+- **Switching between whole glitch effects per step on audio:** not in manual (see Gross Beat below).
+
+:::
+
+**In FL Studio**, Gross Beat's 36 time and 36 volume envelope slots can be switched live from a MIDI keyboard and can also be automated ([Gross Beat](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Gross%20Beat.htm)), so a pattern of slot changes works like this demo's step grid on any mixer track. Check which keys select which slots in the plugin itself.
+
+<details>
+<summary>Deep dive: what the pattern controls</summary>
+
+Each glitch stage reads the same pattern and acts only on its own effect's steps; on every other step it is a wire. The granular stage can instead run as an always-on cloud, ignoring the pattern; a freeze step switches it to "steps" mode. When you paint a step, its stage is switched on so the effect is audible at once. The pattern is locked to bar 1 of the loop: every Play posts the loop's start time to every stage, which compares it with its own sample clock.
+
+</details>
+
+## 9. Placing ear candy in a mix
+
+**Why this matters:** the glitch itself is half the job; where you put it is the other half. Turned down, high-passed and widened, the same layer that masked the synths becomes a decoration around them. Timed as an answer to the main part (call and response), it adds interest without competing.
+
+The placement controls, in the order to reach for them:
+
+- **Level** first. Set it so the layer is just audible under the main part, then a few dB lower.
+- A **high-pass** (here a 12 dB per octave <Term id="high-pass-filter">high-pass filter</Term>) clears the low end for the bass and kick. In the demo, 400 Hz takes the layer out of the synths' low end.
+- **Width.** Wider than the main part, so it lives at the edges; mono puts it right in front of the lead. Check the mix in mono now and then, since very wide layers can lose level there.
+- **Density and timing.** Fewer, well-placed glitches are stronger than many. Put them where the main part rests: the end of a phrase, the gap after a vocal line.
+
+In this demo the glitch chain is a layer under the dry synths again, with its own level, high-pass and width.
+
+<GlitchDemo client:visible demo="placement" />
+
+:::tip[Try this]
+Play **Loud, narrow, full range** and listen to the synths get buried. Pick **Tucked: −14 dB, wide, high-passed** and flip **Hearing: A / B**: the synths stay in front, and B is just a little richer. Then build it yourself from the loud preset: lower **Layer level** to about −14 dB, raise **High-pass** to 400 Hz, set **Width** to 160%. Finally **Call and response: fills only**: the synths call, the stutter answers in the gap at the end of each bar.
+:::
+
+:::note[In Serum 2]
+
+- **Level, high-pass and width:** the UTILITY module's LEVEL, HPF and WIDTH (Serum 2 User Guide v2.0.18, p. 182). MONO BASS keeps everything below FREQ mono (p. 182).
+- **Width only on the sides:** the SPLITTER M/S module splits the sound into MID and SIDE racks, each with its own effects, to "control depth and width by processing the side channel" (p. 180–181).
+- **Width from the grains themselves:** RAND (PAN) pans each grain randomly (p. 102); granular unison WIDTH spreads unison voices across the stereo field (p. 95).
+- **Space behind it:** the REVERB module's LO CUT, HI CUT and WIDTH (p. 175); the DELAY module syncs to the tempo with BPM and has a PING-PONG mode (p. 166).
+- **Fewer glitches:** the arpeggiator's CHANCE sets "the probability of a note being played" (p. 262).
+- **How loud and how wide relative to the rest of your track:** not in manual (it depends on the track).
+
+:::
+
+<details>
+<summary>Deep dive: the layer and the loudness match</summary>
+
+In layer mode the processor plays the dry source and, on top of it, the glitch chain through a 12 dB per octave Butterworth high-pass, a 2×2 mid/side width matrix (left out = mid + width × side, right out = mid − width × side) and the layer level. A is the dry source alone, so the match turns B (source + layer) down by the extra loudness the layer adds: with the match on, you judge the texture, not the extra level. Turn **Loudness matching** off in the playground to hear how much louder the layer makes the mix.
+
+</details>
+
+## 10. Playground
+
+**Why this matters:** each move makes sense on its own; botanica-style ear candy is several of them stacked on a resampled sound, then placed with care. Here every stage, every control and both sources are open.
+
+The presets collect one idea from each section. You can also switch off <Term id="loudness-matching">loudness matching</Term> and set the chain's own level.
+
+<GlitchDemo client:visible demo="playground" />
+
+:::tip[Try this]
+Pick **Growl, two octaves up**, switch on **Stutter** and paint a 1/32 roll on steps 13 to 16, then switch on **Bitcrush** at 8 bits. Turn on **Layer under the dry source**, set the layer to −14 dB, high-pass 500 Hz, width 160%, and switch the source to Song A's synths: that is ear candy made from a bass, placed under a track. Then switch **Loudness matching** off and flip the A/B: notice how much more convincing the louder version sounds.
+:::
+
+:::note[In Serum 2]
+
+- **Build order:** the FX rack runs top to bottom ("Note that the signal flow is top to bottom through the rack.", Serum 2 User Guide v2.0.18, p. 155); reorder modules by dragging (p. 156).
+- **Compare as you go:** "you can use bypass to hear your sound with and without a given FX" (p. 157). Whether Serum 2 matches the loudness when you bypass is not in manual, so listen out for level jumps.
+- **Keep track of the movement:** "Serum offers 64 modulation matrix slots in a patch." (p. 209); eight macros can move several controls at once (p. 206).
+- **CPU:** granular voices are heavy; Max Grains caps them (p. 101).
+
+:::
+
+<details>
+<summary>Deep dive: the signal flow and the safety checks</summary>
+
+1. The source loops on the engine's bus: Song A's synths stem, or the growl bounce. A is this dry source.
+2. The glitch chain (stutter, reverse, tape, shuffle, granular, bitcrush, then the chain level) in the engine's processor slot, locked to the loop's bar 1. Each bypassed stage is a plain wire.
+3. In layer mode: the high-pass, the width matrix and the layer level, added to the dry source.
+4. The engine's static loudness match on B, then the −1 dBFS safety limiter and the master volume.
+
+Every preset on this page is rendered offline in the lesson's tests through this same path, on the real cores and the real limiter: on four loops of the growl bounce, on Song A's synths stem, and on a synthetic worst case, with matching on and off. With matching on, the render uses the largest match gain the 3-second measurement could settle on from any beat. Each stays at or under −1 dBFS, and none needs more than 6 dB of limiter gain reduction, so what you hear is the preset, not the limiter.
+
+</details>
