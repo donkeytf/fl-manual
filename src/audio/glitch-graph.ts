@@ -409,11 +409,17 @@ export function attachGlitchChainToEngine(
   engine.setMatchingEnabled(false);
   // Follow the transport: every play() posts the new bar 1, stop and the natural end clear it.
   const unfollow = engine.onTransportChange((t) => chain.setTransportStart(t));
+  // The engine calls dispose when another processor replaces this one (or it closes); from then on
+  // the slot and the matching setting belong to the newer demo, so a late detach leaves them alone.
+  let replaced = false;
   engine.setProcessor({
     input: chain.input,
     output: chain.output,
     latencySeconds: chain.latencySeconds,
-    dispose: unfollow, // replaced or engine closed
+    dispose: () => {
+      replaced = true;
+      unfollow();
+    },
   });
   chain.syncToEngine(engine);
   let detached = false;
@@ -421,8 +427,10 @@ export function attachGlitchChainToEngine(
     if (detached) return;
     detached = true;
     unfollow();
+    chain.setTransportStart(null);
+    if (replaced) return;
+    replaced = true;
     engine.setProcessor(null);
     engine.setMatchingEnabled(prevMatching);
-    chain.setTransportStart(null);
   };
 }

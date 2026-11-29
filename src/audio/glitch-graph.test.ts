@@ -399,6 +399,46 @@ describe('engine transport and attachGlitchChainToEngine', () => {
     await engine.close();
   });
 
+  it('a stale detach after another processor replaced the chain leaves the newer one alone', async () => {
+    const engine = makeEngine();
+    await engine.start();
+    const { opts } = setup();
+    const chain = await createGlitchChain(engine.context!, opts);
+    const detach = attachGlitchChainToEngine(engine, chain);
+    const ctx = engine.context!;
+    const other = {
+      input: ctx.createGain(),
+      output: ctx.createGain(),
+      dispose: vi.fn(),
+    };
+    engine.setProcessor(other);
+    engine.setMatchingEnabled(true);
+    detach();
+    expect(other.dispose).not.toHaveBeenCalled(); // still the engine's processor
+    expect(engine.getMatchState().enabled).toBe(true);
+    await engine.close();
+  });
+
+  it('a throwing transport listener does not break play or stop', async () => {
+    const engine = makeEngine();
+    await engine.start();
+    await engine.loadStems(synths, '/audio/');
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const seen: (number | null)[] = [];
+    engine.onTransportChange(() => {
+      throw new Error('listener');
+    });
+    engine.onTransportChange((t) => seen.push(t));
+    expect(() => engine.play()).not.toThrow();
+    expect(engine.isPlaying).toBe(true);
+    expect(() => engine.stop()).not.toThrow();
+    expect(seen).toHaveLength(2);
+    expect(seen[1]).toBeNull();
+    expect(err).toHaveBeenCalled();
+    err.mockRestore();
+    await engine.close();
+  });
+
   it('dispose and detach work in either order', async () => {
     for (const order of ['dispose-first', 'detach-first']) {
       const engine = makeEngine();

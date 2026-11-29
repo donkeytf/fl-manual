@@ -227,7 +227,14 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
   function setPlayStart(t: number | null) {
     if (t === playStartTime) return;
     playStartTime = t;
-    for (const l of [...transportListeners]) l(t);
+    for (const l of [...transportListeners]) {
+      try {
+        l(t);
+      } catch (err) {
+        // a failing listener must not break play/stop/close
+        console.error('transport listener failed', err);
+      }
+    }
   }
   let loop = true;
   let bypassed = false;

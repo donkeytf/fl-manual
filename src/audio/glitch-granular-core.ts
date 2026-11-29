@@ -417,9 +417,11 @@ export class GranularEngine {
     this.sched.reset(t, warm, reseed);
   }
 
-  /** Drops every grain; the next tick restarts the clock there with the seed's first values. */
-  restart(): void {
-    this.clear();
+  /**
+   * The next tick restarts the clock there with the seed's first values. Grains already sounding
+   * play to the end of their window (dropping them would click).
+   */
+  reseed(): void {
     this.reseedNext = true;
     this.pendingStart = true;
   }
@@ -554,12 +556,18 @@ export class GranularStage {
     this.runChecked = { t0: 0, t1: -1 };
   }
 
-  /** A new transport (a new play): the cloud restarts from its seed, so every play sounds the same. */
+  /**
+   * A new transport (a new play) restarts the scheduler from its seed, so every play sounds the same.
+   * Nothing is cut: sounding grains finish their windows, and a freeze run that loses its transport
+   * fades out over the 2 ms crossfade like any run end.
+   */
   setTransport(tr: Transport | null): void {
     this.tr = tr ? sanitizeTransport(tr) : null;
     this.runChecked = { t0: 0, t1: -1 };
-    this.activeRunT0 = NaN;
-    this.engine.restart();
+    if (tr) {
+      this.activeRunT0 = NaN;
+      this.engine.reseed();
+    }
   }
 
   private lengthSamples(): number {

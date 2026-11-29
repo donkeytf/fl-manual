@@ -465,6 +465,62 @@ describe('granular stage (stream)', () => {
       expect(second[i]).toBeCloseTo(first[i], 5);
   });
 
+  it.each(['cloud', 'steps'] as const)(
+    'no click when the transport goes away mid-%s (stop / natural end)',
+    (mode) => {
+      const x = sine(BAR, 220, 0.5);
+      let inputStep = 0;
+      for (let i = 1; i < x.length; i++)
+        inputStep = Math.max(inputStep, Math.abs(x[i] - x[i - 1]));
+      const st = new GranularStage({
+        sampleRate: FS,
+        params: P({ mode, density: 60, sizeMs: 80, sprayMs: 20, mix: 1 }),
+        pattern: parsePattern('f f f f f f f f f f f f f f f f'),
+        transport: tr(),
+      });
+      const cut = 10 * STEP + 37; // mid-cloud, mid-freeze-run
+      const l = new Float32Array(BAR);
+      const r = new Float32Array(BAR);
+      for (let o = 0; o < BAR; o += 128) {
+        const n = Math.min(128, BAR - o);
+        if (o <= cut && cut < o + n) {
+          const a = cut - o;
+          st.process(
+            [x.subarray(o, cut)],
+            [l.subarray(o, cut), r.subarray(o, cut)],
+            a,
+            o,
+          );
+          st.setTransport(null);
+          st.process(
+            [x.subarray(cut, o + n)],
+            [l.subarray(cut, o + n), r.subarray(cut, o + n)],
+            n - a,
+            cut,
+          );
+        } else
+          st.process(
+            [x.subarray(o, o + n)],
+            [l.subarray(o, o + n), r.subarray(o, o + n)],
+            n,
+            o,
+          );
+      }
+      let step = 0;
+      for (let i = cut - 2000; i < cut + 4000; i++)
+        step = Math.max(
+          step,
+          Math.abs(l[i] - l[i - 1]),
+          Math.abs(r[i] - r[i - 1]),
+        );
+      expect(step).toBeLessThan(3 * inputStep);
+      // and it really was sounding at the cut
+      let sq = 0;
+      for (let i = cut - 500; i < cut; i++) sq += l[i] ** 2;
+      expect(Math.sqrt(sq / 500)).toBeGreaterThan(0.02);
+    },
+  );
+
   it('engine.reset reseeds: the same grains as a fresh engine', () => {
     const p = P({
       density: 80,

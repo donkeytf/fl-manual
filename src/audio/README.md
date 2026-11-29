@@ -739,7 +739,7 @@ stage:  in -+-> worklet -> wet -+-> out        (bypass = 20 ms wet/dry crossfade
   wire.
 - **Lifetime.** `chain.dispose()` stops the worklets but leaves the output connected to the engine's slot, so
   `dispose()` and `detach()` work in either order. If creating the chain fails part-way (a module or node error),
-  the stages already made are disposed before the error is rethrown.
+  the stages already made are disposed before the error is rethrown. A late `detach()` after another processor has replaced the chain leaves the newer processor and its matching setting alone. A throwing transport listener is logged and cannot break `play()`, `stop()` or `close()`.
 - **Latency: none.** Every stage records its input into a ring buffer indexed by absolute frame (`CaptureRing`) and
   reads only the past, so the chain reports `latencySeconds: 0`.
 - **Crush** is the bass chain's distortion stage (`createDistortionStage`, processor `fl-bass-distortion` from
@@ -808,7 +808,7 @@ end, with a raised cosine (`crossfadeWeight`, symmetric so correlated reads keep
 - **Scheduling:** one grain every fs/density samples (onset k = round(k·fs/density) without jitter). Each grain draws
   four values from a seeded mulberry32, always in the same order (jitter, spray, pitch, pan), so the same seed gives the
   same cloud. Every freeze run and every new transport (a new play) restarts the scheduler from the seed, so
-  each sounds the same. Warm start pre-schedules the grains that would already be under way, so a cloud starts full. At most 128
+  each sounds the same; grains already sounding finish their windows (nothing is cut, so a stop does not click). Warm start pre-schedules the grains that would already be under way, so a cloud starts full. At most 128
   grains sound at once.
 - **Normalisation:** each grain is scaled by 1 / max(1, overlap × mean(window)) (Hann mean 1/2, energy 3/8; trapezoid
   3/4 and 2/3; Gaussian by Simpson's rule). A coherent source then sums to its own level on average. At overlap 2 the
