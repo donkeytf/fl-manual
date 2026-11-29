@@ -232,6 +232,66 @@ describe('vocal chain session', () => {
     expect(t.session.readouts('a')?.order).toEqual(order);
   });
 
+  it("a knob drag during the rewire does not drop the reorder's match reset", async () => {
+    vi.useFakeTimers();
+    const t = setup();
+    await t.session.start({ id: 'a', settings: base });
+    const { finishReorder } = t.chains[0];
+    t.calls.length = 0;
+    const reordered = applySettings(base, {
+      order: moveStage(DEFAULT_ORDER, 'tone', -1),
+    });
+    const p = t.session.update('a', reordered);
+    // a small update lands while the reorder is still in flight
+    await t.session.update(
+      'a',
+      applySettings(reordered, { params: { tone: { airDb: 5 } } }),
+    );
+    finishReorder();
+    await p;
+    expect(t.calls).toEqual(['reset']);
+    // the drag's debounced remeasure was superseded by the reset
+    vi.advanceTimersByTime(1000);
+    expect(t.calls).toEqual(['reset']);
+  });
+
+  it('stop during a reorder: the rewire still lands and resets once, without errors', async () => {
+    const t = setup();
+    await t.session.start({ id: 'a', settings: base });
+    const { finishReorder } = t.chains[0];
+    t.calls.length = 0;
+    const p = t.session.update(
+      'a',
+      applySettings(base, { order: moveStage(DEFAULT_ORDER, 'tone', -1) }),
+    );
+    t.session.stop('a');
+    finishReorder();
+    await expect(p).resolves.toBeUndefined();
+    expect(t.calls.filter((c) => c === 'reset')).toHaveLength(1);
+  });
+
+  it("a new chain (setProcessor) during a reorder cancels the old chain's pending reset", async () => {
+    const t = setup();
+    await t.session.start({ id: 'a', settings: base });
+    const old = t.chains[0];
+    const p = t.session.update(
+      'a',
+      applySettings(base, { order: moveStage(DEFAULT_ORDER, 'tone', -1) }),
+    );
+    await t.session.start({ id: 'b', settings: base }); // installs a new chain
+    expect(t.engine.setProcessor).toHaveBeenCalledTimes(2);
+    t.calls.length = 0;
+    old.finishReorder(); // the old (disposed) chain's rewire resolves late
+    await p;
+    expect(t.calls).not.toContain('reset');
+    // and a small update on the new chain does not pick up a stale reset
+    await t.session.update(
+      'b',
+      applySettings(base, { params: { tone: { airDb: 5 } } }),
+    );
+    expect(t.calls).not.toContain('reset');
+  });
+
   it('knob drags re-measure once, 250 ms after the last change, keeping the match gain', async () => {
     vi.useFakeTimers();
     const t = setup();

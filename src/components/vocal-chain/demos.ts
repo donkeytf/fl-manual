@@ -82,7 +82,7 @@ const ORDER_PRESETS: ChainPreset[] = [
     kind: 'order',
     settings: { order: ORDER.deessFirst },
     listenFor:
-      'The de-esser meter barely moves: it sees the quiet, uncompressed vocal. Then the compressor adds 10 dB of makeup and the "s" sounds come up with everything else.',
+      'The de-esser meter barely moves: it sees the quiet, uncompressed vocal. Then the compressor adds 10 dB of makeup and the "s" sounds come up with everything else. Both orders are common in practice; when you move the de-esser, re-set its threshold for the level it now receives, rather than keeping the same number.',
   },
   {
     id: 'comp-then-deess',
@@ -91,7 +91,7 @@ const ORDER_PRESETS: ChainPreset[] = [
     kind: 'order',
     settings: { order: ORDER.compFirst },
     listenFor:
-      'Same settings, but the de-esser now hears the louder, compressed vocal, so its meter goes deeper and the "s" sounds come out softer.',
+      'The same threshold, but the de-esser now hears the louder, compressed vocal, so its meter goes deeper and the "s" sounds come out softer. Both orders are common in practice; when you move the de-esser, re-set its threshold for the level it now receives, rather than keeping the same number.',
   },
   {
     id: 'sat-then-comp',

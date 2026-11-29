@@ -43,6 +43,8 @@ glossary:
 sources:
   - title: 'FL Studio online manual: Mixer (effect slots, routing and sends)'
     url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/mixer.htm
+  - title: 'FL Studio online manual: Effect slots 1 to 10'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/mixer_plugin.htm
 sidebar:
   order: 5
 ---
@@ -69,7 +71,7 @@ The chain on this page has five <Term id="insert-effect">insert effects</Term> i
 
 This is a common starting order, not a rule. Section 8 shows what changes when you move things around.
 
-In FL Studio the chain lives on a mixer track. Each track has 10 effect slots; audio passes through the effects loaded in them and then through the track's own EQ, volume and pan. The manual notes that slot 1 "won't have any preceding effects", so the slot list is your chain order, and you can move an effect by hovering over it and rolling the mouse wheel. A send is set up by selecting the source track and clicking the Send switch on the destination track. (Source: [FL Studio online manual, Mixer](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/mixer.htm).)
+In FL Studio the chain lives on a mixer track. Each track has 10 effect slots, and the manual's page on them says that audio "enters at the top of the Effects stack and passes through slots in order from 1 to 10" ([Effect slots 1 to 10](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/mixer_plugin.htm)). So the slot list is your chain order. After the slots, audio goes through the track's own EQ, volume and pan; you can move an effect by hovering over it and rolling the mouse wheel; and a send is set up by selecting the source track and clicking the Send switch on the destination track ([Mixer](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/mixer.htm)).
 
 <VocalChainDemo client:visible demo="overview" />
 
@@ -238,7 +240,7 @@ The demo below starts with the sends off (so you hear only the inserts) and the 
 <VocalChainDemo client:visible demo="order" />
 
 :::tip[Try this]
-For each pair, pick one preset, listen for a few seconds, pick the other, and flip between them. Start with **De-esser → compressor** and **Compressor → de-esser**: watch the de-esser meter. Then **Saturation → compressor** against **Compressor → saturation**: listen for grit on the loud words only, versus grit everywhere. Then the warmth boost pair: watch the compressor meter. Finally, use the arrows to put the tone EQ first and listen to what the compressor and the de-esser do with its boosts.
+For each pair, pick one preset, listen for a few seconds, pick the other, and flip between them. Start with **De-esser → compressor** and **Compressor → de-esser**: watch the de-esser meter. Both orders are common; the pair keeps the same threshold only to show the level change. In a real mix, when you move the de-esser you re-set its threshold for its new input level, which narrows the difference you hear here. Then **Saturation → compressor** against **Compressor → saturation**: listen for grit on the loud words only, versus grit everywhere. Then the warmth boost pair: watch the compressor meter. Finally, use the arrows to put the tone EQ first and listen to what the compressor and the de-esser do with its boosts.
 :::
 
 <details>

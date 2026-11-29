@@ -319,6 +319,33 @@ describe('reorder', () => {
     expect(wiredOrder(chain)).toEqual([...DEFAULT_ORDER]);
   });
 
+  it('dispose while a reorder waits for its fade: no rewire, the promise still settles', async () => {
+    const ctx = new VocalMockContext({ sampleRate: 44100 });
+    const pending: (() => void)[] = [];
+    const chain = await buildLessonChain(
+      ctx as unknown as BaseAudioContext,
+      defaultSettings(),
+      {
+        moduleUrl: '/c.js',
+        AudioWorkletNodeCtor: portWorkletCtor().Ctor,
+        wait: (ms: number) =>
+          new Promise<void>((resolve) =>
+            pending.push(() => {
+              ctx.currentTime += ms / 1000;
+              resolve();
+            }),
+          ),
+      },
+    );
+    const p = chain.setOrder(moveStage(DEFAULT_ORDER, 'tone', -1));
+    await new Promise((r) => setTimeout(r, 0));
+    chain.dispose();
+    pending.shift()!();
+    await expect(p).resolves.toBeUndefined();
+    expect([...chain.order]).toEqual([...DEFAULT_ORDER]);
+    expect(N(chain.head).outputs).toEqual([]); // nothing reconnected after dispose
+  });
+
   it('a reorder after dispose is dropped', async () => {
     const { chain } = await setup();
     chain.dispose();

@@ -134,6 +134,11 @@ export function createVocalChainSession(deps: SessionDeps): VocalChainSession {
   };
   const listeners = new Set<() => void>();
   const remeasure = createRemeasureScheduler(() => engine);
+  /**
+   * A reorder is in flight on this chain and the match must be reset once it is wired.
+   * Session-level, so a later small update (a knob drag during the rewire) cannot drop it.
+   */
+  let resetAfterRewire: LessonChain | null = null;
 
   function set(patch: Partial<SessionSnapshot>) {
     snapshot = { ...snapshot, ...patch };
@@ -218,6 +223,7 @@ export function createVocalChainSession(deps: SessionDeps): VocalChainSession {
           return;
         }
         remeasure.cancel();
+        resetAfterRewire = null; // the new chain starts from a fresh match anyway
         eng.setProcessor(next); // disposes the previous chain, resets the match
         chain = next;
         current = req;
@@ -271,12 +277,19 @@ export function createVocalChainSession(deps: SessionDeps): VocalChainSession {
         return;
       }
       remeasure.cancel();
-      if (d.order) {
-        await live.setOrder(settings.order);
-        // Measure from the moment the new order is wired (a newer update wins).
-        if (chain !== live || current !== req) return;
+      if (!d.order) {
+        resetMatch(engine, settings.matching);
+        return;
       }
-      resetMatch(engine, settings.matching);
+      resetAfterRewire = live;
+      await live.setOrder(settings.order);
+      // Measure from the moment the last queued order is wired. Honoured even if smaller
+      // updates arrived meanwhile; dropped if the chain was replaced (start/setProcessor).
+      if (resetAfterRewire !== live || live.reordering || chain !== live)
+        return;
+      resetAfterRewire = null;
+      remeasure.cancel();
+      if (engine && current) resetMatch(engine, current.settings.matching);
     },
 
     setBypass(b) {

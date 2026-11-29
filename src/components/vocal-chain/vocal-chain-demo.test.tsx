@@ -56,7 +56,13 @@ describe('VocalChainDemo', () => {
     for (const id of [...INSERT_STAGE_IDS, 'sends'] as const) {
       const b = screen.getByTestId(`toggle-${id}`);
       expect(b.getAttribute('aria-pressed')).toBe('true');
-      expect(b.getAttribute('aria-label')).toBe(`${STAGE_INFO[id].name} on`);
+      // accessible name = the visible stage name; the state is aria-pressed
+      expect(
+        screen.getByRole('button', {
+          name: STAGE_INFO[id].name,
+          pressed: true,
+        }),
+      ).toBe(b);
     }
   });
 
@@ -177,6 +183,10 @@ describe('VocalChainDemo', () => {
     );
     const slot = screen.getByTestId('listen-slot');
     expect(slot.textContent).toContain('more even from word to word');
+    // a preset that changes the order is announced
+    expect(document.querySelector('[aria-live="polite"]')!.textContent).toBe(
+      'Chain order is now Clean-up EQ, Compressor, De-esser, Saturation, Tone EQ.',
+    );
   });
 
   it('the listen slot holds a hidden copy of every note, so picking one never resizes it', () => {

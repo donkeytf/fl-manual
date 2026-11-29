@@ -24,6 +24,7 @@ import {
   type StageId,
   canMove,
   moveStage,
+  sameOrder,
 } from './chain-plan';
 import { DEMO_CONFIGS, type DemoId, initialSettings } from './demos';
 import {
@@ -160,6 +161,10 @@ export function VocalChainDemo(props: VocalChainDemoProps): JSX.Element {
     });
     setLastPresetId(p.id);
     commit(next, p.id);
+    if (!sameOrder(next.order, settings.order))
+      setAnnounce(
+        `Chain order is now ${next.order.map(stageName).join(', ')}.`,
+      );
   };
 
   const move = (stage: InsertStageId, dir: -1 | 1) => {
@@ -281,6 +286,9 @@ export function VocalChainDemo(props: VocalChainDemoProps): JSX.Element {
     return null;
   };
 
+  // A toggle's accessible name is the visible stage name in its row; aria-pressed gives
+  // the state, which the visible On / Bypassed text shows.
+  const nameId = (stage: StageId) => `vc-${id}-${stage}-name`;
   const stageToggle = (stage: StageId) => {
     const on = !settings.bypass[stage];
     return (
@@ -288,7 +296,7 @@ export function VocalChainDemo(props: VocalChainDemoProps): JSX.Element {
         type="button"
         class="vc-onoff"
         aria-pressed={on}
-        aria-label={`${stageName(stage)} on`}
+        aria-labelledby={nameId(stage)}
         data-testid={`toggle-${stage}`}
         onClick={() => toggleStage(stage)}
       >
@@ -323,7 +331,9 @@ export function VocalChainDemo(props: VocalChainDemoProps): JSX.Element {
               <span class="vc-pos" aria-hidden="true">
                 {i + 1}
               </span>
-              <span class="vc-name">{stageName(stage)}</span>
+              <span class="vc-name" id={nameId(stage)}>
+                {stageName(stage)}
+              </span>
               {stageToggle(stage)}
               {config.reorder && (
                 <span class="vc-move">
@@ -356,7 +366,7 @@ export function VocalChainDemo(props: VocalChainDemoProps): JSX.Element {
             ∥
           </span>
           <span class="vc-name">
-            {stageName('sends')}{' '}
+            <span id={nameId('sends')}>{stageName('sends')}</span>{' '}
             <span class="vc-dim">(parallel, after the chain)</span>
           </span>
           {stageToggle('sends')}
