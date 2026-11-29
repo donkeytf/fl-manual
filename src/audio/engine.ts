@@ -645,7 +645,10 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
       matchEnabled = enabled;
       if (!enabled) {
         match = { ...match, gainDb: 0, matched: false, rampSec: 0 };
-        if (ctx && graph) smooth(graph.matchGain.gain, 1, ctx, 0.02);
+        // rampTo cancels any glide or nudge still in flight; a plain setTargetAtTime would
+        // let that ramp finish at the old matched gain (up to +/-24 dB) with matching off.
+        if (ctx && graph)
+          rampTo(graph.matchGain.gain, 1, ctx, opts.crossfadeSec);
       } else if (!wasEnabled) {
         // re-enabled: start from 0 dB with a fresh measurement window
         match = initialMatchState();

@@ -180,6 +180,18 @@
         stemsForSong,
       } from '../../audio';
       import { showAudioError } from '../../components/ui/audio-error-dom';
+      import { createRemeasureScheduler } from '../../audio/remeasure';
+
+      // Processor controls change B's loudness: re-measure the static match offset once
+      // the control settles (not for master volume, looping or the matching toggle).
+      const remeasure = createRemeasureScheduler(() => engine);
+      for (const type of ['input', 'change'])
+        document.addEventListener(type, (e) => {
+          const t = e.target as HTMLElement | null;
+          if (!t || !/^(INPUT|SELECT)$/.test(t.tagName)) return;
+          if (['master', 'matching', 'loop'].includes(t.id)) return;
+          remeasure.schedule();
+        });
       import {
         type BandState,
         bandGains,

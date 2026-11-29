@@ -116,7 +116,28 @@ describe('CompressorDemo', () => {
       'ratio',
       expect.objectContaining({ ratio: 30 }),
     );
-    expect(screen.getByText(/stop getting louder/)).toBeTruthy();
+    // the visible note (hidden sizer copies of every note sit in the same slot)
+    const shown = screen
+      .getByTestId('listen-slot')
+      .querySelector('.cmp-listen:not(.cmp-listen-sizer)');
+    expect(shown?.textContent).toMatch(/stop getting louder/);
+  });
+
+  it('the "Listen for" slot is rendered before and after a preset click, with every note as a sizer', () => {
+    render(<CompressorDemo demo="ratio" session={fakeSession()} />);
+    const slot = () => screen.getByTestId('listen-slot');
+    const sizerTexts = () =>
+      [...slot().querySelectorAll('.cmp-listen-sizer')].map(
+        (e) => e.textContent,
+      );
+    const before = sizerTexts();
+    expect(before.length).toBeGreaterThan(0);
+    expect(slot().querySelector('.cmp-listen-hint')).toBeTruthy();
+    for (const s of slot().querySelectorAll('.cmp-listen-sizer'))
+      expect(s.getAttribute('aria-hidden')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Break it: 30:1' }));
+    expect(slot().querySelector('.cmp-listen-hint')).toBeNull();
+    expect(sizerTexts()).toEqual(before);
   });
 
   it('stem and presets props override the config (task 3.2 hooks)', () => {

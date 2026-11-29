@@ -629,6 +629,57 @@ describe('static loudness-match offset (not an AGC)', () => {
     expect(engine.getMatchState().measuring).toBe(true);
   });
 
+  /** Final value of a param: the last set/ramp after the last cancel must be `value`. */
+  function endsAt(g: MockGain, value: number) {
+    const ev = g.gain.events;
+    const lastCancel = ev.map((e) => e.type).lastIndexOf('cancel');
+    const after = ev.slice(lastCancel + 1).filter((e) => e.type !== 'cancel');
+    expect(lastCancel).toBeGreaterThanOrEqual(0);
+    expect(after.at(-1)?.value).toBe(value);
+    // nothing scheduled after the cancel may land on another value later
+    for (const e of after.slice(1)) expect(e.value).toBe(value);
+  }
+
+  it('switching matching off mid-glide or mid-nudge cancels the ramp and ends at unity gain', async () => {
+    vi.useFakeTimers();
+    try {
+      engine = makeEngine();
+      gesture = true;
+      await engine.start();
+      const c = ctx();
+      let wet = 0.4; // wants about -12 dB
+      driveTaps(
+        c,
+        () => 0.1,
+        () => wet,
+      );
+      const mg = findMatchGain(c);
+      // mid-glide: the 0.5 s glide was scheduled on the tick that crossed 3 s
+      await advance(c, 3.05);
+      expect(engine.getMatchState().matched).toBe(true);
+      expect(mg.gain.events.at(-1)?.type).toBe('linear');
+      engine.setMatchingEnabled(false);
+      endsAt(mg, 1);
+      expect(mg.gain.events.some((e) => e.type === 'target')).toBe(false);
+
+      // mid-nudge: re-enable, match, then drift > 1 dB so a 3 s nudge starts
+      engine.setMatchingEnabled(true);
+      await advance(c, 4);
+      wet = 0.1; // B is now 12 dB quieter: the estimate drifts
+      let nudged = false;
+      for (let i = 0; i < 400 && !nudged; i++) {
+        const before = mg.gain.events.length;
+        await advance(c, 0.05);
+        nudged = mg.gain.events.slice(before).some((e) => e.type === 'linear');
+      }
+      expect(nudged).toBe(true);
+      engine.setMatchingEnabled(false);
+      endsAt(mg, 1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('matching off reports neither measuring nor matched', async () => {
     engine = makeEngine();
     gesture = true;

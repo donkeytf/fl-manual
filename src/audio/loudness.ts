@@ -9,9 +9,12 @@
  *
  * - Measurement: integrated loudness of each path since the last (re)measure. The engine
  *   feeds each path through a rough K-weighting pre-filter (two native biquads, see
- *   engine.ts) and reads one block per tick from an AnalyserNode. Every non-silent block
- *   (block level >= `silenceDb`, a simple absolute gate, gated per path) adds its mean
- *   square with equal weight to a cumulative sum: integrated mean square = sum / count.
+ *   engine.ts) and reads one block per tick from an AnalyserNode. Every block in which the
+ *   DRY path is non-silent (level >= `silenceDb`, a simple absolute gate) adds the dry and
+ *   the wet mean square, with equal weight, to two cumulative sums: integrated mean
+ *   square = sum / count. Both sums cover the same blocks, gated on dry (the reference),
+ *   so a gate or expander that silences parts of the wet path is measured as quieter
+ *   rather than having its silent parts dropped.
  * - After `minMeasureSec` of gated material on both paths (default 3 s: at least one bar
  *   at 80 BPM, and long enough that one loud hit cannot dominate the mean), the gain is set
  *   to the target once, with a short glide (`glideSec`), and then held.
@@ -193,8 +196,17 @@ export function matchStep(
   options: Partial<MatchOptions> = {},
 ): MatchState {
   const opts = { ...DEFAULT_MATCH_OPTIONS, ...options };
-  const dry = accumulate(state.dry, blockMsDry, dtSec, opts.silenceDb);
-  const wet = accumulate(state.wet, blockMsWet, dtSec, opts.silenceDb);
+  // One gate for both paths, decided by the dry (reference) block.
+  const gate = accumulate(state.dry, blockMsDry, dtSec, opts.silenceDb);
+  const counted = gate !== state.dry;
+  const dry = gate;
+  const wet = counted
+    ? {
+        sum: state.wet.sum + (Number.isFinite(blockMsWet) ? blockMsWet : 0),
+        count: state.wet.count + 1,
+        sec: state.wet.sec + Math.min(dtSec, MAX_BLOCK_SEC),
+      }
+    : state.wet;
   const msDry = integratedMeanSquare(dry);
   const msWet = integratedMeanSquare(wet);
   const ready =

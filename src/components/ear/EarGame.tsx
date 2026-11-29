@@ -6,7 +6,7 @@
  */
 
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { AudioProcessor } from '../../audio/engine';
 import type { MatchInfo } from '../../audio/engine';
 import type { StemInfo } from '../../audio/manifest';
@@ -41,6 +41,29 @@ import './ear.css';
 export type Side = 'A' | 'B';
 
 const START_SIZERS = ['Loading…', 'Stop game', 'Start game'] as const;
+
+/**
+ * Lets an element grow but never shrink while the game runs: its tallest height so far
+ * becomes its min-height, so a shorter round (fewer answers, no feedback yet) leaves the
+ * space in place and nothing below moves between rounds.
+ */
+function useNoShrink<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const tallest = useRef(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) {
+      tallest.current = 0;
+      return;
+    }
+    const h = el.offsetHeight;
+    if (h > tallest.current) {
+      tallest.current = h;
+      el.style.minHeight = `${h}px`;
+    }
+  });
+  return ref;
+}
 
 export interface Rig<R> {
   processor: AudioProcessor;
@@ -99,6 +122,8 @@ export function EarGame<R extends Round>(props: {
   const rng = useRef<Rng | null>(null);
   const loadedKey = useRef<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const questionBox = useNoShrink<HTMLDivElement>();
+  const feedbackBox = useNoShrink<HTMLDivElement>();
 
   useEffect(
     () =>
@@ -142,6 +167,8 @@ export function EarGame<R extends Round>(props: {
     // New round, new processor settings: re-measure the static loudness-match offset.
     // Each round starts on A, so the measurement mostly runs while you listen to A.
     engine.remeasure();
+    // read it back now so a 'matched' badge from the last round cannot unlock the answers
+    setMatch(engine.getMatchState());
     engine.setBypass(spec.bypassFor('A', next));
     engine.play();
     setListen('A');
@@ -202,7 +229,7 @@ export function EarGame<R extends Round>(props: {
   }
 
   function submit(a: Answer) {
-    if (phase !== 'asking' || !round) return;
+    if (phase !== 'asking' || !round || !answersOpen) return;
     const ok = checkAnswer(round, a);
     setAnswer(a);
     setScore((s) => applyResult(s, ok, round.level));
@@ -249,6 +276,11 @@ export function EarGame<R extends Round>(props: {
     match: active ? match : null,
     showGain: false,
   });
+  // B's level is not final while a new round is measured: no answers until it is.
+  const answersOpen =
+    badge.state === 'matched' ||
+    badge.state === 'limited' ||
+    badge.state === 'off';
   const answers = round ? answerList(round) : [];
   const right = round ? correctAnswer(round) : null;
   const ok = round && answer !== null ? checkAnswer(round, answer) : false;
@@ -385,7 +417,7 @@ export function EarGame<R extends Round>(props: {
             </span>
           </div>
 
-          <div role="group" aria-label={spec.question(round)}>
+          <div role="group" aria-label={spec.question(round)} ref={questionBox}>
             <p class="ear-question">{spec.question(round)}</p>
             <div class="ear-answers">
               {answers.map((a) => {
@@ -403,7 +435,9 @@ export function EarGame<R extends Round>(props: {
                     type="button"
                     class="ear-answer"
                     data-state={state}
-                    disabled={phase === 'answered' && state === undefined}
+                    disabled={
+                      phase === 'answered' ? state === undefined : !answersOpen
+                    }
                     aria-keyshortcuts={keyForAnswer(round, a) ?? undefined}
                     onClick={() => submit(a)}
                   >
@@ -415,21 +449,36 @@ export function EarGame<R extends Round>(props: {
             </div>
           </div>
 
-          {phase === 'answered' && answer !== null && (
-            <div class="ear-feedback" data-correct={ok} role="status">
-              <p>
-                <strong>{ok ? 'Correct.' : 'Not this time.'}</strong>
+          {/* Always rendered while a round runs (see useNoShrink). */}
+          <div
+            class="ear-feedback"
+            data-correct={phase === 'answered' ? ok : undefined}
+            data-testid="ear-feedback"
+            role="status"
+            ref={feedbackBox}
+          >
+            {phase === 'answered' && answer !== null ? (
+              <>
+                <p>
+                  <strong>{ok ? 'Correct.' : 'Not this time.'}</strong>
+                </p>
+                {spec.feedback(round, answer, ok)}
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void beginRound(false)}
+                >
+                  Next round (N)
+                </button>
+              </>
+            ) : (
+              <p class="ear-wait">
+                {answersOpen
+                  ? 'Listen to A and B, then answer.'
+                  : 'Answers unlock once A and B are loudness matched (a few seconds), so loudness cannot give the answer away.'}
               </p>
-              {spec.feedback(round, answer, ok)}
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void beginRound(false)}
-              >
-                Next round (N)
-              </button>
-            </div>
-          )}
+            )}
+          </div>
         </>
       )}
 

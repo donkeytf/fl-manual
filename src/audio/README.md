@@ -97,8 +97,9 @@ changes come from the processor.
   (native biquads: 38 Hz high-pass and a +4 dB high shelf at 1681 Hz, the BS.1770 shape but not exact coefficients)
   feeding an AnalyserNode (mono down-mix, 2048 samples).
 - Every 50 ms, each tap's block mean square is added, with equal weight, to a cumulative sum since the last
-  (re)measure: **integrated** loudness. Blocks below −60 dBFS are gated out (a simple absolute gate, per path), so
-  silence and stopped playback neither count nor move the gain. A block adds at most 0.25 s of measured time, so a
+  (re)measure: **integrated** loudness. Blocks where the dry path is below −60 dBFS are gated out of both sums (one
+  absolute gate, decided by the dry reference), so both sums cover the same blocks, and silence and stopped playback
+  neither count nor move the gain. A gate or expander on the wet path is therefore measured as quieter, not ignored. A block adds at most 0.25 s of measured time, so a
   throttled background-tab timer cannot fake a long measurement.
 - **Measuring**: the gain is held (0 dB after `setProcessor`, the previous value after `remeasure()`) until both paths
   have 3 s of gated material. Three seconds is at least one bar at 80 BPM, and long enough that one loud hit cannot
@@ -109,7 +110,7 @@ changes come from the processor.
   cumulative mean, a phrase or a level ride hardly moves it: the gain never follows the music.
 - `remeasure()` restarts the integration, holding the current gain until the new estimate is ready. Demos call it
   250 ms after the last parameter change (`createRemeasureScheduler`): compression, EQ, convolution, the vocal-chain
-  bench, and each new ear-training round. The synth demos switch matching off (there is no dry signal to match).
+  bench (and the other dev benches), and each new ear-training round, whose answer buttons stay disabled until the round is matched. The synth demos switch matching off (there is no dry signal to match).
 - `getMatchState()`: `measuring` is true while integrating after a reset; `matched` is true once the static gain is
   applied and not at the ±24 dB clamp. Both are false when matching is off.
 - This is not a calibrated LUFS meter: no relative gate and no exact filter coefficients. It is meant to remove the

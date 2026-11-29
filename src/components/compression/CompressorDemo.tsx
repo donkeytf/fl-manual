@@ -92,6 +92,17 @@ function numericFormat(
   return undefined;
 }
 
+function listenLine(p: CompressionPreset): JSX.Element {
+  return (
+    <>
+      <strong>
+        {p.kind === 'break-it' ? "What you'll hear:" : 'Listen for:'}
+      </strong>{' '}
+      {p.listenFor}
+    </>
+  );
+}
+
 export function CompressorDemo(props: CompressorDemoProps): JSX.Element {
   const config = DEMO_CONFIGS[props.demo];
   if (!config) throw new Error(`Unknown compression demo "${props.demo}".`);
@@ -223,6 +234,7 @@ export function CompressorDemo(props: CompressorDemoProps): JSX.Element {
   const visibleControls = CONTROL_ORDER.filter((k) => controls.includes(k));
   const fixedLine = describeSettings(settings, controls);
   const shownPreset = presets.find((p) => p.id === lastPresetId);
+  const listenPresets = presets.filter((p) => p.listenFor);
   const showDot =
     playing && live !== null && !live.sidechainActive && live.inputPeakDb > -60;
 
@@ -333,15 +345,30 @@ export function CompressorDemo(props: CompressorDemoProps): JSX.Element {
           ))}
         </div>
       )}
-      {shownPreset?.listenFor && (
-        <p class="cmp-listen" data-stale={presetId !== shownPreset.id}>
-          <strong>
-            {shownPreset.kind === 'break-it'
-              ? "What you'll hear:"
-              : 'Listen for:'}
-          </strong>{' '}
-          {shownPreset.listenFor}
-        </p>
+      {listenPresets.length > 0 && (
+        // Always rendered: the shown note and hidden copies of every preset's note share
+        // one grid cell, so the slot is as tall as the longest note from the start and a
+        // preset click never moves what is below it.
+        <div class="cmp-listen-slot" data-testid="listen-slot">
+          {shownPreset?.listenFor ? (
+            <p class="cmp-listen" data-stale={presetId !== shownPreset.id}>
+              {listenLine(shownPreset)}
+            </p>
+          ) : (
+            <p class="cmp-listen cmp-listen-hint">
+              Pick a preset: a note here says what to listen for.
+            </p>
+          )}
+          {listenPresets.map((p) => (
+            <p
+              key={p.id}
+              class="cmp-listen cmp-listen-sizer"
+              aria-hidden="true"
+            >
+              {listenLine(p)}
+            </p>
+          ))}
+        </div>
       )}
 
       <div class="cmp-visuals">

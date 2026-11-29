@@ -233,6 +233,24 @@ describe('matchStep (static loudness-match offset)', () => {
     expect(r.s.dry.sec).toBe(0);
   });
 
+  it('gates both paths on the same (dry) blocks, so a wet gate or expander is not ignored', () => {
+    // dry steady; wet as loud as dry but silenced every other block (a gate)
+    let t = 0;
+    const gatedWet = () => (t++ % 2 === 0 ? 0.01 : 0);
+    const r = run(initialMatchState(), 6, constant(0.01), gatedWet);
+    // wet integrated = half the dry mean square -> B needs +3 dB
+    expect(r.s.wet.count).toBe(r.s.dry.count);
+    expect(r.s.wet.sec).toBeCloseTo(r.s.dry.sec, 9);
+    expect(r.s.targetDb).toBeCloseTo(3.0103, 2);
+    expect(Math.abs(r.s.gainDb - 3.0103)).toBeLessThan(0.1); // set at 3 s, odd count
+    // per-path gating would have dropped the silent blocks and matched at 0 dB
+    // dry silent: neither path counts, even if wet makes noise (e.g. a reverb tail)
+    const before = r.s;
+    const s = matchStep(before, 0, 0.5, dt, true);
+    expect(s.dry).toBe(before.dry);
+    expect(s.wet).toBe(before.wet);
+  });
+
   it('holds an existing gain exactly when there is nothing to measure', () => {
     const s = matchStep(initialMatchState(5), 0, 0, dt, true);
     expect(s.gainDb).toBe(5);
