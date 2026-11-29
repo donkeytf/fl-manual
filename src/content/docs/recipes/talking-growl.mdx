@@ -1,0 +1,120 @@
+---
+title: Talking growl
+description: Build a dubstep bass in Serum 2 that says "wow" in time with the beat, from an FM source, distortion, a formant filter on a tempo-synced LFO and a clean sub. Every control is cited to the Serum 2 User Guide.
+type: sound-recipe
+whyItMatters: The talking growl is the signature dubstep bass, and it is five moves stacked on purpose, not one preset. Building it step by step in Serum 2 shows what each move adds, so you can fix the part that sounds wrong instead of scrolling presets.
+concepts:
+  - bass-sound-design
+plugins:
+  - Serum 2
+  - Edison
+sources:
+  - title: Serum 2 User Guide v2.0.18 (PDF, owner-supplied copy; manual version 1.0.3, April 27, 2025)
+    url: https://www.xferrecords.com/
+  - title: 'FL Studio online manual: Edison'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm
+  - title: 'FL Studio online manual: Edison menu buttons'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm
+verifiedInFL: false
+glossary:
+  - growl
+  - fm-synthesis
+  - operator
+  - modulation-index
+  - wavefolder
+  - formant
+  - lfo
+  - tempo-sync
+  - sub-bass
+  - resampling
+  - wavetable
+  - loudness-matching
+sidebar:
+  order: 1
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[Draft: not yet checked in FL Studio]
+Control names and page numbers come from the Serum 2 User Guide v2.0.18. Nothing here has been checked in Serum 2 inside FL Studio yet (`verifiedInFL: false`), and the FL Studio step comes from the Image-Line manual pages in the sources. **Starting values are rules of thumb** from the lessons' demos and common practice, not manual values: tune them by ear. Where the guide is silent, the recipe says "not in manual".
+:::
+
+## Target sound
+
+A mono bass that says "wow" or "yeah": harsh and buzzy, with a vowel that opens and closes once per beat, over a steady sine sub that never moves. It is the <Term id="growl">growl</Term> the [bass sound design lesson](/concepts/bass-sound-design/) builds in its last preset. Use it for a drop at 140 bpm (Song A's tempo); at 150 bpm everything below still works because the rates are tempo-synced.
+
+## Concepts used
+
+The "why" for each move lives in the lessons. This page only says where each one sits in Serum 2.
+
+- <Term id="fm-synthesis">FM</Term> for the harsh source: [FM: harsh harmonics
+  from two
+  sines](/concepts/bass-sound-design/#2-fm-harsh-harmonics-from-two-sines).
+- Distortion and folding as a tone generator: [Distortion and wavefolding](/concepts/bass-sound-design/#3-distortion-and-wavefolding-as-tone-generators).
+- A <Term id="formant">formant</Term> (vowel) filter so it talks: [Formant movement](/concepts/bass-sound-design/#4-formant-movement-the-talking-bass).
+- A tempo-synced LFO for the movement: [Wobble rates](/concepts/bass-sound-design/#6-tempo-synced-movement-wobble-rates).
+- A clean sub, kept out of the distortion: [Keeping the sub clean](/concepts/bass-sound-design/#8-keeping-the-sub-clean).
+- Bouncing to audio: [Resampling as a workflow](/concepts/bass-sound-design/#7-resampling-as-a-workflow).
+
+Tool guides: [Serum 2](/tool-guides/serum-2/) (all controls below), [Edison resampling](/tool-guides/edison-resampling/) (the bounce), and [Gross Beat](/tool-guides/gross-beat/) (not needed here; see the glitch recipes).
+
+## Patch steps in Serum 2
+
+Signal order in Serum 2: oscillators (with their warp modes) go into the filters, and the filters go into the FX rack, which runs "top to bottom" (Serum 2 User Guide v2.0.18, p. 155). Build in this order and keep each step audible before adding the next.
+
+1. **Start clean.** Main menu > Initialization > Init Preset (Serum 2 User Guide v2.0.18, p. 324). In a new patch only OSC A is on, routed to FILTER 1, and FILTER 1 is not enabled (Serum 2 User Guide v2.0.18, p. 31, p. 145).
+2. **OSC B as the modulator.** Click the OSC B header to switch it on (Serum 2 User Guide v2.0.18, p. 28). Right-click its OCT or SEM control and choose **Ratio**, then set the source (SRC) to OSC A and the ratio (Serum 2 User Guide v2.0.18, p. 30). Start at ratio 1 (rule of thumb; the lesson's "Ratio 1" FM sounds saw-like, ratio 2 hollow, a non-whole ratio metallic). Turn OSC B's LEVEL down: the guide says "you can turn down the volume of the other oscillator if you want to use the other oscillator simply as a modulation source" (Serum 2 User Guide v2.0.18, p. 54, p. 57). Whether the FM amount also depends on that level is not in manual: listen as you turn it down.
+3. **FM on OSC A.** Click the current setting next to OSC A's WARP 1 knob and choose **FM (B)**; the knob then sets the depth (Serum 2 User Guide v2.0.18, p. 49, p. 54). Start with the knob at about a third (rule of thumb) and raise it until the tone gets harsh.
+4. **Distortion on the oscillator.** Set WARP 2 to **Sine Fold** (wavefolding, which keeps changing the tone as you push it, unlike clipping) or **Hard Clip** (Serum 2 User Guide v2.0.18, p. 52, p. 56). Which warp slot is processed first is not in manual: use **Swap Warps** to compare both orders (Serum 2 User Guide v2.0.18, p. 56).
+5. **A formant filter for the vowel.** Click the FILTER 1 power button and make sure its **A** switch (OSC A) is on (Serum 2 User Guide v2.0.18, p. 134). Open the filter menu, Misc category, and pick **Formant-I** (Serum 2 User Guide v2.0.18, p. 135, p. 138). The guide says "The CUTOFF knob morphs between various formants." and that the CUTOFF is not a frequency here ("with just a couple exceptions, such as vowels for formant filters", Serum 2 User Guide v2.0.18, p. 138, p. 141). The FORMNT knob shifts the formants (Serum 2 User Guide v2.0.18, p. 138). Leave RES and DRIVE low at first (rule of thumb) and raise DRIVE for more bite (Serum 2 User Guide v2.0.18, p. 142). Which vowels Formant-I, II and III cover is not in manual: audition all three.
+6. **Sub oscillator, kept clean.** Click the SUB header to switch it on and choose the **Sine** waveform: the guide calls a sine ideal for "deep, focused sub-bass" (Serum 2 User Guide v2.0.18, p. 124, p. 125). Set its OCT so it sits at or below the note's pitch (start at OCT 0 and judge it against OSC A by ear, rule of thumb) and set its LEVEL (Serum 2 User Guide v2.0.18, p. 124, p. 127). Open its routing menu and choose **Direct**, which bypasses "the filter and effects section", so nothing below distorts or talks (Serum 2 User Guide v2.0.18, p. 31, p. 146).
+7. **Mono voicing.** In VOICING switch **MONO** on, so only one note sounds at a time (Serum 2 User Guide v2.0.18, p. 216). Turn LEGATO off if you want every note to restart the movement (Serum 2 User Guide v2.0.18, p. 216).
+
+## Modulation
+
+1. **Index envelope (the bark).** Drag the **ENV 2** tab onto OSC A's WARP 1 knob (Serum 2 User Guide v2.0.18, p. 187; ENV 1 is reserved for the amplifier, p. 185). Shape it with ATK, DEC and SUS (Serum 2 User Guide v2.0.18, p. 186): start with a fast attack, a decay of roughly 150 to 300 ms and a lower sustain (rule of thumb), so each note barks and settles. Set the depth with the small halo beside the knob (Serum 2 User Guide v2.0.18, p. 195).
+2. **The vowel LFO.** Drag the **LFO 1** tab onto the formant filter's **CUTOFF** knob (Serum 2 User Guide v2.0.18, p. 194). Set the depth with the halo (Serum 2 User Guide v2.0.18, p. 195) so the knob sweeps between two vowels you like.
+3. **Sync it to the beat.** On LFO 1 set **BPM** (not HZ) and RATE to 1/4 for a "wow" once per beat; try 1/8 and the triplet rates with **TRIP** (Serum 2 User Guide v2.0.18, p. 192). The lesson's rates at 140 bpm are 2.33 Hz for 1/4, 4.67 Hz for 1/8 and 9.33 Hz for 1/16.
+4. **Line it up with the notes.** Set MODE to **RETRIG**, which "Retriggers the LFO, causing the LFO to start with a new note." (Serum 2 User Guide v2.0.18, p. 191). Use HOST to lock the phase to the song position instead (Serum 2 User Guide v2.0.18, p. 192).
+5. **Shape and smooth.** Draw the LFO shape with the Point tool (Serum 2 User Guide v2.0.18, p. 189, p. 190) and raise SMOOTH if it clicks (Serum 2 User Guide v2.0.18, p. 193). The shape that a new LFO starts with is not in manual: look at the graph.
+6. **A second mover (optional).** Drag **LFO 2** onto the FORMNT knob at a slower rate, 1/2 or 1 bar, so the vowels slide against the beat movement (Serum 2 User Guide v2.0.18, p. 194). A **macro** assigned to FORMNT lets you ride it by hand (Serum 2 User Guide v2.0.18, p. 206, p. 207).
+7. **Check it all in one place.** The MATRIX tab lists every modulation with SOURCE, AMOUNT and DESTINATION (Serum 2 User Guide v2.0.18, p. 209, p. 210, p. 211).
+
+## FX chain
+
+The sub is routed Direct, so it never touches this rack. The rack runs top to bottom (Serum 2 User Guide v2.0.18, p. 155). Add modules with the add button or right-click in the rack and reorder by dragging (Serum 2 User Guide v2.0.18, p. 155, p. 156).
+
+1. **DISTORTION.** The second stage of grit, after the vowel. MODE is Tube by default and you pick another from the menu (the full list of the 13 types is not written out in the manual); start with DRIVE at about half and MIX at 100% (rule of thumb); use LEVEL to bring the loudness back (Serum 2 User Guide v2.0.18, p. 167, p. 168). The optional OFF/PRE/POST filter with TYPE, FREQ and Q is in the same module (Serum 2 User Guide v2.0.18, p. 168).
+2. **EQUALIZER.** Switch the left band to **High Pass** and start around 100 to 150 Hz (the lesson's crossover range, rule of thumb) so the growl does not fight the sub (Serum 2 User Guide v2.0.18, p. 169, p. 170).
+3. **COMPRESSOR (optional).** Mode SINGLE, a low RATIO and a medium ATTACK to even out the level without squashing the bark (Serum 2 User Guide v2.0.18, p. 162, p. 163, p. 164). Start at 2:1 to 4:1, the range the guide calls typical for the RATIO knob (Serum 2 User Guide v2.0.18, p. 163).
+4. **UTILITY.** LEVEL to trim the output, and **MONO BASS** with FREQ to make frequencies below it mono (Serum 2 User Guide v2.0.18, p. 182). The growl is mono already; this is a safety net if you add width later.
+5. **Compare as you go.** Every module has a bypass button, "to hear your sound with and without a given FX" (Serum 2 User Guide v2.0.18, p. 157). Whether Serum 2 matches the loudness when you bypass is not in manual, so level-match by ear: louder always sounds better (<Term id="loudness-matching">loudness matching</Term>).
+
+## Resampling
+
+Nothing here needs resampling to sound right. You bounce it when you want to process the finished growl again, cut it up, or feed it to the [granular recipe](/recipes/granular-ear-candy-texture/).
+
+**The caveat that matters.** Serum 2's own **Resample to** (Main menu, Rendering) plays one bar of the preset and captures the result "as a wavetable in the selected oscillator (or OSC A and OSC B)" (Serum 2 User Guide v2.0.18, p. 324). A wavetable is not a sample: "wavetables do not behave like samples in a sampler" and "pitch information is effectively removed" (Serum 2 User Guide v2.0.18, p. 291). So your vowel LFO and index envelope become a row of frames (the guide mentions 256 wave cycles, Serum 2 User Guide v2.0.18, p. 299) that you scan with WT POS, not movement that plays in time. Use it only when you want a growl wavetable.
+
+To keep the movement exactly as played, go through audio:
+
+- **Drag it out of Serum 2.** Hover to the left of the Serum logo and drag the wave icon to an audio track: "You can quickly export the last played note or chord (in WAV format) to your DAW." (Serum 2 User Guide v2.0.18, p. 22, p. 23). That is one note or chord.
+- **Or bounce a whole pass in FL Studio** with Edison: it "loads into an effect slot (in any mixer track) and will then record or play audio from that position" ([Edison](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm)); its Send to Playlist as audio clip "Dumps the selection to the Playlist as an Audio Clip." ([Edison menu buttons](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm)). Steps and caveats are in the [Edison resampling guide](/tool-guides/edison-resampling/).
+- **Back into Serum 2.** Drag the WAV onto an oscillator's waveform display and drop it on **Switch OSC type**, choosing Sample or Granular: "In these cases, the audio is imported directly without creating a wavetable." (Serum 2 User Guide v2.0.18, p. 294).
+
+## Variations and mistakes
+
+**Variations**
+
+- **Gallop.** LFO 1 at 1/8 triplet instead of 1/4 (Serum 2 User Guide v2.0.18, p. 192).
+- **Metal on top.** Set FILTER 2 to a comb type (for example Cmb L, with the guide's "Set the MIX knob to 50% for best results", or Dist.Comb with COMBFRQ) and route FILTER 1 into it from the mixer's filter channel menu (Serum 2 User Guide v2.0.18, p. 136, p. 138, p. 148, p. 149). The [comb filtering section](/concepts/bass-sound-design/#5-comb-filtering-metallic-tones) says why it rings.
+- **Rougher.** Swap Sine Fold for Linear Fold, or switch WARP 1 to Exp FM, which the guide calls "brighter or harsher" (Serum 2 User Guide v2.0.18, p. 52, p. 55).
+- **Wider top.** Raise unison on OSC A (UNISON, DETUNE, WIDTH) and keep it moderate; the SUB is Direct, so it stays mono (Serum 2 User Guide v2.0.18, p. 45, p. 47, p. 48).
+
+**Mistakes**
+
+- **Distorting the sub.** Routing the sub through the filter or FX rack makes the lowest octave change level with every vowel. Keep SUB on Direct.
+- **Formant before the harmonics.** A formant filter needs a harmonically rich source. If the vowel is hardly audible, raise the FM depth or the distortion first.
+- **Reading CUTOFF as a frequency.** On a formant filter it selects vowels (Serum 2 User Guide v2.0.18, p. 138, p. 141). Whether keytrack moves the vowels is not in manual.
+- **Using Resample to for the movement.** It flattens it into a wavetable (see above).
+- **No gain staging.** Distortion, then a hot compressor, then a second distortion adds level at each step. Trim with each module's LEVEL and keep the bass peaking below 0 dBFS before it reaches the mixer.
