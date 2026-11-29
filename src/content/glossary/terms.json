@@ -847,5 +847,87 @@
     "short": "Managing the level of a sound at each point of a signal chain. Thresholds, saturation and other level-dependent processing react to the level they receive, so a gain change early in the chain changes what every later stage does.",
     "seeAlso": ["signal-chain", "threshold", "makeup-gain"],
     "lesson": "/concepts/vocal-chain/"
+  },
+  {
+    "id": "fm-synthesis",
+    "term": "FM synthesis",
+    "short": "Making a tone by letting one oscillator (the modulator) rapidly push the pitch or phase of another (the carrier). The faster and harder the push, the more new frequencies appear around the note, so two plain sines can make bright, harsh or metallic sounds.",
+    "long": "Most synths called FM actually modulate the phase, which gives the same spectrum: lines at the carrier frequency plus and minus whole multiples of the modulator frequency. When the modulator's frequency is a whole-number multiple of the carrier's, those lines are harmonics and the sound stays musical; other ratios give inharmonic, bell-like or metallic tones.",
+    "seeAlso": ["operator", "modulation-index", "inharmonic", "harmonic"],
+    "lesson": "/concepts/bass-sound-design/"
+  },
+  {
+    "id": "operator",
+    "term": "Operator",
+    "short": "One oscillator in an FM synth, usually a sine with its own envelope. A carrier operator is heard; a modulator operator only bends the carrier's phase or frequency.",
+    "seeAlso": ["fm-synthesis", "oscillator"],
+    "lesson": "/concepts/bass-sound-design/"
+  },
+  {
+    "id": "modulation-index",
+    "term": "Modulation index",
+    "short": "How hard the modulator pushes the carrier in FM synthesis. At 0 you hear the plain carrier; as it rises, more and stronger partials spread out around the note and the tone gets brighter and harsher.",
+    "long": "Sweeping the index with an envelope is the classic way to make FM notes start bright and settle, a little like a filter envelope in a subtractive synth.",
+    "seeAlso": ["fm-synthesis", "operator", "envelope"],
+    "lesson": "/concepts/bass-sound-design/"
+  },
+  {
+    "id": "inharmonic",
+    "term": "Inharmonic",
+    "short": "Made of partials that are not whole-number multiples of one fundamental. Bells, metal and drums are inharmonic; most pitched notes are harmonic. In FM, a modulator-to-carrier ratio that is not a whole number gives inharmonic partials.",
+    "seeAlso": ["harmonic", "fm-synthesis"],
+    "lesson": "/concepts/bass-sound-design/"
+  },
+  {
+    "id": "wavefolder",
+    "term": "Wavefolder",
+    "short": "A distortion that, instead of flattening a wave that goes over the limit, folds it back down (like a reflection). Each extra fold adds more upper harmonics, so a plain sine turns into a buzzy, vocal tone.",
+    "long": "Clipping a wave harder mostly makes it squarer; folding it harder keeps adding new ripples inside every cycle. That is why wavefolders are used as tone generators, not only as effects.",
+    "seeAlso": ["waveshaper", "clipping", "harmonic"],
+    "lesson": "/concepts/bass-sound-design/"
+  },
+  {
+    "id": "comb-filter",
+    "term": "Comb filter",
+    "short": "A filter made by mixing a sound with a very short delayed copy of itself. Its response has evenly spaced peaks and notches, like the teeth of a comb, at multiples of one frequency, which gives a hollow, metallic or ringing tone.",
+    "long": "With feedback (the delayed copy fed back into the delay) the peaks get tall and narrow and the filter rings at its pitch. Flangers are comb filters whose delay time moves.",
+    "seeAlso": ["feedback", "notch-filter", "resonance"],
+    "lesson": "/concepts/bass-sound-design/"
+  },
+  {
+    "id": "resampling",
+    "term": "Resampling",
+    "short": "Recording (bouncing) a sound you made into a new audio file, then loading that audio back and processing it again. Each pass starts from a richer sound than the last, which is how many complex basses are built up.",
+    "long": "The word is also used for changing a sample's sample rate. In sound design it usually means this render, re-import, process-again workflow.",
+    "seeAlso": ["growl", "signal-chain"],
+    "lesson": "/concepts/bass-sound-design/"
+  },
+  {
+    "id": "growl",
+    "term": "Growl",
+    "short": "A bass sound whose tone moves and seems to talk, typically built from FM or distortion for harmonics and a moving vowel (formant) filter on top. A staple of dubstep.",
+    "seeAlso": ["fm-synthesis", "formant", "wobble"],
+    "lesson": "/concepts/bass-sound-design/"
+  },
+  {
+    "id": "wobble",
+    "term": "Wobble",
+    "short": "A bass whose tone moves up and down in a repeating rhythm, usually an LFO synced to the tempo moving a filter, so the movement lines up with the beat (1/4, 1/8, triplets).",
+    "seeAlso": ["lfo", "tempo-sync", "growl"],
+    "lesson": "/concepts/bass-sound-design/"
+  },
+  {
+    "id": "sub-bass",
+    "term": "Sub-bass",
+    "short": "The lowest part of a bass sound, roughly below 100 Hz: more felt than heard. It is usually kept as a clean, mono sine-like tone so it stays steady and powerful on every system.",
+    "seeAlso": ["fundamental", "crossover", "growl"],
+    "lesson": "/concepts/bass-sound-design/"
+  },
+  {
+    "id": "modulation-matrix",
+    "term": "Modulation matrix",
+    "short": "A table in a synth that lists every modulation: which source (an LFO, an envelope, velocity) moves which destination (a knob), and by how much. It shows at a glance what is moving what.",
+    "seeAlso": ["modulation", "lfo", "envelope"],
+    "lesson": "/concepts/bass-sound-design/"
   }
 ]
