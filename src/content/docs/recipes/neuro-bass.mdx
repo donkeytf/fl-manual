@@ -1,0 +1,138 @@
+---
+title: Neuro bass
+description: Build a constantly changing, tightly processed neuro bass in Serum 2 in two passes (an FM and detuned-saw patch through a formant and a comb filter in series, then a bounce to audio that is processed again). Every control is cited to the Serum 2 User Guide.
+type: sound-recipe
+whyItMatters: A neuro bass is not one clever patch. It is a rich sound that is bounced and processed a second time, so the second pass has complex material to distort, filter and move. Seeing both passes laid out in Serum 2 shows where the complexity comes from and where to stop before it turns into noise.
+concepts:
+  - bass-sound-design
+plugins:
+  - Serum 2
+  - Edison
+sources:
+  - title: Serum 2 User Guide v2.0.18 (PDF, owner-supplied copy; manual version 1.0.3, April 27, 2025)
+    url: https://www.xferrecords.com/
+  - title: Wikipedia, Neurofunk
+    url: https://en.wikipedia.org/wiki/Neurofunk
+  - title: 'FL Studio online manual: Edison'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm
+  - title: 'FL Studio online manual: Edison menu buttons'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm
+verifiedInFL: false
+glossary:
+  - neuro-bass
+  - reese-bass
+  - fm-synthesis
+  - formant
+  - comb-filter
+  - lfo
+  - tempo-sync
+  - modulation-matrix
+  - multiband-compression
+  - resampling
+  - sub-bass
+  - wavetable
+sidebar:
+  order: 3
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[Draft: not yet checked in FL Studio]
+Control names and page numbers come from the Serum 2 User Guide v2.0.18. Nothing here has been checked in Serum 2 inside FL Studio yet (`verifiedInFL: false`), and the FL Studio step comes from the Image-Line manual pages in the sources. **Starting values are rules of thumb**, not manual values: tune them by ear. Where the guide is silent, the recipe says "not in manual".
+:::
+
+## Target sound
+
+A tight, aggressive mid bass whose tone never sits still: a vowel moves, a metallic comb ring jumps around, the harmonics shift every few beats, and the low end stays steady underneath. It is the <Term id="neuro-bass">neuro bass</Term> idea from neurofunk drum and bass. Wikipedia's neurofunk article says later production "emphasizes bass sounds with complex, changing timbres" and lists wavetable synthesis, frequency modulation synthesis, filtering, distortion and resampling as techniques (citing Computer Music) ([Wikipedia](https://en.wikipedia.org/wiki/Neurofunk)). Published definitions of the term itself are mostly production tutorials and differ, so this recipe is one practical build, not a canon.
+
+## Concepts used
+
+- The harsh, shifting source: [FM](/concepts/bass-sound-design/#2-fm-harsh-harmonics-from-two-sines) and [distortion and folding](/concepts/bass-sound-design/#3-distortion-and-wavefolding-as-tone-generators).
+- Vowel movement and metallic ring: [Formant movement](/concepts/bass-sound-design/#4-formant-movement-the-talking-bass) and [Comb filtering](/concepts/bass-sound-design/#5-comb-filtering-metallic-tones).
+- Rhythmic, synced movement: [Wobble rates](/concepts/bass-sound-design/#6-tempo-synced-movement-wobble-rates).
+- The whole second pass: [Resampling as a workflow](/concepts/bass-sound-design/#7-resampling-as-a-workflow), and the multiband idea in the [multiband compression lesson](/concepts/multiband-compression/).
+- A steady low end: [Keeping the sub clean](/concepts/bass-sound-design/#8-keeping-the-sub-clean).
+
+Tool guides: [Serum 2](/tool-guides/serum-2/), [Edison resampling](/tool-guides/edison-resampling/) (the bounce between the passes), and [Gross Beat](/tool-guides/gross-beat/) (not needed here).
+
+## Patch steps in Serum 2
+
+### Pass 1: the source patch
+
+Start from the [Reese bass recipe](/recipes/reese-bass/) steps for two detuned saws if you want the beating; the steps below show the changes.
+
+1. **Start clean.** Main menu > Initialization > Init Preset (Serum 2 User Guide v2.0.18, p. 324).
+2. **OSC A and OSC B: detuned saws.** Pick a saw-shaped wavetable on each (drop-down and WT POS, Serum 2 User Guide v2.0.18, p. 40, p. 45) and detune them with FIN, about +10 and -10 cents to start (rule of thumb; FIN is in cents, Serum 2 User Guide v2.0.18, p. 29). The wavetable names are not in manual.
+3. **OSC C: the FM modulator.** Click the OSC C header to switch it on (Serum 2 User Guide v2.0.18, p. 28). Right-click its OCT or SEM control, choose **Ratio**, set SRC to OSC A and start with a ratio of 2 (hollow) or a non-whole ratio such as 1.41 (metallic) (Serum 2 User Guide v2.0.18, p. 30; the ratio values are rules of thumb from the lesson). Turn OSC C's LEVEL down so it only modulates (Serum 2 User Guide v2.0.18, p. 54, p. 57).
+4. **FM on OSC A.** Set WARP 1 to **FM (C)**, and raise the knob until the saw gets harsh; start near a quarter (rule of thumb) (Serum 2 User Guide v2.0.18, p. 49, p. 54).
+5. **Folding on OSC B.** Set WARP 1 on OSC B to **Sine Fold** or **Linear Fold** for harmonics that keep changing as you push it (Serum 2 User Guide v2.0.18, p. 52).
+6. **FILTER 1: the vowel.** Switch FILTER 1 on with its **A** and **B** switches, and choose **Formant-II** (Misc category); its CUTOFF morphs between formants and FORMNT shifts them (Serum 2 User Guide v2.0.18, p. 134, p. 135, p. 138). Which vowels it covers is not in manual.
+7. **FILTER 2: the comb, in series.** Switch FILTER 2 on and choose **Dist.Comb 1 LP**: a comb filter in the feedback path of a pass filter, where COMBFRQ sets the comb's frequency (Serum 2 User Guide v2.0.18, p. 138). Open the MIX tab and set FILTER 1's routing menu to **Filter 2**, so the vowel output feeds the comb (Serum 2 User Guide v2.0.18, p. 148, p. 149). Leave FILTER 2's output on Main. The guide says the MIX knob has no effect for Combs-type filters (Serum 2 User Guide v2.0.18, p. 149); whether that includes Dist.Comb is not in manual, so test it.
+8. **No sub in the bounce.** Leave the SUB off for pass 1, so the bounce is all mids; you add a fresh sub in pass 2. (When you want it, the SUB is switched on from its header, set to Sine and routed Direct, Serum 2 User Guide v2.0.18, p. 31, p. 124, p. 125.)
+9. **Mono.** In VOICING switch **MONO** on (Serum 2 User Guide v2.0.18, p. 216).
+
+### Pass 2: the bounce, reloaded
+
+1. **Bounce pass 1 to audio** (see Resampling below), one or two bars of a short pattern, so the movement is baked in as played.
+2. **New patch.** Main menu > Initialization > Init Preset, then click the OSC A header and choose **Sample** (or Granular for a different texture) (Serum 2 User Guide v2.0.18, p. 69, p. 85, p. 324).
+3. **Load the WAV** from the sample drop-down with **Load Sample** (Serum 2 User Guide v2.0.18, p. 70). Serum assumes a sample is tuned to C3; a note name at the end of the file name, after a space or underscore, tells it the root (the guide's example is "Morning Bass F2.flac"), so name the bounce after the note you played (Serum 2 User Guide v2.0.18, p. 68).
+4. **Loop it.** Right-click the sample, pick a **Fwd Loop** and drag the blue markers around one bar or a smaller slice (Serum 2 User Guide v2.0.18, p. 77, p. 79). Set a crossfade so the loop does not click (Serum 2 User Guide v2.0.18, p. 79).
+5. **Re-process.** FILTER 1 on with a different filter from pass 1: the movement now stacks on top of the movement already baked in. Start with a low-pass or a different formant type at a different LFO rate (see Modulation) (Serum 2 User Guide v2.0.18, p. 134, p. 135).
+6. **A fresh sub.** SUB on, Sine, routed Direct (Serum 2 User Guide v2.0.18, p. 31, p. 124, p. 125, p. 127).
+
+## Modulation
+
+**Pass 1**
+
+1. **LFO 1 on the vowel.** Drag LFO 1 onto FILTER 1's CUTOFF, set the depth with the halo, BPM on, RATE 1/8 (rule of thumb), and MODE **RETRIG**, which "Retriggers the LFO, causing the LFO to start with a new note." (Serum 2 User Guide v2.0.18, p. 191, p. 192, p. 194, p. 195). Raising TRIP gives the triplet feel.
+2. **Stepped comb jumps.** Set LFO 2's TYPE to **S&H**, drag it onto FILTER 2's **COMBFRQ** knob at 1/4 or 1/8 triplet, and keep the depth moderate so the ring jumps between pitches in time (Serum 2 User Guide v2.0.18, p. 138, p. 191, p. 192, p. 194). Whether COMBFRQ is modulated in musical or in plain steps is not in manual.
+3. **Slow formant shift.** Drag LFO 3 onto FORMNT at 1/2 or 1 bar so the vowels slide against the faster movement (Serum 2 User Guide v2.0.18, p. 138, p. 194).
+4. **Bark on the FM.** Drag ENV 2 onto OSC A's WARP 1 and shape ATK, DEC and SUS: fast attack, short decay, lower sustain (rule of thumb) (Serum 2 User Guide v2.0.18, p. 186, p. 187).
+5. **One macro for the hand.** Assign MACRO 1 to FILTER 1's CUTOFF and to the DISTORTION DRIVE in the FX rack (same macro to several controls, Serum 2 User Guide v2.0.18, p. 207, p. 208). The guide warns that FX parameters are modulated on the summed output, so per-voice sources such as an envelope retrigger them on every new note (Serum 2 User Guide v2.0.18, p. 159).
+6. **Audit it.** The MATRIX tab shows each modulation with SOURCE, AMOUNT and DESTINATION; there are 64 slots (Serum 2 User Guide v2.0.18, p. 209, p. 210, p. 211).
+
+**Pass 2**
+
+- **A different rate from pass 1.** LFO 1 onto FILTER 1's CUTOFF at 1/16 or a triplet, so the new movement does not line up with the old (Serum 2 User Guide v2.0.18, p. 192, p. 194).
+- **Playhead movement (optional).** In Sample mode SCAN sets the speed and direction of playback, and it can be modulated; a negative value plays backwards (Serum 2 User Guide v2.0.18, p. 80). Whether a slower SCAN also lowers the pitch is not in manual.
+
+## FX chain
+
+Pass 1 is already dense, so keep its rack short; most of the processing belongs in pass 2. The rack runs top to bottom (Serum 2 User Guide v2.0.18, p. 155).
+
+**Pass 1:** DISTORTION with DRIVE at about half (rule of thumb) and LEVEL to trim (Serum 2 User Guide v2.0.18, p. 167, p. 168); then UTILITY for the final LEVEL (Serum 2 User Guide v2.0.18, p. 182).
+
+**Pass 2:**
+
+1. **DISTORTION.** Pick a different MODE from the first pass, for example a hard or asymmetric one by ear (the full list of 13 types is not written out in the manual); the optional filter OFF/PRE/POST with TYPE, FREQ and Q can shave the harsh top before or after the drive (Serum 2 User Guide v2.0.18, p. 167, p. 168).
+2. **FILTER (FX).** A second formant move on the whole output, which operates "identically to the per-voice synth filter" but "runs as a master effect" (Serum 2 User Guide v2.0.18, p. 170). Pick Formant-I or III and modulate CUTOFF.
+3. **COMPRESSOR in MULTIBAND mode.** Set MODE to MULTIBAND and use X-LOW and X-HIGH to split the bass, then the L, M and H band gains to rebalance: tame a harsh top band or keep the mids dense while the low band stays steady (Serum 2 User Guide v2.0.18, p. 163, p. 164). The idea is in the [multiband compression lesson](/concepts/multiband-compression/). Start with the crossovers near 150 Hz and 3 kHz (rule of thumb).
+4. **EQUALIZER.** Left band High Pass around 100 to 150 Hz so the bounce leaves the low end to the fresh sub (Serum 2 User Guide v2.0.18, p. 169, p. 170).
+5. **UTILITY.** MONO BASS with FREQ, and LEVEL (Serum 2 User Guide v2.0.18, p. 182).
+
+## Resampling
+
+**The caveat that matters.** Serum 2's **Resample to** (Main menu, Rendering) captures one bar "as a wavetable in the selected oscillator (or OSC A and OSC B)" (Serum 2 User Guide v2.0.18, p. 324). Wavetables "do not behave like samples in a sampler", and "pitch information is effectively removed" (Serum 2 User Guide v2.0.18, p. 291). The vowel, comb and FM movement of pass 1 would turn into a row of frames (the guide mentions 256 wave cycles, Serum 2 User Guide v2.0.18, p. 299) that you scan with WT POS, not movement that plays in time. That can be a useful result, a wavetable of neuro frames, but it is not this recipe's second pass.
+
+Bounce to audio instead, so the movement stays:
+
+- **Drag it out of Serum 2.** Hover left of the Serum logo and drag the wave icon to an audio track: "You can quickly export the last played note or chord (in WAV format) to your DAW." (Serum 2 User Guide v2.0.18, p. 22, p. 23). One note or chord only.
+- **Or record a pass with Edison**, which "loads into an effect slot (in any mixer track) and will then record or play audio from that position" ([Edison](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm)). Trim it to the bar, then Send to Playlist as audio clip, which "Dumps the selection to the Playlist as an Audio Clip." ([Edison menu buttons](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm)). The steps, and what Edison's manual does not say, are in the [Edison resampling guide](/tool-guides/edison-resampling/).
+- **Drop the WAV into Serum 2 as audio**, on **Switch OSC type** with Sample or Granular, where "the audio is imported directly without creating a wavetable" (Serum 2 User Guide v2.0.18, p. 294).
+
+## Variations and mistakes
+
+**Variations**
+
+- **A third pass.** Bounce pass 2 and process again, but stop when each pass stops adding something you can name.
+- **Granular second pass.** Load the bounce into Granular instead of Sample and use the [granular ear-candy recipe](/recipes/granular-ear-candy-texture/) controls for a textured version.
+- **Talking neuro.** Use Formant-I in pass 1, raise the LFO depth and slow it to 1/4: the [talking growl recipe](/recipes/talking-growl/).
+- **Cleaner mids.** Remove FILTER 2 and use a Cmb L filter in FX instead.
+
+**Mistakes**
+
+- **Everything at once.** FM, fold, formant, comb and distortion all full means a noisy mess. Add one move at a time and solo-listen.
+- **Same LFO rate everywhere.** Movement that lines up reads as one wobble; mixed rates (1/8, 1/4 triplet, 1/2) read as complexity.
+- **Leaving the sub in the bounce.** Distortion and multiband in pass 2 then change its level with the vowel. Bounce the mids only and add a fresh Direct sub.
+- **Not level-matching.** A louder second pass sounds better even when it is worse. Match the loudness of the passes before judging (see the [lesson](/concepts/bass-sound-design/#7-resampling-as-a-workflow)).
+- **Resample to for the movement.** It flattens movement into a wavetable (see above).
