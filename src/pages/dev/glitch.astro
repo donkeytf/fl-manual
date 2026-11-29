@@ -1,0 +1,575 @@
+---
+// Dev-only test bench for the glitch and granular DSP (src/audio/glitch-*). Vanilla TS.
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Glitch and granular test bench</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 50rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.4;
+      }
+      fieldset {
+        margin: 0 0 1rem;
+        border: 1px solid #8885;
+        border-radius: 6px;
+      }
+      fieldset:disabled {
+        opacity: 0.5;
+      }
+      button,
+      select {
+        font: inherit;
+        padding: 0.3rem 0.8rem;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        margin: 0.4rem 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(16, 2.6rem);
+        gap: 0.2rem;
+      }
+      .grid button {
+        width: 2.6rem;
+        padding: 0.3rem 0;
+        font-family: ui-monospace, monospace;
+        text-align: center;
+      }
+      .grid button.beat {
+        border-left: 3px solid #888;
+      }
+      .params {
+        display: grid;
+        grid-template-columns: 11rem 1fr 6rem;
+        gap: 0.3rem 0.75rem;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .params span,
+      .readout {
+        display: inline-block;
+        min-width: 6rem;
+        font-variant-numeric: tabular-nums;
+      }
+      #status {
+        min-height: 1.4em;
+        color: #b00;
+      }
+      #pattern-text {
+        display: inline-block;
+        width: 46ch;
+        font-family: ui-monospace, monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Glitch and granular test bench</h1>
+    <p>
+      Song A's synths stem (140 bpm) through stutter, reverse, tape, shuffle,
+      granular and crush (each with a bypass), in the engine's processor slot,
+      then the safety limiter (−1 dBFS) and master volume. A is the dry stem.
+      All DSP runs in <code>glitch.worklet.ts</code> on the unit-tested <code
+        >glitch-*-core.ts</code
+      > files; crush is the bass chain's distortion in crush mode.
+    </p>
+    <p id="status" role="status"></p>
+    <div id="audio-error"></div>
+
+    <fieldset>
+      <legend>1. Start</legend>
+      <div class="row">
+        <button id="start" type="button"
+          >Start audio and load Song A synths</button
+        >
+        <label
+          >Master <input
+            id="master"
+            type="range"
+            min="-40"
+            max="0"
+            step="1"
+            value="-12"
+          /></label
+        >
+      </div>
+    </fieldset>
+
+    <fieldset id="play" disabled>
+      <legend>2. Transport, A/B and presets</legend>
+      <div class="row">
+        <button id="toggle" type="button" style="width: 6rem">Play</button>
+        <button id="ab" type="button" style="width: 9rem">Hearing B</button>
+        <span class="readout">post <span id="post">−∞</span> dBFS</span>
+        <span class="readout">limiter <span id="gr">0.0</span> dB</span>
+      </div>
+      <div class="row" id="presets"></div>
+    </fieldset>
+
+    <fieldset id="seq" disabled>
+      <legend>3. Glitch sequencer (one bar, 1/16 steps; click to cycle)</legend>
+      <div class="grid" id="steps"></div>
+      <p>
+        <code id="pattern-text"></code>
+        <br /><small
+          >. off · s stutter · r reverse · t tape stop · u tape start · x
+          shuffle · f granular freeze</small
+        >
+      </p>
+    </fieldset>
+
+    <fieldset id="controls" disabled>
+      <legend>4. Stages</legend>
+      <div class="row" id="bypass"></div>
+      <div class="row" id="selects"></div>
+      <div class="params" id="sliders"></div>
+    </fieldset>
+
+    <script>
+      import {
+        createAudioEngine,
+        loadManifest,
+        stemsForSong,
+      } from '../../audio';
+      import {
+        GLITCH_FX,
+        GLITCH_PRESETS,
+        GLITCH_STAGE_ORDER,
+        type GlitchChain,
+        type GlitchChainPatch,
+        type GlitchFx,
+        attachGlitchChainToEngine,
+        createGlitchChain,
+        formatPattern,
+      } from '../../audio/glitch';
+      import { NOTE_DIVISIONS } from '../../audio/glitch-sequencer-core';
+      import { GRAIN_WINDOWS } from '../../audio/glitch-granular-core';
+      import { SHUFFLE_ORDERS } from '../../audio/glitch-warp-core';
+      import { createRemeasureScheduler } from '../../audio/remeasure';
+      import { showAudioError } from '../../components/ui/audio-error-dom';
+      import { withBase } from '../../dev/base-url';
+
+      const $ = <T extends HTMLElement>(id: string) =>
+        document.getElementById(id) as T;
+      const engine = createAudioEngine();
+      const remeasure = createRemeasureScheduler(() => engine);
+      let chain: GlitchChain | null = null;
+      const TOKEN: Record<GlitchFx, string> = {
+        off: '.',
+        stutter: 's',
+        reverse: 'r',
+        tapestop: 't',
+        tapestart: 'u',
+        shuffle: 'x',
+        freeze: 'f',
+      };
+
+      interface Slider {
+        id: string;
+        label: string;
+        min: number;
+        max: number;
+        step: number;
+        get: (c: GlitchChain) => number;
+        patch: (v: number) => GlitchChainPatch;
+      }
+      const sl = (
+        id: string,
+        label: string,
+        min: number,
+        max: number,
+        step: number,
+        get: (c: GlitchChain) => number,
+        patch: (v: number) => GlitchChainPatch,
+      ): Slider => ({ id, label, min, max, step, get, patch });
+      const SLIDERS: Slider[] = [
+        sl(
+          'st-repeats',
+          'Stutter repeats (0 = fill)',
+          0,
+          16,
+          1,
+          (c) => c.params.stutter.repeats,
+          (v) => ({ stutter: { repeats: v } }),
+        ),
+        sl(
+          'st-pitch',
+          'Stutter pitch / repeat (st)',
+          -12,
+          12,
+          0.5,
+          (c) => c.params.stutter.pitchStepSt,
+          (v) => ({ stutter: { pitchStepSt: v } }),
+        ),
+        sl(
+          'st-decay',
+          'Stutter decay / repeat (dB)',
+          0,
+          12,
+          0.5,
+          (c) => c.params.stutter.decayDb,
+          (v) => ({ stutter: { decayDb: v } }),
+        ),
+        sl(
+          'tape-curve',
+          'Tape curve',
+          0.5,
+          3,
+          0.1,
+          (c) => c.params.tape.curve,
+          (v) => ({ tape: { curve: v } }),
+        ),
+        sl(
+          'sh-slices',
+          'Shuffle slices',
+          2,
+          32,
+          1,
+          (c) => c.params.shuffle.slices,
+          (v) => ({ shuffle: { slices: v } }),
+        ),
+        sl(
+          'sh-seed',
+          'Shuffle seed',
+          0,
+          99,
+          1,
+          (c) => c.params.shuffle.seed,
+          (v) => ({ shuffle: { seed: v } }),
+        ),
+        sl(
+          'gr-size',
+          'Grain size (ms)',
+          5,
+          500,
+          1,
+          (c) => c.params.granular.sizeMs,
+          (v) => ({ granular: { sizeMs: v } }),
+        ),
+        sl(
+          'gr-density',
+          'Density (grains/s)',
+          1,
+          400,
+          1,
+          (c) => c.params.granular.density,
+          (v) => ({ granular: { density: v } }),
+        ),
+        sl(
+          'gr-position',
+          'Position (0..1 of 2 s)',
+          0,
+          1,
+          0.01,
+          (c) => c.params.granular.position,
+          (v) => ({ granular: { position: v } }),
+        ),
+        sl(
+          'gr-scan',
+          'Scan (× real time)',
+          -2,
+          2,
+          0.05,
+          (c) => c.params.granular.scan,
+          (v) => ({ granular: { scan: v } }),
+        ),
+        sl(
+          'gr-spray',
+          'Spray (± ms)',
+          0,
+          1000,
+          1,
+          (c) => c.params.granular.sprayMs,
+          (v) => ({ granular: { sprayMs: v } }),
+        ),
+        sl(
+          'gr-pitch',
+          'Grain pitch (st)',
+          -24,
+          24,
+          0.5,
+          (c) => c.params.granular.pitchSt,
+          (v) => ({ granular: { pitchSt: v } }),
+        ),
+        sl(
+          'gr-spread',
+          'Pitch spread (± st)',
+          0,
+          24,
+          0.1,
+          (c) => c.params.granular.pitchSpreadSt,
+          (v) => ({ granular: { pitchSpreadSt: v } }),
+        ),
+        sl(
+          'gr-stereo',
+          'Stereo spread',
+          0,
+          1,
+          0.01,
+          (c) => c.params.granular.stereoSpread,
+          (v) => ({ granular: { stereoSpread: v } }),
+        ),
+        sl(
+          'gr-mix',
+          'Granular mix',
+          0,
+          1,
+          0.01,
+          (c) => c.params.granular.mix,
+          (v) => ({ granular: { mix: v } }),
+        ),
+        sl(
+          'gr-out',
+          'Granular output (dB)',
+          -24,
+          12,
+          0.5,
+          (c) => c.params.granular.outputDb,
+          (v) => ({ granular: { outputDb: v } }),
+        ),
+        sl(
+          'cr-bits',
+          'Crush bits',
+          1,
+          16,
+          1,
+          (c) => c.params.crush.bits,
+          (v) => ({ crush: { bits: v } }),
+        ),
+        sl(
+          'cr-rate',
+          'Crush rate (Hz, 0 = off)',
+          0,
+          22050,
+          50,
+          (c) => c.params.crush.downsampleHz,
+          (v) => ({ crush: { downsampleHz: v } }),
+        ),
+        sl(
+          'level',
+          'Chain level (dB)',
+          -40,
+          6,
+          0.5,
+          (c) => c.params.levelDb,
+          (v) => ({ levelDb: v }),
+        ),
+      ];
+
+      interface Select {
+        id: string;
+        label: string;
+        options: readonly string[];
+        get: (c: GlitchChain) => string;
+        patch: (v: string) => GlitchChainPatch;
+      }
+      const SELECTS: Select[] = [
+        {
+          id: 'st-div',
+          label: 'Stutter slice',
+          options: NOTE_DIVISIONS,
+          get: (c) => c.params.stutter.division,
+          patch: (v) => ({ stutter: { division: v as never } }),
+        },
+        {
+          id: 'rev-div',
+          label: 'Reverse slice',
+          options: NOTE_DIVISIONS,
+          get: (c) => c.params.reverse.division,
+          patch: (v) => ({ reverse: { division: v as never } }),
+        },
+        {
+          id: 'sh-order',
+          label: 'Shuffle order',
+          options: SHUFFLE_ORDERS.filter((o) => o !== 'custom'),
+          get: (c) => c.params.shuffle.order,
+          patch: (v) => ({ shuffle: { order: v as never } }),
+        },
+        {
+          id: 'gr-mode',
+          label: 'Granular mode',
+          options: ['steps', 'cloud'],
+          get: (c) => c.params.granular.mode,
+          patch: (v) => ({ granular: { mode: v as never } }),
+        },
+        {
+          id: 'gr-window',
+          label: 'Window',
+          options: GRAIN_WINDOWS,
+          get: (c) => c.params.granular.window,
+          patch: (v) => ({ granular: { window: v as never } }),
+        },
+      ];
+
+      function status(msg: string) {
+        $('status').textContent = msg;
+      }
+
+      function syncControls() {
+        if (!chain) return;
+        for (const s of SLIDERS) {
+          const v = s.get(chain);
+          $<HTMLInputElement>(s.id).value = String(v);
+          $(`${s.id}-out`).textContent = v.toFixed(2);
+        }
+        for (const s of SELECTS)
+          $<HTMLSelectElement>(s.id).value = s.get(chain);
+        for (const id of GLITCH_STAGE_ORDER)
+          $<HTMLInputElement>(`bypass-${id}`).checked = chain.params.bypass[id];
+        $<HTMLInputElement>('gr-freeze').checked = chain.params.granular.freeze;
+        chain.params.pattern.forEach((s, i) => {
+          $(`step-${i}`).textContent = TOKEN[s.fx];
+        });
+        $('pattern-text').textContent = formatPattern(chain.params.pattern);
+      }
+
+      function build() {
+        for (const p of GLITCH_PRESETS) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = p.label;
+          b.title = p.description;
+          b.addEventListener('click', () => {
+            chain?.applyPreset(p.chain);
+            engine.remeasure({ reset: true });
+            syncControls();
+            status(p.description);
+          });
+          $('presets').append(b);
+        }
+        for (let i = 0; i < 16; i++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.id = `step-${i}`;
+          b.textContent = '.';
+          if (i % 4 === 0) b.classList.add('beat');
+          b.addEventListener('click', () => {
+            if (!chain) return;
+            const pattern = chain.params.pattern.map((s) => ({ ...s }));
+            const next =
+              GLITCH_FX[
+                (GLITCH_FX.indexOf(pattern[i].fx) + 1) % GLITCH_FX.length
+              ];
+            pattern[i] = { fx: next };
+            chain.setPattern(pattern);
+            syncControls();
+          });
+          $('steps').append(b);
+        }
+        for (const id of GLITCH_STAGE_ORDER) {
+          const l = document.createElement('label');
+          const c = document.createElement('input');
+          c.type = 'checkbox';
+          c.id = `bypass-${id}`;
+          c.addEventListener('change', () => chain?.setBypass(id, c.checked));
+          l.append(c, ` bypass ${id}`);
+          $('bypass').append(l);
+        }
+        const fl = document.createElement('label');
+        const fc = document.createElement('input');
+        fc.type = 'checkbox';
+        fc.id = 'gr-freeze';
+        fc.addEventListener('change', () =>
+          chain?.setParams({ granular: { freeze: fc.checked } }),
+        );
+        fl.append(fc, ' freeze (cloud mode)');
+        $('bypass').append(fl);
+        for (const s of SELECTS) {
+          const l = document.createElement('label');
+          const sel = document.createElement('select');
+          sel.id = s.id;
+          for (const o of s.options) sel.append(new Option(o, o));
+          sel.addEventListener('change', () => {
+            chain?.setParams(s.patch(sel.value));
+            remeasure.schedule();
+          });
+          l.append(`${s.label} `, sel);
+          $('selects').append(l);
+        }
+        for (const s of SLIDERS) {
+          const l = document.createElement('label');
+          l.htmlFor = s.id;
+          l.textContent = s.label;
+          const i = document.createElement('input');
+          Object.assign(i, {
+            id: s.id,
+            type: 'range',
+            min: String(s.min),
+            max: String(s.max),
+            step: String(s.step),
+          });
+          const out = document.createElement('span');
+          out.id = `${s.id}-out`;
+          i.addEventListener('input', () => {
+            const v = Number(i.value);
+            out.textContent = v.toFixed(2);
+            chain?.setParams(s.patch(v));
+            remeasure.schedule();
+          });
+          $('sliders').append(l, i, out);
+        }
+      }
+      build();
+
+      $('start').addEventListener('click', async () => {
+        try {
+          await engine.start(); // first await in the gesture
+          engine.setMasterVolumeDb(Number($<HTMLInputElement>('master').value));
+          status('Loading Song A synths stem…');
+          const manifest = await loadManifest(withBase('/audio/manifest.json'));
+          // Song A only, and only the synths stem: Song B never loads here.
+          const stems = stemsForSong(manifest, 'A').filter(
+            (s) => s.id === 'synths_140_wet',
+          );
+          await engine.loadStems(stems, withBase('/audio/'));
+          chain = await createGlitchChain(engine.context!, {
+            params: { ...GLITCH_PRESETS[0].chain, bpm: stems[0].bpm },
+          });
+          attachGlitchChainToEngine(engine, chain);
+          syncControls();
+          for (const id of ['play', 'seq', 'controls'])
+            $<HTMLFieldSetElement>(id).disabled = false;
+          $<HTMLButtonElement>('start').disabled = true;
+          status('');
+          setInterval(() => {
+            const post = engine.getLevels('post').peakDb;
+            $('post').textContent = post <= -100 ? '−∞' : post.toFixed(1);
+            $('gr').textContent = engine.limiterReductionDb.toFixed(1);
+          }, 100);
+        } catch (err) {
+          showAudioError(
+            $('audio-error'),
+            (err as Error).message,
+            'Audio could not start',
+          );
+        }
+      });
+      $('toggle').addEventListener('click', () => {
+        if (!chain) return;
+        if (engine.isPlaying) engine.stop();
+        else engine.play();
+        chain.syncToEngine(engine); // the stages lock to the new bar 1
+        $('toggle').textContent = engine.isPlaying ? 'Stop' : 'Play';
+      });
+      $('ab').addEventListener('click', () => {
+        engine.setBypass(!engine.bypassed);
+        $('ab').textContent = engine.bypassed ? 'Hearing A (dry)' : 'Hearing B';
+      });
+      $('master').addEventListener('input', () => {
+        if (engine.context)
+          engine.setMasterVolumeDb(Number($<HTMLInputElement>('master').value));
+      });
+    </script>
+  </body>
+</html>

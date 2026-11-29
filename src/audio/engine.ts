@@ -157,6 +157,11 @@ export interface AudioEngine {
   readonly state: EngineState;
   readonly context: AudioContext | null;
   readonly isPlaying: boolean;
+  /**
+   * AudioContext time (s) at which the playing stems started (bar 1, beat 1 of the loop), or null
+   * when stopped. Tempo-synced processors (the glitch stages) derive their bar grid from it.
+   */
+  readonly transportStartTime: number | null;
   readonly loop: boolean;
   readonly bypassed: boolean;
   readonly masterVolumeDb: number;
@@ -212,6 +217,7 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
   let stemSet: StemSetInfo | null = null;
   let sources: AudioBufferSourceNode[] = [];
   let playing = false;
+  let playStartTime: number | null = null;
   let loop = true;
   let bypassed = false;
   let masterDb = Number.isFinite(opts.masterVolumeDb)
@@ -418,6 +424,7 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
     }
     sources = [];
     playing = false;
+    playStartTime = null;
   }
 
   const engine: AudioEngine = {
@@ -429,6 +436,9 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
     },
     get isPlaying() {
       return playing;
+    },
+    get transportStartTime() {
+      return playing ? playStartTime : null;
     },
     get loop() {
       return loop;
@@ -591,6 +601,7 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
       t.setValueAtTime(1, when);
       sources = started;
       playing = true;
+      playStartTime = when;
     },
 
     stop() {

@@ -41,6 +41,7 @@ button.addEventListener('click', async () => {
 | `start()`                                                                 | Creates and resumes the `AudioContext` (44.1 kHz), loads the limiter worklet, builds the graph. See "Gesture rule".       |
 | `loadStems(stems, baseUrl)`                                               | Validates the set (song-mixing guard), stops and drops the old set, fetches and decodes. Throws before fetching if mixed. |
 | `play()` / `stop()` / `isPlaying`                                         | Starts every stem at the same `currentTime + 0.1 s`, `loop = true`, `loopStart = 0`, `loopEnd = lengthSamples / rate`.    |
+| `transportStartTime`                                                      | AudioContext time of bar 1 of the playing loop (the synced start of `play()`); `null` when stopped.                       |
 | `setLoop(bool)`                                                           | Loop on/off, also applied to playing sources.                                                                             |
 | `setStemGainDb(id, db)`, `setStemMute(id, bool)`, `setStemSolo(id, bool)` | Per-stem mix. Any solo plays only soloed stems; mute wins over solo.                                                      |
 | `setProcessor(p \| null)`                                                 | Plugs `{ input, output, latencySeconds?, dispose? }` into the processor slot. `null` = passthrough.                       |
@@ -685,3 +686,170 @@ allows 6 dB).
   K-weighted taps, the 0.5 s trim glide, the per-tick time clamp (10 late ticks do not match), and upstream changes
   (toggling distortion re-measures formant, comb and low-pass but not distortion; a comb change re-measures comb and
   low-pass; an FM change re-measures every stage). `k-weighting.test.ts` checks the filters equal engine.ts's.
+
+## Glitch and granular
+
+DSP for the glitch and granular ear-candy lesson (14.4): tempo-synced stutter/retrigger, reverse, tape-stop and
+tape-start, slice-shuffle, a granular engine, and bit and sample-rate reduction, driven by a one-bar glitch sequencer.
+All maths is in pure, unit-tested `glitch-*-core.ts` files. `glitch.worklet.ts` registers one AudioWorklet processor
+per stage and only moves buffers and messages. `glitch-graph.ts` builds the nodes. The test bench is at `/dev/glitch`
+(`src/pages/dev/glitch.astro`). The material is Song A's `synths_140_wet` stem (140 bpm, 8 bars); resampled bass
+rendered offline from the bass chain can go through the same chain later. Song A and Song B never mix: the bench
+loads only the Song A synths stem, through the engine's song guard.
+
+```ts
+import {
+  GLITCH_PRESETS,
+  attachGlitchChainToEngine,
+  createGlitchChain,
+  parsePattern,
+} from '../audio/glitch';
+
+await engine.start(); // inside a user gesture
+await engine.loadStems(synthsStemOnly, audioBase); // Song A, synths_140_wet
+const chain = await createGlitchChain(engine.context!, {
+  params: GLITCH_PRESETS[0].chain,
+});
+const detach = attachGlitchChainToEngine(engine, chain); // processor slot -> safety limiter
+engine.play();
+chain.syncToEngine(engine); // after every play(): the stages lock to the new bar 1
+chain.setPattern(parsePattern('s s s s . . r r x x x x t t f f'));
+chain.applyPreset(GLITCH_PRESETS[3].chain); // granular cloud
+chain.setBypass('crush', false); // 20 ms wet/dry crossfade
+```
+
+### Chain (`glitch-chain-core.ts`, `glitch-graph.ts`)
+
+```text
+in -> [stutter] -> [reverse] -> [tape] -> [shuffle] -> [granular] -> [crush] -> level -> out
+stage:  in -+-> worklet -> wet -+-> out        (bypass = 20 ms wet/dry crossfade)
+            +-> dry ------------+
+```
+
+- **A processor, not a source.** The chain processes the playing stems in the engine's processor slot, so A is the dry
+  stem and B the glitched one, and B always ends in the safety limiter and master volume. `attachGlitchChainToEngine`
+  turns loudness matching off (a glitch pattern changes the level from step to step, so a static match gain means
+  nothing; the presets are levelled to sit near the dry stem). `detach()` restores it.
+- **Clock.** Every stage works in absolute sample frames: `currentFrame + i` in the worklet, the sample index offline.
+  The transport is the frame of bar 1, `round(engine.transportStartTime × sampleRate)`, posted to every stage
+  (`chain.syncToEngine(engine)` or `setTransportStart(time)`). With no transport (stopped) every stage is a wire.
+- **Latency: none.** Every stage records its input into a ring buffer indexed by absolute frame (`CaptureRing`) and
+  reads only the past, so the chain reports `latencySeconds: 0`.
+- **Crush** is the bass chain's distortion stage (`createDistortionStage`, processor `fl-bass-distortion` from
+  `bass.worklet.ts`) in `crush` mode with 0 dB drive and no bias: `quantize` plus sample-and-hold from
+  `bass-distortion-core.ts`, at 1× (no oversampling, no latency), with its loudness-matched bypass off. Reused, not
+  duplicated.
+- **Parameters** travel as port messages (`params`, `pattern`, `transport`, `dispose`).
+
+### Tempo grid and sequencer (`glitch-sequencer-core.ts`)
+
+- Divisions 1/4 to 1/64 and their triplets. At 140 bpm and 44.1 kHz: beat 18900 samples, 1/16 step 4725, bar 75600
+  (8 bars = the stem's 604800), 1/32 = 2362.5, 1/64 = 1181.25, 1/64T = 787.5.
+- **Sample-accurate:** grid boundary k from frame t0 is `t0 + round(k·L)`, rounded per point and never accumulated.
+  A 1/32 at 140 bpm alternates 2362 and 2363 samples, and 32 of them are exactly one bar.
+- **Pattern:** 16 steps per bar (1/16 in 4/4), each `off`, `stutter`, `reverse`, `tapestop`, `tapestart`, `shuffle` or
+  `freeze` (granular freeze), with an optional per-step division. Text form for presets and the bench: `. s r t u x f`,
+  with an optional `:1/32` (`parsePattern`, `formatPattern`). Consecutive identical steps merge into one run
+  (`s s s s` is one stutter lasting a beat). Runs never cross the bar line, so each bar starts afresh.
+  `runAt(pattern, transport, t)` gives the run playing at frame t with its exact first and last frames.
+
+### Time-warp stages (`glitch-warp-core.ts`)
+
+Each effect maps output frame t to a read position p(t) in the stage's own recorded input, made of segments: dry
+(p = t, the input passed through bit-exact), linear (p = p0 + rate·(t − t0), constant gain) or tape (p = p0 + D·F(u)).
+Every map is causal (p ≤ t). The first 2 ms of every segment crossfade from the previous segment, extended past its
+end, with a raised cosine (`crossfadeWeight`, symmetric so correlated reads keep their level). Fractional positions use
+4-point Hermite (Catmull-Rom) interpolation, which is exact for quadratics.
+
+| Stage   | Plays                    | Behaviour                                                                                                                  |
+| ------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| stutter | `stutter` runs           | captures the slice of `division` starting at the run start and replays it every `division`; repeat 0 is the live signal    |
+| reverse | `reverse` runs           | every `division`, plays the slice just heard backwards (p = t0 − 1 − (t − t0)), starting on the sample just played         |
+| tape    | `tapestop` / `tapestart` | stop: speed (1 − u)^curve over the run, pitch 12·log2(speed), last 10 % fades out; start: speed u^curve from a held sample |
+| shuffle | `shuffle` runs           | bar cut into `slices` equal slices; slice j plays slice perm[j], this bar's copy if already heard, else the previous bar's |
+
+- Stutter: `repeats` (0 = until the run ends, else dry after N), `pitchStepSt` per repeat (rate 2^(r·step/12), clamped
+  0.25–4×, wrapping inside the slice when faster than 1×), `decayDb` per repeat. Repeat 0 is the live signal, so a run
+  starts without a seam.
+- Tape: position is the integral of speed, (1 − (1 − u)^(c+1))/(c+1) of the run for a stop and u^(c+1)/(c+1) for a
+  start, so a linear stop travels half the run and is −12 st half-way. `curve` 0.5..3.
+- Shuffle orders: `random` (seeded Fisher–Yates with mulberry32, deterministic for a seed, optionally reseeded per
+  bar), `reverse`, `swapPairs`, `custom`. Slice j uses this bar's copy of slice perm[j] when perm[j] ≤ j (already
+  heard), else the previous bar's, so the shuffle never needs audio from the future.
+- Rates above 1× are not band-limited, so pitched-up stutters alias a little, as in most glitch plugins.
+
+### Granular engine (`glitch-granular-core.ts`)
+
+| Parameter           | Range                                                                        |
+| ------------------- | ---------------------------------------------------------------------------- |
+| grain size          | 5–500 ms                                                                     |
+| density             | 1–400 grains/s (overlap = density × size)                                    |
+| position, scan      | 0..1 of a 2 s window behind the newest audio; scan −2..2× real time          |
+| spray               | ± 0–1000 ms random position jitter                                           |
+| pitch               | −24..24 st, plus random spread ± 0–24 st                                     |
+| window              | Hann, Gaussian (σ = 0.15, shifted to 0 at the edges), trapezoid (25 % ramps) |
+| stereo spread       | random balance per grain, ± 0..1 (centre = unity in both channels)           |
+| freeze              | holds the position and stops recording                                       |
+| jitter, mix, output | onset jitter (± half an interval), wet share, wet trim                       |
+
+- **Scheduling:** one grain every fs/density samples (onset k = round(k·fs/density) without jitter). Each grain draws
+  four values from a seeded mulberry32, always in the same order (jitter, spray, pitch, pan), so the same seed gives the
+  same cloud. Warm start pre-schedules the grains that would already be under way, so a cloud starts full. At most 128
+  grains sound at once.
+- **Normalisation:** each grain is scaled by 1 / max(1, overlap × mean(window)) (Hann mean 1/2, energy 3/8; trapezoid
+  3/4 and 2/3; Gaussian by Simpson's rule). A coherent source then sums to its own level on average. At overlap 2 the
+  Gaussian and trapezoid sums ripple up to 4/3 of the mean; from overlap 4 the ripple is under 5 %. Uncorrelated grains
+  sum in power and come out quieter, so presets add make-up gain. The limiter catches the rest.
+- **Stream stage:** `cloud` mode is always on (head `position × 2 s` behind the newest audio, moving at `scan`: 1 keeps
+  the lag, 0 stands still until it leaves the window and jumps back). `steps` mode is a wire except in `freeze` runs:
+  the first grain's worth of audio plays dry (the downbeat), then recording stops and a cloud of grains from the run
+  start plays until the run ends, with 2 ms dry/wet crossfades. Grain positions are clamped so a grain never reads
+  audio not yet recorded or already overwritten.
+
+### Presets and safety (`glitch-presets.ts`, `glitch-render.ts`)
+
+Presets, all at 140 bpm: `stutter-roll` (beat 3 repeats a 1/16, beat 4 rolls at 1/32 then 1/64, +1 st per repeat),
+`tape-stop` (tape start on the downbeat, tape stop over the last beat), `shuffle` (8 slices, seed 7), `granular-cloud`
+(90 ms Hann grains, 50/s, ±120 ms spray, half-speed scan, mix 0.6), `frozen-grain-pad` (each bar's downbeat frozen into
+150 ms Gaussian grains) and `everything-glitch` (stutter, reverse, shuffle, tape stop and a frozen octave-up tail in
+one bar, crushed to 8 bits at 11025 Hz). `renderGlitchChain` runs the same cores in the same 128-sample blocks on the
+same frame clock, then the level and the real `BrickwallLimiter`. All 8 bars of Song A's synths stem, from
+`glitch-safety.test.ts` (the dry stem peaks at −6.0 dBFS, RMS −19.9 dBFS):
+
+| Preset            | Pre-limiter peak | Limiter GR | RMS        |
+| ----------------- | ---------------- | ---------- | ---------- |
+| stutter-roll      | −6.0 dBFS        | 0.0 dB     | −19.9 dBFS |
+| tape-stop         | −6.6 dBFS        | 0.0 dB     | −20.1 dBFS |
+| shuffle           | −6.0 dBFS        | 0.0 dB     | −20.1 dBFS |
+| granular-cloud    | −3.8 dBFS        | 0.0 dB     | −19.9 dBFS |
+| frozen-grain-pad  | −6.0 dBFS        | 0.0 dB     | −20.9 dBFS |
+| everything-glitch | −5.8 dBFS        | 0.0 dB     | −20.1 dBFS |
+
+Every output stays ≤ −1 dBFS, and the test fails if a preset needs more than 6 dB of limiter gain reduction. The real
+stem is decoded with ffmpeg, and that part skips when the FLAC or ffmpeg is missing. A synthetic worst case (noise
+bursts and square waves at the stem's peak) always runs, and every stage on at its loudest settings with a full-scale
+input stays capped at −1 dBFS.
+
+### Glitch tests
+
+- `glitch-sequencer-core.test.ts`: division lengths at 140 bpm (straight and triplet). **1/32, 1/64, 1/32T and 1/64T
+  slices land on integer boundaries within half a sample of the exact grid and fill a bar exactly (75600).** Grid
+  inversion, transport offsets, 141 bpm bars, pattern parsing, run merging, `runAt` edges in any bar.
+- `glitch-buffer-core.test.ts`: mulberry32 determinism and uniformity, Hermite exactness on quadratics (and 3× better
+  than linear on a sine), the ring buffer by absolute index, the 2 ms raised-cosine fade.
+- `glitch-warp-core.test.ts`: **each stutter repeat replays the captured slice; repeats N; decay per repeat; pitch rate
+  2^(r·step/12) with wrap; reverse reads t0 − 1 − k; tape speed, pitch curve (−12 st half-way, −24 st at 3/4) and
+  position = ∫ speed (checked numerically); shuffle is a deterministic permutation for a seed and plays the newest copy
+  of each slice. No clicks: across stutter, pitched stutter, reverse, tape and shuffle patterns, no sample-to-sample
+  step exceeds 3× the input's own largest step, and the same stutter with the fade switched off fails that check.**
+- `glitch-granular-core.test.ts`: **window means and energies (analytic and numerical); the normalised window sum
+  averages min(1, overlap × mean) with bounded ripple; a coherent full-scale source through 20× overlap stays under
+  1.25. Scheduling: onsets at round(k·fs/density), count = density × duration, jitter within ± half an interval,
+  positions within head ± spray (and really spread), pitch and pan within their spreads, seed determinism, warm
+  start.** The grain cap, freeze runs (the cloud outlives the input, then stops), cloud determinism, the freeze param.
+- `glitch-worklet.test.ts`: the worklet imports the cores and has no maths of its own; five processors register; each
+  output equals its core's on the same input and `currentFrame`; messages; null transport; dispose.
+- `glitch-graph.test.ts`: node options, slots and bypass ramps, crush on the bass distortion worklet at 1×, chain order,
+  transport frames, presets reaching every stage, dispose, `engine.transportStartTime`, and the engine path through the
+  safety limiter to the destination.
+- `glitch-safety.test.ts`: the offline renders above.
