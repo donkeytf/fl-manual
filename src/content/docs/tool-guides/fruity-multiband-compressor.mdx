@@ -1,0 +1,99 @@
+---
+title: Fruity Multiband Compressor
+description: Maps the multiband compression lesson onto the controls of Fruity Multiband Compressor, using the Image-Line manual page as the only source. Not yet checked in FL Studio.
+type: tool-guide
+whyItMatters: Fruity Multiband Compressor is the multiband compressor that comes with FL Studio, and its controls are laid out differently from the generic compressor in the lessons, with four cutoff knobs instead of two crossovers and an active, muted or bypass switch on each band. This guide says which control does which job from the multiband lesson, and where the manual is silent, so you can use it on a mix on purpose instead of by guessing.
+pluginName: Fruity Multiband Compressor
+pluginVersion: FL 26.1.3
+sources:
+  - title: Image-Line FL Studio online manual, Fruity Multiband Compressor Effect Plugin
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Multiband%20Compressor.htm
+verifiedInFL: false
+concepts:
+  - multiband-compression
+  - compression
+glossary:
+  - multiband-compression
+  - crossover
+  - linkwitz-riley-crossover
+  - filter-slope
+  - phase-shift
+  - latency
+  - threshold
+  - ratio
+  - knee
+  - attack
+  - release
+  - makeup-gain
+  - gain-reduction
+  - limiter
+  - loudness-matching
+  - pumping
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[Wording paraphrased from the manual]
+Everything below comes from one source: the Image-Line manual page for Fruity Multiband Compressor (linked in the sources). That page was read as text only, through a tool that normalises and summarises it, so **descriptions are paraphrased, not quoted**. The screenshots were not seen, and nothing here has been checked in FL Studio. The manual page shows no version number and does not say which editions include the plugin; this guide's `pluginVersion` is the owner's FL Studio version, and the plugin is assumed to be bundled (the project spec lists it as assumed bundled). Where the page does not say something, this guide says "not in manual".
+:::
+
+## What this guide is for
+
+The [multiband compression lesson](/concepts/multiband-compression/) explains the ideas: <Term id="multiband-compression">multiband compression</Term> splits a sound into bands with <Term id="crossover">crossovers</Term>, then each band gets its own <Term id="threshold">threshold</Term>, <Term id="ratio">ratio</Term> and timing. The [compression lesson](/concepts/compression/) explains what each of those controls does on a single compressor. This guide points from each idea to the Fruity Multiband Compressor control that does it, without re-explaining the idea. Where the plugin differs from the lesson's demo, the row says so.
+
+## Where the manual's names differ from the lesson's
+
+- **There are no crossover controls.** The plugin has four **filter cutoff** knobs that set each band's edges: the upper limit of the low band, the lower and upper limits of the mid band, and the lower limit of the high band. The lesson's [section 2](/concepts/multiband-compression/#2-crossovers-splitting-the-sound-into-bands) uses two crossover points, so the bands there always join. Here the bands can have gaps. The manual warns that frequencies that fall in a gap are removed from the sound entirely, not left uncompressed, so set the knobs carefully. The knobs snap when the bands line up exactly.
+- **The filter slope is not a knob.** The manual gives two filter types: a Butterworth IIR at 24 dB per octave, or a linear-phase FIR. The lesson's demo uses a <Term id="linkwitz-riley-crossover">Linkwitz-Riley</Term> crossover. Whether this plugin's IIR split is a Linkwitz-Riley design is not in manual.
+- **The knee is a percentage, and hard is the high end.** The manual gives the knee as 0 per cent for soft to 100 per cent for hard. Check this in the plugin, since many compressors label it the other way round.
+- **There is a limiter in the plugin.** The lesson's demo has none. The manual's description is of a switch that keeps the output from going over 0 dB.
+- **The manual mentions a "Type" setting for each compressor** in the Threshold description but never defines it (not in manual).
+- **There is no sidechain input, lookahead, detection mode or mix control in the manual** (not in manual). The lesson's demo fixes peak detection and no lookahead.
+
+## Main controls: concept to control
+
+Each of the three bands (Low, Mid and High) has the same set of controls. The manual gives ranges for all of them.
+
+| Fruity Multiband Compressor control             | What it does, per the manual                                                                                                                                                         | Lesson section it maps to                                                                                                                                                                                                                                                                          |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Filter type (IIR or FIR)                        | IIR is a Butterworth filter at 24 dB per octave. FIR is linear phase, and the manual recommends it for mastering. The manual does not give a latency figure for FIR (not in manual). | The split, [section 2](/concepts/multiband-compression/#2-crossovers-splitting-the-sound-into-bands), and the lesson's <Term id="phase-shift">phase</Term> and <Term id="latency">latency</Term> notes                                                                                             |
+| Filter cutoff knobs (four)                      | Set the band edges, as described above. Touching one shows the cutoff graph.                                                                                                         | [Section 2](/concepts/multiband-compression/#2-crossovers-splitting-the-sound-into-bands). The lesson has two crossover points, not four edges                                                                                                                                                     |
+| Speed                                           | Sets how fast the peak and filter display scrolls. At 0 the peak display is off and only the cutoff graph shows.                                                                     | No lesson section: a display setting                                                                                                                                                                                                                                                               |
+| A/M/B switch (per band)                         | Active (the band is compressed), Muted (the band is silent) or Bypass (the band passes unchanged).                                                                                   | Soloing and checking one band, [section 3](/concepts/multiband-compression/#3-per-band-threshold-and-ratio). The lesson's demo has no muted or bypass state                                                                                                                                        |
+| Threshold (per band)                            | The level where compression starts. 0 to minus 60 dB.                                                                                                                                | <Term id="threshold">Threshold</Term>, [section 3](/concepts/multiband-compression/#3-per-band-threshold-and-ratio)                                                                                                                                                                                |
+| Ratio (per band)                                | How strongly the signal above the threshold is reduced. 1:1 to infinity:1. The manual's example is that at 4:1 a 4 dB rise in input gives a 1 dB rise in output.                     | <Term id="ratio">Ratio</Term>, [section 3](/concepts/multiband-compression/#3-per-band-threshold-and-ratio)                                                                                                                                                                                        |
+| Knee (per band)                                 | How gradually compression starts. 0 to 100 per cent, with 0 soft and 100 hard per the manual.                                                                                        | <Term id="knee">Knee</Term>, [compression section 6](/concepts/compression/#6-knee-how-suddenly-it-starts). The multiband lesson fixes the knee at 6 dB                                                                                                                                            |
+| Attack (per band)                               | How long it takes to reach full compression after the threshold is crossed. 0.1 to 100 ms.                                                                                           | <Term id="attack">Attack</Term>, [section 4, per-band timing](/concepts/multiband-compression/#4-per-band-timing-slow-lows-fast-highs)                                                                                                                                                             |
+| Release (per band)                              | How long it takes to stop compressing once the signal falls below the threshold. 10 to 1000 ms.                                                                                      | <Term id="release">Release</Term>, [section 4](/concepts/multiband-compression/#4-per-band-timing-slow-lows-fast-highs)                                                                                                                                                                            |
+| Gain (per band)                                 | Adds or subtracts level after compression. Minus infinity to plus 17 dB. The manual says it works in Active and Bypass modes.                                                        | <Term id="makeup-gain">Makeup gain</Term>, [compression section 7](/concepts/compression/#7-makeup-gain-and-the-loudness-trap), and the way band gains reshape the tone, [section 5 of the multiband lesson](/concepts/multiband-compression/#5-break-it-over-compression-and-crossover-artefacts) |
+| C meter (per band)                              | Shows the gain reduction. Hovering shows exact values in the Hint Bar.                                                                                                               | <Term id="gain-reduction">Gain reduction</Term>, [section 3](/concepts/multiband-compression/#3-per-band-threshold-and-ratio)                                                                                                                                                                      |
+| IN/OUT peak meter switch (overall and per band) | Switches the peak meter between the incoming and outgoing level. Hovering shows exact values.                                                                                        | Watching what each band does to the level. No lesson section                                                                                                                                                                                                                                       |
+| LIMITER switch                                  | When on, the output does not exceed 0 dB. The manual does not say how the limiter works, or whether it is a true-peak limiter (not in manual).                                       | <Term id="limiter">Limiter</Term>, [compression section 12](/concepts/compression/#12-limiting-compression-taken-to-the-extreme). For a proper ceiling, see the [true-peak ceiling trick](/tricks/true-peak-ceiling/)                                                                              |
+
+## Starting points
+
+These are **concept-level suggestions from the lessons, not claims from the manual.** The manual gives no recommended settings.
+
+- **Where to put it.** The manual's page recommends the plugin for the Master mixer track, for final mixing and mastering. For single sounds such as a kick or a bass it points to Fruity Compressor or Fruity Limiter instead. That matches the lesson's [section 6, when not to use multiband compression](/concepts/multiband-compression/#6-when-not-to-use-multiband-compression).
+- **Set the bands first.** Move the four cutoff knobs until the bands line up with no gap, then use the A/M/B switch on one band at a time to hear what it holds. See the lesson's [section 2](/concepts/multiband-compression/#2-crossovers-splitting-the-sound-into-bands).
+- **Slow lows, fast highs.** The lesson's [section 4](/concepts/multiband-compression/#4-per-band-timing-slow-lows-fast-highs) explains why the low band wants a slower attack and release than the high one. Set Attack and Release in each band in that spirit.
+- **Compare at equal loudness.** A band that is compressed and given more Gain sounds better because it is louder. Match the loudness before you judge, as in [compression section 7](/concepts/compression/#7-makeup-gain-and-the-loudness-trap). The plugin has no loudness-matched bypass (not in manual).
+- **Do not over-compress.** The lesson's [section 5](/concepts/multiband-compression/#5-break-it-over-compression-and-crossover-artefacts) shows how <Term id="pumping">pumping</Term> and a changing tone come from heavy settings in every band.
+
+For how Fruity Multiband Compressor sits next to your other compressors, including the other multiband ones, see the [compressor comparison](/comparisons/compressors/).
+
+## What is known and what is not
+
+| Fruity Multiband Compressor fact                  | Status                    | Source                                                    |
+| ------------------------------------------------- | ------------------------- | --------------------------------------------------------- |
+| Bundled with FL Studio 26.1.3                     | Assumed, not confirmed    | The project spec lists it as assumed bundled              |
+| Which FL Studio editions include it               | **Not in manual**         | The page does not mention editions                        |
+| Owner's FL Studio version                         | 26.1.3.5570               | FLP header                                                |
+| Control names, ranges and what they do            | From the manual, as above | Image-Line manual; not yet checked in FL                  |
+| Whether the IIR split is a Linkwitz-Riley design  | **Not in manual**         | The page names Butterworth IIR at 24 dB per octave        |
+| Latency of the FIR filter type                    | **Not in manual**         | The page recommends FIR for mastering but gives no figure |
+| What the "Type" setting is                        | **Not in manual**         | Mentioned in the Threshold description only               |
+| Sidechain, lookahead, detection mode, mix control | **Not in manual**         | No such control is described                              |
+| How the LIMITER works                             | **Not in manual**         | The page says only that the output will not exceed 0 dB   |
+
+Unknown means unknown: nothing on this page should be read as describing what the plugin does beyond the manual's own text, until the owner has checked it in FL Studio 26.1.3 and set `verifiedInFL: true`.

@@ -1,8 +1,7 @@
 // Structure check for the multiband lesson (Plans.md 5.2: the 3.1 lesson DoD): the seven
 // sections are present in order, each has exactly one live demo, a "Try this" prompt, a
 // "Why this matters" and a glossary link; deep-dive boxes are collapsed; the tool guides
-// that don't exist yet are plain "coming soon" text, not links; Song B is never mentioned
-// as a source.
+// are linked; Song B is never mentioned as a source.
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -138,12 +137,12 @@ describe('multiband lesson structure', () => {
     }
   });
 
-  it('links the Maximus tool guide and keeps Fruity Multiband Compressor as "coming soon" text', () => {
+  it('links the Maximus and Fruity Multiband Compressor tool guides', () => {
     expect(body).toMatch(
-      /Fruity Multiband Compressor\*\* \(guide coming soon\)/,
+      /\[Fruity Multiband Compressor\]\(\/tool-guides\/fruity-multiband-compressor\/\)/,
     );
     expect(body).toMatch(/\[Maximus\]\(\/tool-guides\/maximus\/\)/);
-    expect(body).not.toMatch(/\]\(\/tool-guides\/(?!maximus\/)/);
+    expect(body).not.toMatch(/guide coming soon/);
   });
 
   it('plays Song A only', () => {
