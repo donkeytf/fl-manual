@@ -601,5 +601,86 @@
     "term": "ARA",
     "short": "Audio Random Access, an extension to plugin formats that lets a DAW share a track's whole audio, tempo and pitch information with a plugin ahead of playback. Without it a plugin sees only the audio playing at that moment and the passage must be recorded into it first.",
     "seeAlso": ["pitch-correction"]
+  },
+  {
+    "id": "downward-compression",
+    "term": "Downward compression",
+    "short": "Ordinary compression: the compressor turns down the parts of the signal that rise above the threshold and leaves the quieter parts alone.",
+    "seeAlso": ["threshold", "upward-compression"],
+    "lesson": "/concepts/compression/"
+  },
+  {
+    "id": "upward-compression",
+    "term": "Upward compression",
+    "short": "The opposite direction to ordinary compression: it turns up the parts of the signal that fall below the threshold, so quiet detail gets louder and the dynamic range shrinks from the bottom.",
+    "seeAlso": ["downward-compression", "dynamic-range"],
+    "lesson": "/concepts/compression/"
+  },
+  {
+    "id": "diode-bridge-compressor",
+    "term": "Diode-bridge compressor",
+    "short": "A compressor whose gain element is a bridge of diodes, the circuit behind some classic British console compressors. This is a separate family from VCA, FET, opto and vari-mu.",
+    "seeAlso": [
+      "vca-compressor",
+      "fet-compressor",
+      "opto-compressor",
+      "vari-mu-compressor"
+    ],
+    "lesson": "/concepts/compression/"
+  },
+  {
+    "id": "gate",
+    "term": "Gate",
+    "short": "A processor that turns the signal down (or off) when it falls below a threshold, used to remove noise or bleed between hits. It is the mirror image of a compressor, which acts above the threshold.",
+    "seeAlso": ["threshold", "expander"]
+  },
+  {
+    "id": "expander",
+    "term": "Expander",
+    "short": "A processor that makes quiet parts quieter, so the dynamic range grows. A gate is an expander with a very high ratio.",
+    "seeAlso": ["gate", "dynamic-range"]
+  },
+  {
+    "id": "de-esser",
+    "term": "De-esser",
+    "short": "A compressor that reacts only to harsh high-frequency sibilance (the hissy s and sh sounds in a vocal) and turns just that part down.",
+    "seeAlso": ["dynamic-eq"]
+  },
+  {
+    "id": "true-peak",
+    "term": "True peak",
+    "short": "The highest level of the signal after it is converted back to analog, which can be higher than the highest sample value. A true-peak limiter keeps that reconstructed level under the ceiling, measured in dBTP.",
+    "seeAlso": ["peak", "limiter", "dbfs"]
+  },
+  {
+    "id": "send",
+    "term": "Send (and return)",
+    "short": "A route that copies part of a track's audio to another mixer track, usually one holding a shared effect such as a reverb. That effect track is the return: it carries only the effect, and each source decides how much it sends.",
+    "seeAlso": ["wet-dry-mix", "sidechain"]
+  },
+  {
+    "id": "polarity",
+    "term": "Polarity",
+    "short": "Which way a waveform points: flipping polarity turns it upside down, so every push becomes a pull. Two sounds with opposite polarity cancel where they overlap.",
+    "long": "Polarity is often called phase in plugin and DAW labels (FL Studio's Mixer calls the switch Invert phase), but a polarity flip is not a time delay: it inverts every frequency at once.",
+    "seeAlso": ["phase-shift"]
+  },
+  {
+    "id": "transient-shaper",
+    "term": "Transient shaper",
+    "short": "A processor that turns the start (attack) and the tail (sustain or release) of each hit up or down directly, without a threshold, so the effect does not depend on how loud the input is.",
+    "seeAlso": ["transient", "attack", "release"]
+  },
+  {
+    "id": "sibilance",
+    "term": "Sibilance",
+    "short": "The hissy high-frequency energy of S, SH, Z and similar sounds in a voice. Compression and top-end EQ boosts tend to make it more prominent.",
+    "seeAlso": ["de-esser"]
+  },
+  {
+    "id": "oversampling",
+    "term": "Oversampling",
+    "short": "Running a process internally at a multiple of the project's sample rate (for example 4x), then converting back. It reduces aliasing from distortion and limiting and lets a limiter see peaks between the samples, at the cost of CPU and sometimes latency.",
+    "seeAlso": ["aliasing", "nyquist-frequency", "true-peak"]
   }
 ]
