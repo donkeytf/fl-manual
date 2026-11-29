@@ -1,0 +1,171 @@
+---
+title: FabFilter Pro-Q 4
+description: Maps the EQ lesson, including its dynamic EQ band, onto the controls of FabFilter Pro-Q 4, using FabFilter's official help pages as the only source. Not yet checked in FL Studio.
+type: tool-guide
+whyItMatters: Pro-Q 4 is the equalizer you will probably reach for most, and its band controls, dynamic bands and analyzer hold nearly every idea in the EQ lesson in one window. This guide says which control does which job, where it sits, and where the help is silent, so you can cut a muddy region, tame a harsh one or check a masking problem on purpose instead of by guessing.
+pluginName: FabFilter Pro-Q 4
+pluginVersion: 'Pro-Q 4 (the version in the plugin name; owner build number unconfirmed)'
+sources:
+  - title: FabFilter Pro-Q 4 help, About FabFilter Pro-Q 4 (the help's main page and table of contents)
+    url: https://www.fabfilter.com/help/pro-q
+  - title: FabFilter Pro-Q 4 help, Overview
+    url: https://www.fabfilter.com/help/pro-q/using/overview
+  - title: FabFilter Pro-Q 4 help, Band controls
+    url: https://www.fabfilter.com/help/pro-q/using/bandcontrols
+  - title: FabFilter Pro-Q 4 help, Dynamic EQ
+    url: https://www.fabfilter.com/help/pro-q/using/dynamic-eq
+  - title: FabFilter Pro-Q 4 help, Spectral dynamics
+    url: https://www.fabfilter.com/help/pro-q/using/spectral-dynamics
+  - title: FabFilter Pro-Q 4 help, Processing mode
+    url: https://www.fabfilter.com/help/pro-q/using/processingmode
+  - title: FabFilter Pro-Q 4 help, Stereo options
+    url: https://www.fabfilter.com/help/pro-q/using/stereo
+  - title: FabFilter Pro-Q 4 help, Solo
+    url: https://www.fabfilter.com/help/pro-q/using/solo
+  - title: FabFilter Pro-Q 4 help, Spectrum analyzer
+    url: https://www.fabfilter.com/help/pro-q/using/analyzer
+  - title: FabFilter Pro-Q 4 help, Instance list
+    url: https://www.fabfilter.com/help/pro-q/using/instance-list
+  - title: FabFilter Pro-Q 4 help, Character mode
+    url: https://www.fabfilter.com/help/pro-q/using/character-mode
+verifiedInFL: false
+concepts:
+  - eq
+glossary:
+  - eq
+  - frequency-response
+  - q-factor
+  - bandwidth
+  - high-pass-filter
+  - low-pass-filter
+  - filter-slope
+  - shelf-filter
+  - bell-filter
+  - notch-filter
+  - masking
+  - phase-shift
+  - dynamic-eq
+  - spectrum-analyser
+  - latency
+  - threshold
+  - attack
+  - release
+  - expander
+  - downward-compression
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[Wording paraphrased from the help]
+Everything below comes from FabFilter's Pro-Q 4 help pages (linked in the sources). They were read as text only, through a tool that normalises and summarises each page, so **descriptions are paraphrased, not quoted**, and the screenshots were not seen. Nothing here has been checked in FL Studio. Where a page does not say something, this guide says "not in manual". The help's main page is titled for Pro-Q 4, which matches the version in the plugin name. The owner's exact build number is not recorded.
+:::
+
+## What this guide is for
+
+The [EQ lesson](/concepts/eq/) explains the ideas: <Term id="eq">EQ</Term>, frequency, gain, <Term id="q-factor">Q</Term>, the filter types, cutting versus boosting, <Term id="masking">masking</Term>, <Term id="phase-shift">phase</Term> and the <Term id="dynamic-eq">dynamic EQ</Term> band. This guide points from each idea to the Pro-Q 4 control that does it, without re-explaining the idea. Where Pro-Q 4 has a feature the lesson does not cover (EQ Sketch, EQ Match, Spectrum Grab, Character modes), the row says so.
+
+## Where the help's names differ from the lesson's
+
+- **"Bell" is the lesson's bell, and the help also has a "Flat Tilt" and a "Tilt Shelf".** The lesson covers high-pass, low-pass, shelf, bell and notch. The help lists ten shapes: Bell, Low Shelf, Low Cut, High Shelf, High Cut, Notch, Band Pass, Tilt Shelf, Flat Tilt and All Pass. Pro-Q 4 calls a high-pass a **Low Cut** and a low-pass a **High Cut**.
+- **Slope is set in dB per octave, up to 96, plus Brickwall.** That is the lesson's <Term id="filter-slope">filter slope</Term>. Brickwall is offered for the two cut shapes only.
+- **The dynamic band has a range, not a ratio.** The help's Dynamic EQ page describes threshold, attack and release controls and a **dynamic range** ring, but it does not mention a ratio or a knee control (not in manual). The lesson's section 8 describes a ratio, so do not look for one.
+- **Gain and Dynamic range are two rings on one knob area.** A positive dynamic range means expansion, a negative one means compression, per the Dynamic EQ page.
+
+## Main controls: concept to control
+
+Band controls float under the selected band at the bottom of the EQ display; clicking the display background hides them (Band controls page). Gaps in the help are marked "not in manual".
+
+| Pro-Q 4 control                   | Where                       | What it does, per the help                                                                                                                                                             | Lesson section it maps to                                                                                                                                                               |
+| --------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| EQ display (interactive)          | Fills the plug-in window    | You create and move bands with the mouse. The Overview page says it fills the window.                                                                                                  | [Section 1, frequency](/concepts/eq/#1-frequency-what-lives-where)                                                                                                                      |
+| Frequency knob                    | Band controls               | 10 Hz to 30 kHz. With several bands selected they move together.                                                                                                                       | [Section 1](/concepts/eq/#1-frequency-what-lives-where)                                                                                                                                 |
+| Gain knob                         | Band controls               | Minus 30 to plus 30 dB. Applies to Bell, shelving and Flat Tilt shapes only.                                                                                                           | [Section 2, gain](/concepts/eq/#2-gain-how-much), [section 5, cut versus boost](/concepts/eq/#5-cut-versus-boost-and-the-loudness-trap)                                                 |
+| Q knob                            | Band controls               | Widens or narrows the band. Cannot be adjusted at a 6 dB/oct slope. The numeric Q range is not in manual.                                                                              | [Section 3, Q and bandwidth](/concepts/eq/#3-q-and-bandwidth-how-wide)                                                                                                                  |
+| Gain-Q interaction button         | Between Gain and Q          | When on, Q narrows as gain rises, and some gain is added at very narrow Q. Bell shape only.                                                                                            | [Section 3](/concepts/eq/#3-q-and-bandwidth-how-wide). The lesson does not cover this link                                                                                              |
+| Shape button                      | Band controls               | Picks one of the ten shapes listed above.                                                                                                                                              | [Section 4, filter types](/concepts/eq/#4-filter-types-high-pass-low-pass-shelf-bell-notch)                                                                                             |
+| Slope button                      | Below Shape                 | 0 dB/oct to 96 dB/oct, plus Brickwall on the cut shapes. Fractional values are allowed. Minimum slopes differ by shape (Bell and Notch 12 dB/oct, cuts and Band Pass 0, others 6).     | [Section 4](/concepts/eq/#4-filter-types-high-pass-low-pass-shelf-bell-notch)                                                                                                           |
+| All Pass shape                    | Shape button                | The help says it is useful for adjusting phase relationships between tracks without changing gain.                                                                                     | The [phase deep dive in section 4](/concepts/eq/#4-filter-types-high-pass-low-pass-shelf-bell-notch). See the [polarity and alignment trick](/tricks/kick-bass-polarity-and-alignment/) |
+| Solo (headphones icon)            | On the band                 | Hold it to hear the part of the spectrum the band affects, not the band's processed sound. For Low Cut and High Cut you hear what is being removed. Drag sideways to change frequency. | Finding a problem frequency, [section 6, subtractive EQ](/concepts/eq/#6-subtractive-eq-on-a-dry-lead-vocal)                                                                            |
+| Band bypass                       | Top left of band controls   | Bypasses the selected bands. A bypassed band is dimmed and a red light glows.                                                                                                          | A/B listening, [section 5](/concepts/eq/#5-cut-versus-boost-and-the-loudness-trap). Loudness-matched A/B is not described on the pages read (not in manual)                             |
+| Stereo placement button and Split | Right of the band controls  | Each band can work on both channels (the default), only left, only right, only mid or only side. Split makes a left and a right copy of a band.                                        | No lesson section yet: the lesson's demos are mono EQ                                                                                                                                   |
+| Analyzer button                   | Bottom bar                  | Opens the spectrum analyzer panel when you hover over it. Click once to keep it open.                                                                                                  | <Term id="spectrum-analyser">Spectrum analyser</Term>, [section 7, masking](/concepts/eq/#7-masking-kick-versus-bass)                                                                   |
+| Processing mode                   | Bottom bar                  | Zero Latency, Natural Phase, or Linear Phase with a selectable processing resolution.                                                                                                  | <Term id="phase-shift">Phase</Term> and <Term id="latency">latency</Term>, the [phase deep dive in section 4](/concepts/eq/#4-filter-types-high-pass-low-pass-shelf-bell-notch)         |
+| Character mode                    | Right of the bottom bar     | Clean (the default, transparent), Subtle (mild vintage-style saturation) or Warm (more obvious tube-like saturation).                                                                  | No lesson section yet: the lesson covers a clean EQ only                                                                                                                                |
+| Output options                    | Far right of the bottom bar | Bypass, output phase inversion, auto-gain, output metering, an overall gain scale, output level and panning.                                                                           | [Section 5](/concepts/eq/#5-cut-versus-boost-and-the-loudness-trap). The help names auto-gain but its exact behaviour was not read (not in manual as read)                              |
+| EQ Sketch                         | Not stated                  | Draws the whole curve in one step. Where its button sits is not in manual.                                                                                                             | No lesson section yet                                                                                                                                                                   |
+
+## Dynamic EQ band: concept to control
+
+The [dynamic EQ section of the lesson](/concepts/eq/#8-dynamic-eq-a-band-that-moves-with-the-music) describes a band that only acts when its own region gets loud. In Pro-Q 4 any Bell or Shelf band can do this. The help's Dynamic EQ page lists several ways to switch it on: set a value on the dynamic range ring, use Alt with the mouse wheel over a band, choose **Make Dynamic** in the band menu, or create the band with Alt held.
+
+| Pro-Q 4 control                    | Where                | What it does, per the help                                                                                                                                                                                        | Lesson idea                                                                                                                                       |
+| ---------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dynamic range ring                 | Around the Gain knob | Minus 30 to plus 30 dB, possibly limited by the band's gain limits. Negative compresses (the band cuts when loud), positive expands. A yellow bar shows the current change, and the red area shows the set range. | The lesson's **range**, which caps how far the band can cut                                                                                       |
+| Expand (>>) button                 | Band controls        | Toggles between Auto mode and a custom mode that shows the dynamics panel.                                                                                                                                        | The lesson's controls, once opened                                                                                                                |
+| Auto mode                          | Default              | Attack and release are set automatically, and the threshold follows the trigger level of the band.                                                                                                                | No equivalent: the lesson's demo sets them by hand                                                                                                |
+| Threshold slider                   | Dynamics panel       | At its top position the threshold is automatic and labelled A. Otherwise it sets the trigger level. Units are not in manual.                                                                                      | <Term id="threshold">Threshold</Term>                                                                                                             |
+| Attack and Release knobs           | Dynamics panel       | The centre (50 per cent) setting equals Auto. Other values are faster or slower. Times in milliseconds are not in manual.                                                                                         | <Term id="attack">Attack</Term> and <Term id="release">release</Term>                                                                             |
+| Triggering: Band or Free           | Dynamics panel       | Band (the default) listens to the band's own frequency range. Free adds low-cut and high-cut filters for a custom trigger range, and an audition button plays the trigger signal.                                 | The lesson's band-pass detector                                                                                                                   |
+| External side chain button         | Dynamics panel       | Switches the trigger from the plug-in input to the external side-chain input. The side chain is band-limited too.                                                                                                 | <Term id="sidechain">Sidechain</Term>, [compression section 10](/concepts/compression/#10-sidechain-and-ducking-let-another-sound-do-the-pushing) |
+| Bypass dynamics and Clear dynamics | Beside the ring      | Bypass switches dynamics off for the selected bands. Clear sets them back to 0 dB, which makes them ordinary static bands.                                                                                        | A/B between the lesson's static and dynamic cut                                                                                                   |
+| Spectral button                    | Top of the ring      | Turns on Spectral dynamics, covered below.                                                                                                                                                                        | No lesson section yet                                                                                                                             |
+| Ratio, knee                        | Not applicable       | Not in manual: the Dynamic EQ page names neither.                                                                                                                                                                 | The lesson's ratio has no named counterpart here                                                                                                  |
+
+**Linear Phase limit.** The Dynamic EQ page says dynamic bands work in Linear Phase only up to the High processing resolution. At Very High or Maximum a warning appears beside the Processing mode button.
+
+### Spectral dynamics
+
+The Spectral dynamics page describes a variant of dynamic EQ that reacts only to the particular frequencies inside the band that go over the threshold, rather than changing the gain of the whole band. The help recommends it for harshness and problem frequencies in guitar or vocal recordings. A shelving or bell band becomes spectral by clicking the Spectral icon above the Gain and Dynamic range knobs.
+
+- **Spectral Density slider.** Controls how selective the trigger is: lower values react over wider ranges, higher values over narrower ones. The numeric range is not in manual.
+- **Spectral Tilt button.** Applies a 3 dB per octave tilt to the input spectrum before triggering, so highs trigger slightly more easily. On by default for new Spectral bands.
+- **Latency.** Spectral bands always use linear-phase processing, and Processing Resolution appears in the bottom bar. The help suggests Low or Medium for most cases and says Very High and Maximum are unavailable. The latency in milliseconds for Spectral bands is not in manual.
+
+## Processing mode: latency and phase
+
+| Mode          | What the help says                                                                                               | Latency                                                                                                                                                   |
+| ------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Zero Latency  | Matches the magnitude response of analogue EQ as closely as possible. The help calls it the most efficient mode. | None                                                                                                                                                      |
+| Natural Phase | Matches the analogue magnitude and the analogue phase response.                                                  | Not given as a number; the help says there is no noticeable pre-ring or long latency                                                                      |
+| Linear Phase  | Changes magnitude only and leaves phase untouched, at the cost of delaying the whole signal.                     | Set by the Processing Resolution. At 44.1 kHz the help lists about 70 ms (Low), 116 ms (Medium), 209 ms (High), 395 ms (Very High) and 1,509 ms (Maximum) |
+
+The help says Linear Phase is a problem-solving tool, mainly for phase cancellation, and that it is not better or more transparent than normal processing, only different. It also says higher resolutions can add pre-ring, and that using both left/right and mid/side bands doubles the latency. The lesson explains why [phase matters when you mix an EQ'd signal with an unprocessed copy](/concepts/eq/#4-filter-types-high-pass-low-pass-shelf-bell-notch). Whether FL Studio compensates for the plug-in's latency is not covered by the help; check it in FL.
+
+## Spectrum analyzer and collisions
+
+The analyzer helps you see the masking that [section 7 of the lesson](/concepts/eq/#7-masking-kick-versus-bass) describes.
+
+- **Pre, Post and SC/Ext buttons** (top left of the analyzer panel) show the spectrum before the EQ, after it, and an external one. The external spectrum can be the side-chain input or the post-EQ spectrum of another Pro-Q 4 instance.
+- **Range, Resolution, Speed and Tilt.** Range is 60, 90 (the default) or 120 dB. Resolution runs from Low to Maximum, with higher settings giving finer low-frequency detail. The default tilt is 4.5 dB per octave. The help says the tilt looks natural.
+- **Freeze** (bottom right of the panel) stops the spectrum falling and builds up a maximum over time.
+- **Show Collisions** shows a red glow where frequencies may collide with the external spectrum and cause masking. The help is explicit that this is an indication, not exact science.
+- **Instance list** (centre of the bottom bar). Lists Pro-Q 4, Pro-C 3, Pro-DS and Pro-G instances in the session by track, and is the way to detect collisions between tracks. The track you are on is the reference by default. How a collision is drawn and the threshold for one are not in manual.
+
+## Starting points
+
+These are **concept-level suggestions from the lesson and the other handbook pages, not claims from the help.** The help gives no recommended settings.
+
+- **Clean up before you boost.** Use Low Cut to remove what a sound does not need, and cut a muddy region before boosting another. See [section 5](/concepts/eq/#5-cut-versus-boost-and-the-loudness-trap) and [section 6](/concepts/eq/#6-subtractive-eq-on-a-dry-lead-vocal) of the lesson. Use Solo on the band to find the region, then listen with and without the band at the same loudness.
+- **Check masking with an external spectrum.** To place a kick and a bass, put one Pro-Q 4 on each track and use the Instance list or the SC/Ext button to see where they collide. See [section 7](/concepts/eq/#7-masking-kick-versus-bass) and the [polarity and alignment trick](/tricks/kick-bass-polarity-and-alignment/).
+- **Reach for a dynamic band when a problem comes and goes.** A harsh consonant is a case for a dynamic or spectral band instead of a static cut. See [section 8](/concepts/eq/#8-dynamic-eq-a-band-that-moves-with-the-music) and the [band-limited de-essing trick](/tricks/band-limited-de-essing/), which uses a dedicated de-esser.
+- **Filter a reverb return.** The [reverb-return trick](/tricks/eq-the-reverb-return/) uses a different EQ, Fruity Parametric EQ 2, but the filtering is the same job. Pro-Q 4's Low Cut and High Cut do it.
+- **Stay in Zero Latency or Natural Phase** unless you have a phase problem, since the help describes linear phase as a problem-solving tool.
+
+For how Pro-Q 4 sits next to your other plugins that shape the sound by frequency or level, see the [compressor comparison](/comparisons/compressors/), which also covers dynamic EQ plugins.
+
+## What is known and what is not
+
+| Pro-Q 4 fact                                      | Status                                               | Source                                |
+| ------------------------------------------------- | ---------------------------------------------------- | ------------------------------------- |
+| The help is for Pro-Q 4                           | Confirmed by the page title                          | FabFilter help                        |
+| Owner's plugin version                            | Pro-Q 4, from the plugin name; build number unknown  | Project spec                          |
+| Control names, ranges and locations above         | From the help, paraphrased                           | FabFilter help; not yet checked in FL |
+| Numeric Q range                                   | **Not in manual**                                    | Band controls page                    |
+| Dynamic EQ ratio and knee                         | **Not in manual**                                    | Dynamic EQ page                       |
+| Threshold units, attack and release times         | **Not in manual**                                    | Dynamic EQ page                       |
+| Latency in milliseconds for Spectral bands        | **Not in manual**                                    | Spectral dynamics page                |
+| CPU cost of Character modes and of stereo modes   | **Not in manual**                                    | Character mode and Stereo pages       |
+| Whether FL Studio compensates the plug-in latency | **Not in manual**                                    | Help covers the plug-in, not the host |
+| EQ Sketch, EQ Match and Spectrum Grab             | Named in the help; not read in detail for this guide | The help's table of contents          |
+
+Unknown means unknown: nothing on this page should be read as describing what the plugin does beyond the help's own text, until the owner has checked it in FL Studio and set `verifiedInFL: true`.

@@ -16,3 +16,4 @@ Guides that map the concept lessons onto one plugin's controls, with sources and
 - [Serum 2](/tool-guides/serum-2/)
 - [Vital](/tool-guides/vital/)
 - [Maximus](/tool-guides/maximus/)
+- [FabFilter Pro-Q 4](/tool-guides/pro-q-4/)
