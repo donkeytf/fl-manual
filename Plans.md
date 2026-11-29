@@ -69,7 +69,7 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 |------|---------|-----|---------|--------|
 | 5.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` Band splitter (Linkwitz-Riley crossovers) with solo and mute per band | Test: the summed bands' magnitude response is flat within ±0.1 dB from 20 Hz to 20 kHz | 2.5 | cc:done [6995424] |
 | 5.2 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Multiband compression concept lesson | Same DoD as 3.1, applied to this lesson | 5.1, 3.3 | cc:WIP |
-| 5.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Maximus tool guide: concepts mapped to Maximus controls, sourced from the Image-Line manual, `pluginVersion: FL 26.1.3` | Every control in the manual's Maximus control list is covered; `sources` filled in; owner sets `verifiedInFL` | 5.2 | cc:TODO |
+| 5.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Maximus tool guide: concepts mapped to Maximus controls, sourced from the Image-Line manual, `pluginVersion: FL 26.1.3` | Every control in the manual's Maximus control list is covered; `sources` filled in; owner sets `verifiedInFL` | 5.2 | cc:WIP |
 
 ## Phase 6: Vocal chain guide (Required)
 
@@ -85,14 +85,14 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 |------|---------|-----|---------|--------|
 | 7.1 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Compressor selection guide (types map → owner's compressors → decision guide) | Every compressor the owner listed is placed on the map; links to the compression lesson | 3.3 | cc:done [b9a73cd] |
 | 7.2 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Melodyne Studio 5.4 vs Auto-Tune Pro 11, including "correct the sustain, keep the slides" in both tools | The workflow is cited from both vendors' manuals; owner verifies it in FL | 1.4 | cc:done [f7a977c] (owner FL verification pending; Auto-Tune cited from Pro X 10.1 guide, Pro 11 manual unread) |
-| 7.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Further comparisons: limiters, reverbs, delays, saturation, Vital vs Serum 2 | One page per comparison meeting the comparison contract | 7.1 | cc:WIP |
+| 7.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Further comparisons: limiters, reverbs, delays, saturation, Vital vs Serum 2 | One page per comparison meeting the comparison contract | 7.1 | cc:done [ca56d2d, 8c81101] |
 
 ## Phase 8: Tool guides for the focus plugins (Recommended)
 
 | Task | Content | DoD | Depends | Status |
 |------|---------|-----|---------|--------|
 | 8.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` EQ concept lesson plus EQ playground (filter types, Q, dynamic EQ band) | Biquad response tests pass; lesson DoD as in 3.1 | 2.4 | cc:done [3e5641d] (owner listening check pending) |
-| 8.2 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Tool guides: Pro-Q 4, Pro-L 2, Fruity Multiband Compressor, Ozone 11 | Tool-guide schema valid; sources filled in; owner verification pending | 8.1, 5.2 | cc:TODO |
+| 8.2 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Tool guides: Pro-Q 4, Pro-L 2, Fruity Multiband Compressor, Ozone 11 | Tool-guide schema valid; sources filled in; owner verification pending | 8.1, 5.2 | cc:WIP |
 | 8.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:required]` Convolution concept lesson plus the Fruity Convolver guide | Impulse-response demo works; tool-guide DoD | 2.3 | cc:done [2dca9f9] (owner verifiedInFL pending) |
 | 8.4 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` Synthesis concept lesson (live browser synth) plus Vital and Serum 2 guides | Synth demo tests pass; every concept is mapped to its location in both synths | 2.4 | cc:done [5ac552f] (guide tables completed in 13.3; Vital from third-party manual; owner verifiedInFL deferred) |
 | 8.5 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Melodyne Studio 5.4 and Auto-Tune Pro 11 graph-mode guides | Tool-guide DoD | 7.2 | cc:done [853b4c3] (owner verifiedInFL pending; Auto-Tune cited from Pro X 10.1 guide, Pro 11 manual unread) |
