@@ -1,0 +1,296 @@
+---
+title: The vocal chain
+description: The stages of a typical vocal chain (clean-up EQ, compression, de-essing, saturation, tone EQ, and reverb and delay sends), why each is there, and why their order matters, with a live chain you can reorder on your own dry lead vocal.
+type: concept
+whyItMatters: Almost every vocal you mix goes through the same handful of processors. Knowing what each stage is for, what it should sound like, and how each stage changes what the next one hears lets you build a chain on purpose, fix the stage that is actually wrong, and stop stacking plugins until it "sounds finished".
+demos:
+  - overview
+  - cleanup
+  - compression
+  - deesser
+  - saturation
+  - tone
+  - sends
+  - order
+  - mistakes
+  - playground
+glossary:
+  - signal-chain
+  - insert-effect
+  - send
+  - loudness-matching
+  - dbfs
+  - high-pass-filter
+  - bell-filter
+  - eq
+  - threshold
+  - ratio
+  - makeup-gain
+  - gain-reduction
+  - de-esser
+  - sibilance
+  - saturation
+  - harmonic
+  - oversampling
+  - shelf-filter
+  - reverb-tail
+  - pre-delay
+  - ducking
+  - sidechain
+  - tempo-sync
+  - gain-staging
+  - wet-dry-mix
+sources:
+  - title: 'FL Studio online manual: Mixer (effect slots, routing and sends)'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/mixer.htm
+sidebar:
+  order: 5
+---
+
+import Term from '../../../components/Term.astro';
+import VocalChainDemo from '../../../components/vocal-chain/VocalChainDemo.tsx';
+
+A vocal chain is a short row of processors that a vocal passes through, one after another: a <Term id="signal-chain">signal chain</Term>. Each one does one job. None of them is magic, and most of them are lessons you already have: [EQ](/concepts/eq/), [compression](/concepts/compression/) and, for the reverb, [convolution](/concepts/convolution/). This page is about what they do **together**: what each stage is for, what it should sound like, and why the order you put them in changes the result.
+
+**How the demos work.** Nothing plays until you press **Play**, and only one demo plays at a time. The sound is the dry lead vocal from Song B (150 bpm). Some demos can add Song B's kick underneath (it does not go through the chain); Song A never plays on this page. Every demo plays the **whole chain**. The strip at the top of each demo lists the stages in signal order, and each one has an **On / Bypassed** button, so you can hear any stage come and go. Everything goes through a safety limiter (ceiling −1 <Term id="dbfs">dBFS</Term>) and a master volume that starts at −12 dB. **Hearing: A / B** switches between the dry vocal (A) and the whole chain (B). It is <Term id="loudness-matching">loudness matched</Term>: after any change, including a stage toggle or a new order, the badge says "measuring" for about three seconds while B's volume is matched to A's again, so the chain can't win by being louder.
+
+## 1. Why a chain
+
+**Why this matters:** a raw vocal usually has several unrelated problems at once (rumble, uneven level, harsh "s" sounds, no space). One processor can't fix them all, and a processor that tries to fix one problem often makes another one worse. A chain gives each problem its own stage, in an order where the stages help each other.
+
+The chain on this page has five <Term id="insert-effect">insert effects</Term> in series, then two effects on <Term id="send">sends</Term>:
+
+1. **Clean-up EQ**: remove what is in the way (rumble, boominess).
+2. **Compressor**: even out the level from word to word.
+3. **De-esser**: turn down the hissy "s" and "t" sounds.
+4. **Saturation**: add a little harmonic thickness.
+5. **Tone EQ**: shape the character (warmth, presence, air).
+6. **Sends**: reverb and delay, in parallel, after the chain.
+
+This is a common starting order, not a rule. Section 8 shows what changes when you move things around.
+
+In FL Studio the chain lives on a mixer track. Each track has 10 effect slots; audio passes through the effects loaded in them and then through the track's own EQ, volume and pan. The manual notes that slot 1 "won't have any preceding effects", so the slot list is your chain order, and you can move an effect by hovering over it and rolling the mouse wheel. A send is set up by selecting the source track and clicking the Send switch on the destination track. (Source: [FL Studio online manual, Mixer](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/mixer.htm).)
+
+<VocalChainDemo client:visible demo="overview" />
+
+:::tip[Try this]
+Press Play and flip **Hearing: A / B** a few times with **Full chain**: B is more even, brighter and sits in a space. Now switch the stages off one at a time with their **On** buttons and listen to what disappears each time. Then try **Only EQ and compressor**: that is the least you would usually do. Tick **Add the Song B kick** to hear the vocal against a beat.
+:::
+
+<details>
+<summary>Deep dive: what "in series" and "in parallel" mean here</summary>
+
+Insert effects are in series: stage 2 receives stage 1's output, stage 3 receives stage 2's, and so on. So every stage hears everything the stages before it did.
+
+The sends are in parallel: a copy of the end of the chain goes to the reverb and the delay, and their outputs (fully wet: see <Term id="wet-dry-mix">wet/dry mix</Term>) are added back alongside the vocal. That is why the sends have no place in the reorderable list: they always hear the finished insert chain, and changing their position would not change what they hear. The demo's bypass on a stage crossfades between the stage's output and its input over 20 ms, so toggling never clicks.
+
+</details>
+
+## 2. Clean-up EQ
+
+**Why this matters:** low rumble, handling noise and boomy low mids take up level without adding anything you want. Remove them first and every later stage works on the voice, not on the junk around it.
+
+The clean-up stage is subtractive <Term id="eq">EQ</Term>: a <Term id="high-pass-filter">high-pass filter</Term> to remove what sits below the voice, and a <Term id="bell-filter">bell</Term> that cuts a little of the boxy low-mid range. The [EQ lesson](/concepts/eq/) covers both in depth, including how to search for the spot to cut (section 6 there is the same dry vocal).
+
+This demo plays the chain up to this stage; the later stages start bypassed.
+
+<VocalChainDemo client:visible demo="cleanup" />
+
+:::tip[Try this]
+Play, then toggle **Clean-up EQ** on and off with the starting point. The change is small on this vocal, which is a good sign: clean-up should remove, not transform. Raise the high-pass slowly until the voice starts to thin, then back off. Then try **Break it: high-pass at 400 Hz** to hear what too much sounds like.
+:::
+
+<details>
+<summary>Deep dive: the clean-up stage's filters</summary>
+
+The high-pass is 24 dB per octave (two Butterworth biquads), −3 dB at the frequency you set. The bell has a Q of 1.4. Both are native Web Audio biquad filters, the same filter maths as the EQ lesson, with parameter moves smoothed over about 10 ms so dragging a slider does not crackle.
+
+On this vocal, most of the energy sits between 150 and 600 Hz and very little below 100 Hz, which is why a 100 Hz high-pass is nearly inaudible here and a 400 Hz one is not.
+
+</details>
+
+## 3. Compressor
+
+**Why this matters:** a sung vocal jumps between loud and quiet words. In a mix the quiet words disappear and the loud ones poke out. The compressor evens that out so the voice sits at one place in the mix.
+
+The compressor turns the vocal down when it goes over the <Term id="threshold">threshold</Term>, by an amount set by the <Term id="ratio">ratio</Term>, and <Term id="makeup-gain">makeup gain</Term> brings the level back up. The meter shows the <Term id="gain-reduction">gain reduction</Term>. Every control is explained one at a time in the [compression lesson](/concepts/compression/); here you only get the three you need.
+
+Makeup gain matters more in a chain than on its own. The A/B matching hides it from your ears, but every stage after the compressor receives the louder signal. Section 8 shows why that changes what they do.
+
+<VocalChainDemo client:visible demo="compression" />
+
+:::tip[Try this]
+Play with **Gentle levelling** and watch the meter: it should move on the loud phrases and rest on the quiet ones. Toggle the compressor and listen to how the quiet words come forward. Then try **Firm and upfront**, and finally **Break it: squashed**: the breaths and room noise rise between words.
+:::
+
+<details>
+<summary>Deep dive: the fixed settings</summary>
+
+The stage is the teaching compressor from the compression lesson with a soft knee of 6 dB, a 5 ms attack, an 80 ms release, RMS detection with a 10 ms window and no lookahead. Those are typical "levelling" values for a vocal; the compression lesson shows what each one does.
+
+The default threshold, −33 dB, was chosen by running the same compressor offline over this vocal loop, after the clean-up EQ: it gives about 6 dB of gain reduction on the loudest tenth of the loop and about 2 dB at the median. This vocal peaks at about −14 dBFS, which is why the threshold is lower than you might expect.
+
+</details>
+
+## 4. De-esser
+
+**Why this matters:** "s", "t" and "sh" sounds (<Term id="sibilance">sibilance</Term>) carry a lot of high-frequency energy. Compression and brightening EQ both make them stand out more, and in a mix they become sharp and tiring. A de-esser turns down only those moments.
+
+A <Term id="de-esser">de-esser</Term> is a compressor that listens to a narrow high-frequency band. When that band gets loud (an "s"), it turns down the top end for a moment; the vowels go through untouched. This one is split-band: it only turns down the frequencies above the **Frequency** control, not the whole vocal.
+
+**Listen to the detector band only** plays what the de-esser is listening to. Use it to put the band on the "s" sounds: move **Frequency** until they are loudest there, then switch back.
+
+<VocalChainDemo client:visible demo="deesser" />
+
+:::tip[Try this]
+Play and watch the de-esser meter: it should jump on the "s" and "t" sounds and stay still on the vowels. Pick **Listen to the detector** and move the frequency between 4 and 8 kHz to hear where this voice's sibilance lives. Then try **Break it: lisp**: the threshold is so low and the band so wide that the whole top end gets turned down.
+:::
+
+<details>
+<summary>Deep dive: how the split-band de-esser works</summary>
+
+The vocal is split in two at the **Frequency** control with a Linkwitz-Riley crossover (the bands add back up flat). Only the high band goes through the teaching compressor (ratio 4:1, 3 dB knee, 0.5 ms attack, 60 ms release, RMS detection with a 2 ms window). The compressor's detector does not listen to the whole high band: it hears a narrower band, from the frequency control up to 1.8 times it (5 to 9 kHz by default). When nothing is being reduced, the two bands sum back to a flat response.
+
+This vocal is not very sibilant: its 5 to 9 kHz band is quiet (its loudest moments, in 2 ms windows, sit around −33 dBFS). The default threshold, −44 dB (measured offline the same way, after the compressor), takes about 3 dB off the loudest "s" sounds, up to about 6 dB at the very loudest moments, and does nothing for 95% of the loop.
+
+</details>
+
+## 5. Saturation
+
+**Why this matters:** a clean digital vocal can sound thin next to instruments that have been through amps, tape or synth filters. A little <Term id="saturation">saturation</Term> adds <Term id="harmonic">harmonics</Term> that make it denser and easier to hear at lower levels.
+
+Saturation is gentle distortion: it rounds off the loudest parts of the waveform. **Drive** sets how hard the vocal is pushed into the curve. This stage keeps the level of quiet sounds the same at any drive, so turning drive up adds distortion, not loudness. The **Curve** choice changes which harmonics appear: the symmetric curve adds odd harmonics only, the asymmetric one adds even harmonics as well.
+
+Saturation depends on level: loud words are distorted more than quiet ones. That makes it the stage most sensitive to what comes before it, as section 8 shows.
+
+<VocalChainDemo client:visible demo="saturation" />
+
+:::tip[Try this]
+Play **Subtle** and toggle the stage several times while listening to the loudest words: it is meant to be hard to hear. Then try **Asymmetric, 18 dB** and compare the two curves at the same drive. Finally, **Break it: 24 dB**: past a point, saturation stops being colour and becomes an effect.
+:::
+
+<details>
+<summary>Deep dive: the saturation curve</summary>
+
+The stage computes `y = f(d·x) / d`, where `d` is the drive as a gain (`10^(drive/20)`) and `f` is the curve: `tanh` for the symmetric one, and for the asymmetric one `tanh(u)` on the positive half and `tanh(2u)/2` on the negative half, so the negative half bends earlier. Every curve has a slope of 1 at zero, so a quiet signal comes out at the same level at any drive, and the output can never go above `1/d`. With 24 dB of drive, that ceiling is −24 dBFS: loud material is flattened hard.
+
+A symmetric curve treats the positive and negative halves of the waveform the same way, which produces only odd harmonics; the asymmetric curve breaks that symmetry and adds even harmonics. The curve runs with 4× <Term id="oversampling">oversampling</Term>, so harmonics above half the sample rate are filtered instead of folding back as aliasing.
+
+</details>
+
+## 6. Tone EQ
+
+**Why this matters:** once the vocal is clean, level and controlled, the tone EQ decides its character: how warm, how forward, how airy. Doing this late means you shape the finished sound, not a sound that is about to change.
+
+The tone stage has three broad moves: **Warmth**, a low <Term id="shelf-filter">shelf</Term> at 250 Hz; **Presence**, a wide bell at 3 kHz where the voice's intelligibility lives; and **Air**, a high shelf at 10 kHz. Boosts here are usually gentle and wide. Big, narrow boosts are a sign that the problem belongs to an earlier stage.
+
+<VocalChainDemo client:visible demo="tone" />
+
+:::tip[Try this]
+Play **Bright and forward** and toggle the stage: at matched loudness, the voice steps forward. Compare it with **Warm**. Then try **Break it: harsh** and listen to the "s" sounds: a boost after the de-esser brings back exactly what it took away.
+:::
+
+<details>
+<summary>Deep dive: the tone filters</summary>
+
+The presence bell has a Q of 1 (about 1.4 octaves wide) and reaches its full gain at 3 kHz. The shelves are Web Audio shelving filters, whose slope is fixed: at the corner frequency a shelf gives half its gain in dB, and an octave further out it gives over 90% of it. All three are native biquad filters with smoothed parameter moves. With every gain at 0 dB the stage is exactly flat.
+
+</details>
+
+## 7. Sends: reverb and delay, ducked
+
+**Why this matters:** a dry vocal sounds like it is in your ear, not in the song. Reverb and delay put it in a space, but too much of either pushes it far away and blurs the words. Ducking lets you have the space without the blur.
+
+The reverb and delay are on <Term id="send">sends</Term>: a copy of the processed vocal feeds them, and their fully wet outputs are mixed back in, in parallel with the vocal (see the [convolution lesson](/concepts/convolution/) for how the reverb works). Each send's level sets how much of the vocal goes in.
+
+Both returns are <Term id="ducking">ducked</Term>: a compressor on each return listens to the dry vocal through its <Term id="sidechain">sidechain</Term> and turns the reverb and the echoes down while the voice sings. They swell back in the gaps between phrases, where they are most audible and least in the way.
+
+This demo can add Song B's kick, which helps you judge how much space is too much.
+
+<VocalChainDemo client:visible demo="sends" />
+
+:::tip[Try this]
+Play **Ducked space**, then **Same, no ducking**, and listen to the ends of phrases and to the words themselves: without ducking, the echoes sit on top of the next words. Tick **Add the Song B kick** and set the sends so the space is audible in the gaps but not while the voice sings. Then try **Break it: washed out**.
+:::
+
+<details>
+<summary>Deep dive: what is on the sends</summary>
+
+- **Reverb:** a convolution reverb with a synthetic impulse response: an RT60 of 1.6 s (the time the <Term id="reverb-tail">tail</Term> takes to fall by 60 dB), 30 ms of <Term id="pre-delay">pre-delay</Term> and some high-frequency damping, with different random tails in the left and right channels for width.
+- **Delay:** <Term id="tempo-sync">tempo-synced</Term> to Song B: a dotted eighth note at 150 bpm is 60/150 × 4/8 × 1.5 = 0.3 s. Each repeat goes back into the delay through a 300 Hz high-pass and a 5 kHz low-pass, at 35% level, so every repeat is quieter, thinner and darker than the last.
+- **Ducking:** a teaching compressor on each return, keyed by the vocal at the end of the insert chain: threshold −36 dB, ratio 4:1, 5 ms attack, 250 ms release (slow, so the tails swell back rather than pump). With ducking off, the ratio is set to 1:1, which changes nothing.
+
+</details>
+
+## 8. Why order matters
+
+**Why this matters:** each stage hears what the stages before it did. A compressor reacts to an EQ boost placed before it; a de-esser's threshold means something different after 10 dB of makeup gain; a saturator distorts loud and quiet words differently depending on whether they have been levelled. Move a stage and you change what every later stage hears.
+
+Two things cause almost every order effect:
+
+- **Level.** The compressor, the de-esser and the saturator all react to the level they receive. A gain change before them (makeup gain, an EQ boost) changes how hard they work. Managing that is called <Term id="gain-staging">gain staging</Term>.
+- **Content.** A stage can only process what is in front of it. Saturation adds new harmonics; a de-esser placed before it never sees them.
+
+EQ moves on their own, by contrast, can be swapped with each other without changing the sound, because each just scales frequencies. The order effects come from the stages that react to level.
+
+The demo below starts with the sends off (so you hear only the inserts) and the compressor's makeup gain at +10 dB. Each pair of presets has the same settings and differs only in the order. The ↑ and ↓ buttons move a stage, and you can also build any order yourself.
+
+<VocalChainDemo client:visible demo="order" />
+
+:::tip[Try this]
+For each pair, pick one preset, listen for a few seconds, pick the other, and flip between them. Start with **De-esser → compressor** and **Compressor → de-esser**: watch the de-esser meter. Then **Saturation → compressor** against **Compressor → saturation**: listen for grit on the loud words only, versus grit everywhere. Then the warmth boost pair: watch the compressor meter. Finally, use the arrows to put the tone EQ first and listen to what the compressor and the de-esser do with its boosts.
+:::
+
+<details>
+<summary>Deep dive: what the presets change, measured</summary>
+
+These numbers come from running the same DSP code offline over this vocal loop, with each preset's exact settings (mono, 44.1 kHz).
+
+- **De-esser before or after the compressor.** Before it, the de-esser sees the quiet raw vocal: at its busiest (the deepest 1% of the loop) it reduces about 1 dB. After the compressor and its +10 dB of makeup, the same threshold is crossed far more often and harder: about 7 dB. The loudest "s" sounds in the result are nearly 3 dB softer.
+- **Saturation before or after the compressor.** Measured as the level of the distortion relative to the signal, in 50 ms blocks: with saturation first, quiet blocks get about −35 dB and loud ones about −12 dB, a spread of 23 dB, so the grit comes and goes with the words. With the compressor first, the spread shrinks to about 12 dB (−20 to −8 dB), and because of the makeup gain there is more distortion overall.
+- **Warmth boost before or after the compressor.** With the +9 dB boost before it, the compressor's median gain reduction rises from about 2 to 4 dB, because it reacts to the boosted low end. The tone of the boost is similar either way; what changes is how hard the compressor works, and so how compressed the vocal sounds.
+- **Saturation before or after the de-esser.** With heavy drive and an air boost after both, putting the de-esser after the saturator makes the loudest "s" sounds about half a dB softer: it catches a little of the brightness the saturator adds. On a brighter, more sibilant vocal the de-esser would have more to catch; on this one the difference is small.
+
+The rewire itself is click-free: the chain fades out over 15 ms, only the connections that change are swapped, and it fades back in over 15 ms. Then the loudness match is measured again, so a new order can't win by being louder.
+
+</details>
+
+## 9. Common mistakes
+
+**Why this matters:** most bad vocal chains are not missing a plugin. They have the right stages with one or two pushed too far, or they are judged at the wrong loudness.
+
+- **Judging louder as better.** Compression with makeup gain, and boosts in the tone EQ, make the vocal louder. Louder almost always sounds better at first. Compare at matched loudness (<Term id="loudness-matching">loudness matching</Term>; in a DAW, set each stage so that bypassing it doesn't change the level).
+- **Too much of everything.** Each stage pushed "a bit more" adds up to a vocal that is flat, gritty and harsh at the same time.
+- **Cleaning up too much.** A high-pass set by eye rather than by ear removes the body of the voice, and no later boost brings it back convincingly.
+- **De-essing too hard.** A threshold that is too low or a band that is too wide gives a lisp and a dull top end.
+- **Sends too loud, or not ducked.** The space ends up louder than the voice and the words blur.
+- **Boosting after the de-esser without checking the "s" sounds.** The tone EQ can bring back exactly what the de-esser removed.
+
+<VocalChainDemo client:visible demo="mistakes" />
+
+:::tip[Try this]
+Pick **Break it: louder wins**: loudness matching is off and the chain is simply louder. Flip A/B and notice how convincing B is. Turn **Loudness matching** back on and judge again. Then step through the other presets and, for each one, find the single stage whose toggle fixes most of the problem.
+:::
+
+## 10. Playground
+
+**Why this matters:** every stage makes sense on its own; the skill is hearing how they interact. Here every stage of the <Term id="signal-chain">signal chain</Term>, every control and the order are unlocked.
+
+All six stages are open, every stage can be toggled, and the five inserts can be reordered with the arrows. You can add Song B's kick and turn loudness matching off.
+
+<VocalChainDemo client:visible demo="playground" />
+
+:::tip[Try this]
+Start from **Everything bypassed** and build the chain one stage at a time, A/B-ing each one at matched loudness: keep a stage only if you can say what it fixed. Then try your own order: move the saturation before the compressor, or the tone EQ to the front, and see which stages start working harder. Finally, add the kick and set the sends so the vocal sits in the beat.
+:::
+
+<details>
+<summary>Deep dive: the full signal flow</summary>
+
+1. The dry lead vocal (Song B) plays into the chain.
+2. The five insert stages, in the order shown. Each sits in a slot with a 20 ms wet/dry crossfade for its bypass button.
+3. A fade gain (used only while rewiring a new order), then the processed vocal goes to the output and to both sends.
+4. The reverb and delay returns, each ducked by the processed vocal, are added to the output. The optional kick is added here too, untouched.
+5. Outside the chain: the loudness-matched A/B against the dry vocal, the −1 dBFS safety limiter and the master volume.
+
+</details>

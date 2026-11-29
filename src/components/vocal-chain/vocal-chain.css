@@ -1,0 +1,258 @@
+.vc-demo {
+  border: 1px solid var(--sl-color-gray-5, #ccc);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  background: var(--sl-color-bg-nav, #f7f7f7);
+  color: var(--sl-color-text, #222);
+  font-size: 0.875rem;
+}
+.vc-head {
+  margin-bottom: 0.25rem;
+}
+.vc-demo button {
+  font: inherit;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+  border: 1px solid var(--sl-color-gray-4, #aaa);
+  border-radius: 0.375rem;
+  background: var(--sl-color-bg, #fff);
+  color: inherit;
+}
+.vc-demo button[aria-pressed='true'] {
+  border-color: var(--sl-color-accent, #7a3cff);
+  box-shadow: inset 0 0 0 1px var(--sl-color-accent, #7a3cff);
+}
+.vc-demo button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.vc-demo button:focus-visible {
+  outline: 2px solid var(--sl-color-accent, #7a3cff);
+  outline-offset: 2px;
+}
+
+/* Chain strip: one fixed-height row per stage. */
+.vc-chain {
+  margin: 0.5rem 0;
+}
+.vc-strip {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.vc-strip > li {
+  margin: 0;
+}
+.vc-row {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.15rem 0.5rem;
+  margin: 0.2rem 0 !important;
+  border: 1px solid var(--sl-color-gray-5, #ccc);
+  border-radius: 0.375rem;
+  background: var(--sl-color-bg, #fff);
+}
+.vc-row[data-focus='true'] {
+  border-color: var(--sl-color-accent, #7a3cff);
+}
+.vc-row[data-bypassed='true'] .vc-name {
+  color: var(--sl-color-gray-3, #888);
+  text-decoration: line-through;
+}
+.vc-sends-row {
+  border-style: dashed;
+}
+.vc-pos {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: center;
+  color: var(--sl-color-gray-2, #555);
+}
+.vc-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.vc-dim {
+  font-weight: 400;
+  color: var(--sl-color-gray-3, #888);
+}
+.vc-onoff {
+  min-width: 6.5rem;
+}
+.vc-row button.vc-onoff[aria-pressed='false'] {
+  border-style: dashed;
+}
+.vc-move {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+.vc-move button {
+  padding: 0.15rem 0.55rem !important;
+}
+.vc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  margin: 0;
+}
+
+/* Presets and the fixed-height "listen for" slot. */
+.vc-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}
+.vc-preset-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.vc-group-label {
+  font-weight: 600;
+  font-size: 0.8125rem;
+  min-width: 12rem;
+}
+.vc-break {
+  border-style: dashed !important;
+}
+.vc-listen-slot {
+  display: grid;
+  margin: 0.35rem 0;
+}
+.vc-listen-slot > .vc-listen {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+.vc-listen,
+.vc-note,
+.vc-what,
+.vc-stage-listen {
+  color: var(--sl-color-gray-2, #555);
+}
+.vc-listen-sizer {
+  visibility: hidden;
+}
+.vc-listen-hint {
+  color: var(--sl-color-gray-3, #777);
+}
+.vc-listen[data-stale='true'] {
+  opacity: 0.6;
+}
+
+/* Stage panels: fixed order, so a reorder never moves them. */
+.vc-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+.vc-panel {
+  border: 1px solid var(--sl-color-gray-5, #ccc);
+  border-radius: 0.375rem;
+  padding: 0.25rem 0.6rem 0.5rem;
+  margin: 0;
+  min-width: 0;
+  background: var(--sl-color-bg, #fff);
+}
+.vc-panel[data-bypassed='true'] .vc-controls {
+  opacity: 0.6;
+}
+.vc-panel legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+.vc-what,
+.vc-stage-listen {
+  margin: 0.25rem 0;
+  font-size: 0.8125rem;
+}
+.vc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.25rem 0.5rem;
+}
+.vc-choice {
+  border: 1px solid var(--sl-color-gray-5, #ccc);
+  border-radius: 0.375rem;
+  padding: 0.2rem 0.6rem 0.4rem;
+  margin: 0.25rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+.vc-choice legend {
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+.vc-toggle {
+  display: inline-block;
+  margin: 0.25rem 0;
+}
+
+/* Player */
+.vc-player {
+  border-top: 1px solid var(--sl-color-gray-5, #ccc);
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+}
+.vc-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0.4rem 0;
+}
+.vc-play {
+  min-width: 5rem;
+  font-weight: 600;
+}
+.vc-badge {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--sl-color-gray-6, #eee);
+  font-size: 0.8rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.vc-badge[data-state='measuring'] {
+  background: #8a5c00;
+  color: #fff;
+}
+.vc-badge[data-state='matched'] {
+  background: #2a7d2a;
+  color: #fff;
+}
+.vc-badge[data-state='off'],
+.vc-badge[data-state='limited'] {
+  background: #9a4a00;
+  color: #fff;
+}
+.vc-limiter[data-active='false'] {
+  visibility: hidden;
+}
+.vc-num {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 40rem) {
+  .vc-demo {
+    padding: 0.6rem;
+  }
+  .vc-group-label {
+    min-width: 0;
+    width: 100%;
+  }
+  .vc-onoff {
+    min-width: 5.5rem;
+  }
+}

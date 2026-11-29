@@ -15,3 +15,4 @@ Interactive lessons, one idea or control per section, each with a live demo and 
 - [Convolution and impulse responses](/concepts/convolution/): How convolution reverbs work.
 - [Synthesis from scratch](/concepts/synthesis/): Oscillators, filters, envelopes and LFOs.
 - [Multiband compression](/concepts/multiband-compression/): Crossovers, per-band compression and when not to use it.
+- [The vocal chain](/concepts/vocal-chain/): The stages of a vocal chain and why their order matters, with a reorderable demo.

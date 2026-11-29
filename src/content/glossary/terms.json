@@ -825,5 +825,27 @@
     "term": "Tape delay",
     "short": "A delay made by recording onto a tape loop and playing it back a moment later. Its repeats get gradually darker and more saturated, and speed wobble (wow and flutter) makes the pitch drift slightly.",
     "seeAlso": ["bucket-brigade-delay", "feedback", "damping"]
+  },
+  {
+    "id": "signal-chain",
+    "term": "Signal chain",
+    "short": "The processors a sound passes through, one after another, in a fixed order. Each one works on whatever the ones before it produced, so the same processors in a different order can sound different.",
+    "long": "In FL Studio a mixer track's effect slots form a signal chain: audio passes through the loaded effects and then the track's own EQ, volume and pan. Sends branch off the chain to feed parallel effects such as a shared reverb.",
+    "seeAlso": ["insert-effect", "send", "gain-staging"],
+    "lesson": "/concepts/vocal-chain/"
+  },
+  {
+    "id": "insert-effect",
+    "term": "Insert effect",
+    "short": "An effect placed directly in a track's signal chain, so all of the sound goes through it (an EQ or a compressor, for example). The opposite of an effect on a send, which only gets a copy.",
+    "seeAlso": ["signal-chain", "send", "wet-dry-mix"],
+    "lesson": "/concepts/vocal-chain/"
+  },
+  {
+    "id": "gain-staging",
+    "term": "Gain staging",
+    "short": "Managing the level of a sound at each point of a signal chain. Thresholds, saturation and other level-dependent processing react to the level they receive, so a gain change early in the chain changes what every later stage does.",
+    "seeAlso": ["signal-chain", "threshold", "makeup-gain"],
+    "lesson": "/concepts/vocal-chain/"
   }
 ]
