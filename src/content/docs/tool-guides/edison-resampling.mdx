@@ -1,0 +1,121 @@
+---
+title: Edison resampling
+description: How to turn a Serum 2 sound into audio inside FL Studio, using Edison to record it and the Playlist's render and consolidate commands, and which glitch ideas each route serves. Only the Image-Line manual is used, and nothing has been checked in FL Studio yet.
+type: tool-guide
+whyItMatters: Serum 2's own Resample to makes a wavetable, which keeps the tone of a sound but not its movement in time. For a glitch or growl recipe you often want the exact pass you heard, wobble and all, as a plain audio clip you can slice, reverse, stutter and feed back into Serum 2. This guide shows the FL Studio ways to get that audio (Edison, render as audio clip, consolidate) and what each one is for, so you pick one on purpose.
+pluginName: Edison
+pluginVersion: FL 26.1.3
+sources:
+  - title: Image-Line FL Studio online manual, Edison
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm
+  - title: Image-Line FL Studio online manual, Edison recording options
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_2.htm
+  - title: Image-Line FL Studio online manual, Edison menu buttons
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm
+  - title: Image-Line FL Studio online manual, The Playlist
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/playlist.htm
+  - title: Image-Line FL Studio online manual, Audio Clips
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/playlist_audioclip.htm
+  - title: Image-Line FL Studio online manual, Patterns menu
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/menu_patterns.htm
+  - title: Serum 2 User Guide v2.0.18 (PDF, owner-supplied copy; manual version 1.0.3, April 27, 2025)
+    url: https://www.xferrecords.com/
+verifiedInFL: false
+concepts:
+  - bass-sound-design
+  - glitch-ear-candy
+glossary:
+  - resampling
+  - slice
+  - stutter
+  - tape-stop
+  - granular-synthesis
+  - signal-chain
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[Wording taken from the manual pages, not checked in FL Studio]
+Everything below comes from the Image-Line manual pages listed in the sources. They were read as text through a tool that summarises pages, so short quoted phrases are the manual's words as that tool returned them and the rest is paraphrased. The screenshots were not seen and nothing here has been checked in FL Studio 26.1.3. The manual pages show no version number, so `pluginVersion` is the owner's FL Studio version. Edison and Gross Beat both appear in the owner's installed plugin list. Where the pages do not say something, this guide says "not in manual".
+:::
+
+## What this guide is for
+
+The [bass sound design lesson](/concepts/bass-sound-design/#7-resampling-as-a-workflow) explains why <Term id="resampling">resampling</Term> is a workflow (bounce, process, repeat), and the [glitch and granular ear candy lesson](/concepts/glitch-ear-candy/) uses bounced audio for <Term id="slice">slices</Term>, <Term id="stutter">stutters</Term>, reverses and granular textures. This guide points from those needs to the FL Studio control that does the bouncing, without re-explaining the ideas.
+
+Serum 2 comes first. Its own Resample to command and the wave icon you drag onto an audio track are described in the [Serum 2 guide](/tool-guides/serum-2/#resample-to-and-its-wavetable-caveat). Use FL Studio when you want the audio exactly as played, with its movement, or when the sound comes from somewhere other than Serum 2.
+
+## Which route to pick
+
+| Route                                | Where it is                                                                                      | What the manual says                                                                                                                                                                                                                                                | Use it when                                                                                                           | Source                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Edison on the mixer track            | Load Edison into an effect slot of the mixer track that carries the sound                        | Edison "loads into an effect slot (in any mixer track) and will then record or play audio from that position." It runs in RAM and is meant for "samples or small songs, not recording hours of audio."                                                              | You want to capture a live pass of the track, trim it, reverse it or slice it before it goes back to the Playlist     | Edison page                                                          |
+| Render as audio clip (Patterns menu) | Patterns menu, the commands on the right of the pattern selector                                 | Render as audio clip "Renders the selected Pattern/s to an Audio Clip (.WAV only) allowing you to set Render Settings." Quick render as audio clip does the same "using the current Render Settings". Render and replace also replaces the pattern's Playlist clips | The sound lives in a pattern (Serum 2 playing a piano roll) and you want an audio clip without recording in real time | Patterns menu page; the Playlist page lists them in its Picker panel |
+| Consolidate playlist selection       | Playlist menu, Tools, Consolidate playlist selection (From selection start, or From song start)  | It "Converts the selected Pattern and Audio Clip/s to a single Audio Clip and mutes the source Clips."                                                                                                                                                              | You have arranged several clips and want one audio clip, with in-situ automation kept                                 | Playlist page                                                        |
+| Consolidate this track               | Right-click the Playlist track header, Consolidate this track (also written Consolidate track/s) | It "Converts all Pattern and Audio Clip/s on each selected track/s to an Audio Clip and mutes the source Clips."                                                                                                                                                    | You want to freeze a whole lane to audio                                                                              | Playlist page                                                        |
+| Serum 2's wave icon                  | Hover left of the Serum logo and drag the wave icon to an audio track                            | "You can quickly export the last played note or chord (in WAV format) to your DAW." Serum 2 User Guide v2.0.18, p. 22.                                                                                                                                              | You need one note or chord, not a modulated pass                                                                      | Serum 2 User Guide v2.0.18, p. 22-23                                 |
+
+## Edison: recording and sending back
+
+Edison needs a place to record from and somewhere to send the result. These are the controls the manual describes for that.
+
+| Edison control                                 | What it does, per the manual                                                                                                                                                                                                                                           | Concept it serves                                                                                                        |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Quick load for recording (Shift+E)             | Select the target mixer track, press Shift+E. Edison loads "ready to record with" Slave playback to host and Record On play enabled.                                                                                                                                   | Starting a bounce of one mixer track with the song transport                                                             |
+| Record button                                  | "Arm Edison for recording (turns red when armed)."                                                                                                                                                                                                                     | Recording the pass                                                                                                       |
+| Start recording: Now, On input, Input, On play | Now begins when the option is selected. On input begins "when an audio signal is received" (a pre-record buffer keeps early transients). Input pauses during silence and resumes on audio. On play starts when playback starts from the main transport.                | On play lines the take up with the song, so a resampled loop starts on the bar                                           |
+| Trigger level                                  | For On input and Input: left-click the peak meter and move the mouse up or down.                                                                                                                                                                                       | Ignoring silence before the sound                                                                                        |
+| Duration (Minutes, File size, Ever)            | Minutes 1 to 60, file size 50 MB to 1 GB, or Ever (until you run out of memory). The manual recommends keeping samples under 500 MB.                                                                                                                                   | Keeping a bounce short. A one-bar or four-bar loop is far below the limits                                               |
+| Append                                         | "Appends new recordings to existing data."                                                                                                                                                                                                                             | Building one long sample from several passes                                                                             |
+| Slave playback to host                         | Enabled by the Shift+E quick load. Its detail is on a separate manual page. The Edison menu-buttons page names a similar option Slave transport and says it "Slaves the Edison transport controls to the FL Studio transport panel", so check the label in your build. | Starting and stopping Edison with the song                                                                               |
+| Send to Playlist as audio clip (Shift+C)       | Tools, Sequencing. "Dumps the selection to the Playlist as an Audio Clip." With no selection, the whole sample is sent (Edison page).                                                                                                                                  | Getting the bounce back into the project                                                                                 |
+| Send to selected Channel                       | Tools, Sequencing. "Dumps the selection to the selected Channel."                                                                                                                                                                                                      | Loading the bounce into a sampler channel to play it on a keyboard                                                       |
+| Drag / copy sample / move selection            | Drag the selection onto a Sampler channel, Fruity Slicer, DirectWave or the Playlist. Right-click copies the selection to the clipboard.                                                                                                                               | The same, by hand                                                                                                        |
+| Reverse (Alt+Left)                             | "Reverses the entire wave or selection."                                                                                                                                                                                                                               | Reverse swells. See the [reverse and tape stop section](/concepts/glitch-ear-candy/#3-reverse-and-tape-stop)             |
+| Regions, Add region (Alt+M)                    | "Adds region start and end markers at the boundaries of the defined region."                                                                                                                                                                                           | Marking <Term id="slice">slices</Term> for a shuffle                                                                     |
+| Auto-slicing (Dull, Medium, Sharp)             | Slices the wave into regions. Medium is "More slices/regions." There is also Detect beats, which "Detects beats and slices according to regions assigning downbeat and regular beat markers."                                                                          | Cutting a bounced loop into slices, see the [slice section](/concepts/glitch-ear-candy/#4-slice-shuffle-and-micro-edits) |
+| Fade in (Ctrl+F) and Fade out (Alt+F)          | Each applies a logarithmic ramp to the selection.                                                                                                                                                                                                                      | Removing clicks at the cut points of a slice                                                                             |
+| Trim (Ctrl+Del)                                | "Deletes the region outside the selection."                                                                                                                                                                                                                            | Keeping exactly one bar                                                                                                  |
+| Time stretch / pitch shift (Alt+T)             | "Opens the Time Stretch / Pitch Shift Tool to independently manipulate pitch, time and formants."                                                                                                                                                                      | Pitch and time artefacts, applied to a bounce                                                                            |
+
+## The audio clip in the Playlist
+
+A bounce lands in the Playlist as an Audio Clip. The manual describes it as a special version of the Sampler channels that holds a sample on the Playlist, where it can be sliced and arranged. Audio Clips are available only in FL Studio Producer Edition and the Signature Bundle. The owner's edition is not stated in the project notes.
+
+| Audio clip control                      | Where it is                                                                  | What the manual says                                                                                    | Concept it serves                             |
+| --------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Clip Properties (per clip)              | Alt/Opt + double-click the clip                                              | Includes Gain, Pan, Pitch (semitones), Fine (cents), Mute and Reverse                                   | Reversing or re-pitching one copy of a bounce |
+| Channel Settings (shared by all copies) | Double-click the clip, or the Channel settings button in Clip Properties     | Audio Clips show only the SMP and MISC tabs                                                             | Settings that apply to every instance         |
+| Time stretching                         | Drag the left or right edge of the clip                                      | Stretches according to the time-stretching options in Channel Settings                                  | Fitting a bounce to the grid                  |
+| Chop                                    | The clip menu, Chop: Dull, Medium or Sharp                                   | Splits the clip into detected beats; slices snap to the nearest zero crossing, which helps avoid clicks | Cutting a bounce into slices without Edison   |
+| Reverse                                 | Clip Properties, or key 9 with the typing keyboard not set to piano keyboard | In a single selection it plays back only that instance reversed                                         | Reverse swells and risers                     |
+
+## Render and consolidate: things to watch
+
+- **Render Settings.** The Patterns menu commands render to a WAV audio clip. The manual says that if you send the clip back to the same mixer channel as the source pattern, turn off both Master and Insert FX, so effects are not applied twice. Normally clips are rendered with Master FX off and Insert FX on.
+- **Automation.** For pattern renders, automation values are set from the song start or selection and stay fixed for the pattern. To keep in-situ automation the manual points to Consolidate clips in the Playlist's Tools menu.
+- **Consolidate mutes the sources.** The source clips are muted, so the originals are still in the project. The command works on patterns and audio clips, not on a timeline selection.
+- **Edison's output format.** Edison converts processed audio to 32-bit float at the highest sample rate in the processed group; you can set the sample format afterward in Sample Properties (F2).
+
+## Starting points
+
+These are **concept-level suggestions from the lessons, not claims from the manual.**
+
+1. Set a loop of one or two bars on the Playlist around the Serum 2 part you want.
+2. Select its mixer track, press Shift+E, and play. With Record On play, Edison starts with the transport.
+3. Trim to the bar, fade the ends, then Send to Playlist as audio clip (Shift+C).
+4. Use the clip for the next step: chop it into slices, reverse a copy, put [Gross Beat](/tool-guides/gross-beat/) on its track for stutters and tape stops, or drop the file into a Serum 2 Granular oscillator as in the [granular section](/concepts/glitch-ear-candy/#6-granular-on-a-resampled-growl).
+
+## What is known and what is not
+
+| Fact                                                             | Status                                                                                                                    |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Edison, Gross Beat and the Playlist commands in FL Studio 26.1.3 | **Not checked.** The manual pages carry no version number. `verifiedInFL` stays `false`                                   |
+| How Edison records the output of the mixer track it sits on      | The Edison page says it records or plays audio "from that position" but gives no step-by-step for routing (not in manual) |
+| Record to disk, input monitoring, Stop on playback end, Auto-arm | Not in manual (not on the pages read)                                                                                     |
+| Whether Edison's record button arms automatically after Shift+E  | Not in manual beyond the Shift+E loop-recording setup                                                                     |
+| Which FL Studio edition the owner has                            | Unknown. The Edison page shows a Producer Edition badge; Audio Clips are Producer Edition and Signature Bundle            |
+
+## Still to do
+
+The owner tries each route in FL Studio 26.1.3, confirms the control names above, and only then sets `verifiedInFL: true`.

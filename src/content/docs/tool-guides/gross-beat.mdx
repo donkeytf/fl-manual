@@ -1,0 +1,112 @@
+---
+title: Gross Beat
+description: Maps the stutter, tape-stop and gating glitches of the ear candy lesson onto the time and volume envelopes of Gross Beat, using the Image-Line manual page as the only source. Not yet checked in FL Studio.
+type: tool-guide
+whyItMatters: Serum 2 can make glitches while it plays a note, but it cannot stutter, slow down or gate audio that is already playing on a mixer track, such as a bounced growl or a whole bus. Gross Beat can, by keeping a short buffer of that audio and replaying it from a drawn map. Its controls do not use the lesson's words, so this guide says which envelope shape gives a stutter, a tape stop or a gate, and where the manual is silent, so you can draw them on purpose.
+pluginName: Gross Beat
+pluginVersion: FL 26.1.3
+sources:
+  - title: Image-Line FL Studio online manual, Gross Beat
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Gross%20Beat.htm
+verifiedInFL: false
+concepts:
+  - glitch-ear-candy
+glossary:
+  - stutter
+  - tape-stop
+  - gate
+  - step-sequencer
+  - tempo-sync
+  - slice
+  - resampling
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[Wording taken from one manual page, not checked in FL Studio]
+Everything below comes from one source: the Image-Line manual page for Gross Beat (linked in the sources). It was read as text through a tool that summarises pages, so short quoted phrases are the manual's words as that tool returned them and the rest is paraphrased. The diagrams were not seen, and nothing here has been checked in FL Studio 26.1.3. The page shows no version number, so `pluginVersion` is the owner's FL Studio version. Gross Beat appears in the owner's installed plugin list. The page says "Gross Beat comes as a demo version in FL Studio and needs to be purchased separately" and that it is included with the Signature Bundle and up; the owner's edition and licence are not stated in the project notes. Where the page does not say something, this guide says "not in manual".
+:::
+
+## What this guide is for
+
+The [glitch and granular ear candy lesson](/concepts/glitch-ear-candy/) explains the ideas: the [stutter](/concepts/glitch-ear-candy/#2-stutter-and-retrigger), the [reverse and tape stop](/concepts/glitch-ear-candy/#3-reverse-and-tape-stop) and the gating pattern of the [16-step sequencer](/concepts/glitch-ear-candy/#8-sequencing-glitches-with-a-16-step-pattern). It does them inside Serum 2 first (its [clip sequencer, arpeggiator and LFO step drawing](/tool-guides/serum-2/#clip-sequencer-and-arpeggiator)). Gross Beat is for the case Serum 2 cannot cover: audio that is already playing, such as a bounce made with [Edison](/tool-guides/edison-resampling/). This guide points from each glitch to the Gross Beat control that does it, without re-explaining the idea.
+
+Gross Beat's manual page describes it as a "real-time, audio-stream playback, pitch, position and volume manipulation effect". It stores audio in a 2-bar rolling buffer and is controlled by 36 time and 36 volume mapping envelopes.
+
+## Where the manual's names differ from the lesson's
+
+- **There are no stutter, tape-stop or gate presets in the manual.** The page names none of them. They are shapes you draw (or presets you may find in the plugin, not in manual), so this guide gives the shape and marks it as a mapping from the manual's descriptions, not a quote.
+- **There is no Shape, Decay, Speed or Length control.** The Volume panel has ATT, REL, TNS and a mix knob; the Time panel has a mix knob and the scratching dial.
+- **The page does not describe a 12-pad trigger grid.** Slots are 36 time and 36 volume envelopes, picked live from MIDI notes, by automation or from a Fruity Keyboard Controller.
+- **The manual does not say how to place the plugin in the mixer.** Where it goes is not in manual; the Edison page says Edison goes into an effect slot of a mixer track, and Gross Beat is an effect, so the same placement is expected but not confirmed.
+- **The page gives two sets of MIDI note ranges.** The Main Options text says C1 and up control Volume and C4 and up control Time, while the Time and Volume sections give a different layout (Time slot 1 at C5, Volume slot 1 at C2). Check the real mapping in the plugin.
+
+## Time envelope: concept to control
+
+The Time envelope map says where in the buffered audio playback is reading, over a 4-beat-wide, 8-beat-high grid. The shape you draw decides what you hear.
+
+| Glitch (lesson)                                        | Time envelope shape, per the manual                                                                                                                                                                                        | Notes                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Normal playback                                        | "Horizontal mapping segments play forward at normal speed"                                                                                                                                                                 | The reference. The Hold envelope is also described for this                                                                                                                                                                                                                                 |
+| <Term id="stutter">Stutter</Term> (repeat a slice)     | A step that goes down is a jump backward: "Step the envelope down to jump backward or up to jump forward." Repeated down-steps replay the same stretch of audio again and again                                            | The grid snaps to note lengths (Snap: X for off, 1/16 down to 1/3), so steps can land on 1/16s. Curve types include Hold, Stairs, Smooth stairs and Pulse. That a repeated down-step is a stutter is this guide's mapping, not a quote                                                      |
+| <Term id="tape-stop">Tape stop</Term> (slow to a halt) | "Straight sloping mapping segments will change playback speed (pitch)." A slope that moves playback toward the manual's Pause (0%) case slows it down to a halt: "This will pause playback for the duration of the slope." | The manual describes the pause as a segment matching the Safety line. A tape stop is this guide's mapping from the speed and pause descriptions; the page does not name it or say exactly how to draw it, so check the shape by ear in the plugin. The tension handle adjusts the curvature |
+| Tape start / speed-up                                  | An upward slope plays faster (and higher)                                                                                                                                                                                  | The reverse of the above                                                                                                                                                                                                                                                                    |
+| Reverse                                                | "Slopes steeper than the guides will play fast reverse"; the Reverse guides mark the slope for normal-speed reverse                                                                                                        | Reverse swells and rewinds                                                                                                                                                                                                                                                                  |
+| Scratch                                                | "Use curved mappings (e.g. Single curve, Double curve, Half sine envelopes and adjust the tension handle)." Also the Time offset (scratching) dial                                                                         | The dial is dragged vertically on the Scratching clock                                                                                                                                                                                                                                      |
+
+The page also warns that the Safety line marks the safe area during the first bar, and crossing it can cause silence. If a Time shape goes quiet, look there first.
+
+## Volume envelope: concept to control
+
+The Volume map is a standard volume envelope: "the top of the mapping area is 100% (max) volume, the bottom is 0% (silence)."
+
+| Glitch (lesson)                                          | Volume envelope shape, per the manual                                                                                        | Notes                                                                                                                                                                   |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <Term id="gate">Gate</Term> (chop the sound into pulses) | Curve types Pulse and Stairs, or step editing: click and drag to add a point at each snap interval; Shift enables pulse mode | The manual lists "gating effects" as a use but names no gate preset. A <Term id="step-sequencer">step-sequencer</Term>-style on and off pattern is this guide's mapping |
+| Click-free gate edges                                    | ATT (attack smoothing, 0 to 500 ms) and REL (release smoothing, 0 to 1000 ms)                                                | Short values keep the gate tight, longer ones soften it                                                                                                                 |
+| Curve of the slope                                       | TNS (tension, -100% to 100%)                                                                                                 | Bends the volume slopes                                                                                                                                                 |
+| Level of the effect                                      | The Volume mix knob (0% to 100%)                                                                                             | There is also a Time mix knob. The page recommends using the Time mix "in preference to external host Wet/Dry mix controls to avoid phasing"                            |
+| Click reduction                                          | Main Options, Click reduction                                                                                                | The manual says it reduces clicks from volume discontinuities at jump points, which stutters make                                                                       |
+| Keeping attacks                                          | Main Options, Smoothing attack compensation                                                                                  | The manual says it moves the Time envelope forward so attack transients are not lost                                                                                    |
+
+## Editing and triggering the envelopes
+
+| Control                         | What it does, per the manual                                                                                                                                                            | Why the glitch needs it                                                                           |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Editing points                  | Right-click adds a point, left-click moves it. Shift locks vertical movement, Ctrl locks horizontal and Alt overrides snapping. Right-clicking the right-hand point sets the curve type | Drawing the stutter steps and gate pulses                                                         |
+| Snap                            | X (off), then 1/16 through 1/3                                                                                                                                                          | Landing steps on the beat grid so the glitch is in time (<Term id="tempo-sync">tempo sync</Term>) |
+| Time and Volume slots (36 each) | Store mapping presets. Slots can be renamed and moved. The Time slots are green and the Volume slots orange                                                                             | One slot per glitch (a stutter, a tape stop, a gate), picked as the track plays                   |
+| Link slots                      | "Links the slot to its numerical equivalent (Volume or Time)."                                                                                                                          | A tape stop that also fades, switched as one                                                      |
+| One-shot                        | "The slot will play once and then Gross Beat will jump back to Slot 1."                                                                                                                 | A single stutter fill that then returns to normal                                                 |
+| Key-held                        | "Holds the slot while the linked MIDI key is held."                                                                                                                                     | Playing a glitch live while a key is down                                                         |
+| Trig Sync                       | Off, or 1/4 beat to 4 beats: "Synchronization with the host beats/bars" for when the envelope starts after a slot change                                                                | Starting a stutter on the beat                                                                    |
+| Pos Sync                        | Off, or 1/4 beat to 4 beats: "This is where within the envelope the slot will start"                                                                                                    | Starting partway through a shape                                                                  |
+| HOLD button and Hold setting    | The page describes a hold delay that "Repeats the bar as long as the button is held and the song continues to play." The Hold setting (Off, Last, Next) changes how the button behaves  | A quick bar repeat for a roll                                                                     |
+| Trigger slots from MIDI notes   | A Main Options setting that maps incoming notes to the Time and Volume slots                                                                                                            | Playing a glitch pattern from a keyboard or the piano roll                                        |
+| Automating slot selection       | Three methods: a MIDI controller, an automation clip with its control points set to Hold, or a Fruity Keyboard Controller linked to the slots and played from the piano roll            | Sequencing a pattern of glitches, bar by bar                                                      |
+
+## Starting points
+
+These are **concept-level suggestions from the lesson, not claims from the manual.**
+
+1. Put the audio you want to glitch (a bounce from [Edison](/tool-guides/edison-resampling/), or a whole bus) on a mixer track and add Gross Beat to it.
+2. For a stutter, draw down-steps in a Time slot with Snap on 1/16 and play it with One-shot on, so it returns to normal after one bar.
+3. For a tape stop, draw a Time shape that slows playback toward the Pause case (see the table above, and check it by ear), and link a Volume slot with a short ATT and REL if you want it to fade.
+4. Set Trig Sync to a beat so slot changes land on the grid, then automate or play the slots across the bar.
+5. Level-match with the effect on and off, as in the lesson's [placement section](/concepts/glitch-ear-candy/#9-placing-ear-candy-in-a-mix).
+
+## What is known and what is not
+
+| Fact                                                      | Status                                                                                                              |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Controls in FL Studio 26.1.3                              | **Not checked.** The page carries no version number. `verifiedInFL` stays `false`                                   |
+| Stutter, tape-stop and gate presets                       | Not in manual. The shapes above are mapped from the manual's descriptions                                           |
+| A Shape, Decay, Speed or Length control, or a 12-pad grid | Not in manual                                                                                                       |
+| How to place Gross Beat in the mixer                      | Not in manual                                                                                                       |
+| Whether the demo limits affect what you can do            | The page says it is a demo in FL Studio and must be purchased separately; what the demo limits are is not in manual |
+| MIDI note ranges for the slots                            | The page is inconsistent (see above)                                                                                |
+| CPU use                                                   | The page says only that HQ resampling increases CPU load                                                            |
+
+## Still to do
+
+The owner opens Gross Beat in FL Studio 26.1.3, draws one stutter, one tape stop and one gate, notes any demo limits, and only then sets `verifiedInFL: true`.

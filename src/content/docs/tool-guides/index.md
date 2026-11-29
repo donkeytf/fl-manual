@@ -20,3 +20,5 @@ Guides that map the concept lessons onto one plugin's controls, with sources and
 - [FabFilter Pro-L 2](/tool-guides/pro-l-2/)
 - [Fruity Multiband Compressor](/tool-guides/fruity-multiband-compressor/)
 - [iZotope Ozone 11](/tool-guides/ozone-11/)
+- [Edison resampling](/tool-guides/edison-resampling/)
+- [Gross Beat](/tool-guides/gross-beat/)
