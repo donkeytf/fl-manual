@@ -16,7 +16,11 @@ import {
 import type { CombMode } from './bass-comb-core';
 import type { DistortionMode } from './bass-distortion-core';
 import { BASS_PRESETS, BASS_PRESET_IDS, bassPreset } from './bass-presets';
-import { renderBassChain } from './bass-render';
+import {
+  type BassEffectStageId,
+  measureStageTrimDb,
+  renderBassChain,
+} from './bass-render';
 import { SAFETY_CEILING_DB } from './limiter-core';
 import { midiToHz } from './synth-core';
 
@@ -175,6 +179,66 @@ describe('bass preset safety: offline render through the limiter', () => {
       expect(r.outputPeakDb).toBeLessThanOrEqual(SAFETY_CEILING_DB + EPS_DB);
     },
   );
+
+  // Matched bypass: a bypassed stage plays its input at the measured trim (up to ±24 dB). For
+  // every stage a preset switches on, measure the trim the graph would settle on (A1, 3 s), then
+  // render that stage bypassed with the trim at every note.
+  const EFFECTS: BassEffectStageId[] = [
+    'distortion',
+    'formant',
+    'comb',
+    'filter',
+  ];
+  const trimmed = BASS_PRESETS.flatMap((p) =>
+    EFFECTS.filter((id) => !p.chain.bypass[id]).map((id) => {
+      const trimDb = measureStageTrimDb(
+        {
+          sampleRate: FS,
+          chain: p.chain,
+          noteHz: midiToHz(33),
+          holdSeconds: 3,
+          tailSeconds: 0.5,
+        },
+        id,
+      );
+      return [`${p.id}, ${id} bypassed (matched)`, p.id, id, trimDb] as const;
+    }),
+  );
+  const trimRows: string[] = [];
+
+  it.each(trimmed)(
+    '%s: ≤ −1 dBFS, limiter GR ≤ 6 dB',
+    (name, presetId, id, trimDb) => {
+      expect(trimDb, `${name}: trim measured`).not.toBeNull();
+      const chain = bassPreset(presetId).chain;
+      for (const hz of NOTES) {
+        const r = renderBassChain({
+          sampleRate: FS,
+          chain: { ...chain, bypass: { ...chain.bypass, [id]: true } },
+          noteHz: hz,
+          holdSeconds: 2,
+          tailSeconds: 1,
+          bypassTrimsDb: { [id]: trimDb! },
+        });
+        expect(r.nonFiniteSamples).toBe(0);
+        expect(r.outputPeakDb).toBeLessThanOrEqual(SAFETY_CEILING_DB + EPS_DB);
+        expect(
+          -r.limiterGrDb,
+          `${name} @ ${hz.toFixed(1)} Hz: limiter GR`,
+        ).toBeLessThanOrEqual(MAX_LIMITER_GR_DB);
+        trimRows.push(
+          `${`${name} @ ${hz.toFixed(1)} Hz`.padEnd(50)} trim ${trimDb!.toFixed(1).padStart(6)} dB  pre-limiter ${r.preLimiterPeakDb.toFixed(1).padStart(6)} dBFS  limiter ${r.limiterGrDb.toFixed(1).padStart(5)} dB`,
+        );
+      }
+    },
+  );
+
+  it('logs the matched-bypass renders', () => {
+    console.log(
+      `bass presets, matched bypass (offline render):\n${trimRows.join('\n')}`,
+    );
+    expect(trimRows.length).toBe(trimmed.length * NOTES.length);
+  });
 
   it('logs every preset', () => {
     console.log(`bass presets (offline render):\n${rows.join('\n')}`);

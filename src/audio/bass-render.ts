@@ -6,7 +6,10 @@
  *   FmOperatorPair -> Distorter -> FormantFilter -> CombFilter -> low-pass -> level -> BrickwallLimiter
  *
  * - A bypassed stage is skipped (in the graph its dry path is a plain delay, which does not
- *   change the peak). The 20 ms bypass crossfades are not modelled (presets are static).
+ *   change the peak), times its matched-bypass trim when `bypassTrimsDb` gives one. The bypass
+ *   crossfades and trim glides are not modelled (presets are static).
+ * - `measureStageTrimDb` measures that trim the way the graph does: the stage's input and output
+ *   (stage on) through the rough K-weighting, in 2048-sample blocks, into stageMatchStep.
  * - Low-pass: the cookbook coefficients the native BiquadFilterNode uses (bassFilterCoefficients),
  *   transposed direct form II in float64.
  * - Engine: a sound source plays with the A/B on B and loudness matching off
@@ -22,6 +25,10 @@ import { CombFilter } from './bass-comb-core';
 import { Distorter } from './bass-distortion-core';
 import { FmOperatorPair } from './bass-fm-core';
 import { FormantFilter } from './bass-formant-core';
+import { processBiquad } from './bands-core';
+import { stageMatchReset, stageMatchStep } from './bass-match-core';
+import { kWeightCoefficients } from './k-weighting';
+import { meanSquare } from './loudness';
 import { dbToGain, gainToDb } from './db';
 import { BrickwallLimiter } from './limiter-core';
 
@@ -36,7 +43,13 @@ export interface BassRenderInput {
   holdSeconds: number;
   /** Rendered after the note off, s. */
   tailSeconds: number;
+  /** Matched-bypass trim (dB) applied to a bypassed stage's path, as the graph does. */
+  bypassTrimsDb?: Partial<Record<BassEffectStageId, number>>;
+  /** Records this stage's input and output (whether or not it is bypassed). */
+  capture?: BassEffectStageId;
 }
+
+export type BassEffectStageId = 'distortion' | 'formant' | 'comb' | 'filter';
 
 export interface BassRenderResult {
   /** Limiter output sample peak, dBFS. */
@@ -54,6 +67,8 @@ export interface BassRenderResult {
   heldRmsDb: number;
   /** The chain output (mono, before the limiter). */
   output: Float32Array;
+  /** Input and output of the `capture` stage (with the stage processing, even if bypassed). */
+  captured?: { input: Float32Array; output: Float32Array };
 }
 
 export function renderBassChain(input: BassRenderInput): BassRenderResult {
@@ -88,6 +103,12 @@ export function renderBassChain(input: BassRenderInput): BassRenderResult {
   let minGr = 0;
   let heldSq = 0;
   let nonFinite = 0;
+  const trim = (id: BassEffectStageId) =>
+    dbToGain(input.bypassTrimsDb?.[id] ?? 0);
+  const cap = input.capture;
+  const capIn = cap ? new Float32Array(n) : null;
+  const capOut = cap ? new Float32Array(n) : null;
+  const tmp = new Float32Array(BLOCK);
 
   fm.noteOn(input.noteHz);
   let off = false;
@@ -102,23 +123,37 @@ export function renderBassChain(input: BassRenderInput): BassRenderResult {
     fm.process([x], len);
     let cur = x;
     let other = y;
-    const stage = (run: (i: Float32Array, o: Float32Array) => void) => {
-      run(cur, other);
+    const stage = (
+      id: BassEffectStageId,
+      run: (i: Float32Array, o: Float32Array) => void,
+    ) => {
+      const bypassed = chain.bypass[id];
+      if (id === cap) {
+        capIn!.set(cur, o);
+        run(cur, bypassed ? tmp.subarray(0, len) : other);
+        capOut!.set(bypassed ? tmp.subarray(0, len) : other, o);
+      } else if (!bypassed) run(cur, other);
+      if (bypassed) {
+        const g = trim(id);
+        if (g !== 1) for (let i = 0; i < len; i++) cur[i] *= g;
+        return;
+      }
       [cur, other] = [other, cur];
     };
-    if (!chain.bypass.distortion)
-      stage((i, o2) => dist.process([i], [o2], len));
-    if (!chain.bypass.formant)
-      stage((i, o2) => formant.process([i], [o2], len));
-    if (!chain.bypass.comb) stage((i, o2) => comb.process([i], [o2], len));
-    for (let i = 0; i < len; i++) {
-      let v = cur[i];
-      if (!chain.bypass.filter) {
+    stage('distortion', (i, o2) => dist.process([i], [o2], len));
+    stage('formant', (i, o2) => formant.process([i], [o2], len));
+    stage('comb', (i, o2) => comb.process([i], [o2], len));
+    stage('filter', (i, o2) => {
+      for (let k = 0; k < len; k++) {
+        const v = i[k];
         const yv = lp.b0 * v + s1;
         s1 = lp.b1 * v - lp.a1 * yv + s2;
         s2 = lp.b2 * v - lp.a2 * yv;
-        v = yv;
+        o2[k] = yv;
       }
+    });
+    for (let i = 0; i < len; i++) {
+      let v = cur[i];
       v *= level;
       if (!Number.isFinite(v)) nonFinite++;
       out[o + i] = v;
@@ -142,5 +177,32 @@ export function renderBassChain(input: BassRenderInput): BassRenderResult {
     nonFiniteSamples: nonFinite,
     heldRmsDb: gainToDb(Math.sqrt(heldSq / Math.max(1, offAt))),
     output: out,
+    captured: capIn && capOut ? { input: capIn, output: capOut } : undefined,
   };
+}
+
+/**
+ * The matched-bypass trim (dB) the graph would settle on for `stage` with this preset and note:
+ * the stage's input and output, K-weighted, in 2048-sample blocks into stageMatchStep. null if
+ * the measurement never completes (too little non-silent material).
+ */
+export function measureStageTrimDb(
+  input: Omit<BassRenderInput, 'capture' | 'bypassTrimsDb'>,
+  stage: BassEffectStageId,
+): number | null {
+  const fs = input.sampleRate;
+  const r = renderBassChain({ ...input, capture: stage });
+  const k = kWeightCoefficients(fs);
+  const weigh = (x: Float32Array) =>
+    k.reduce<ArrayLike<number>>((y, c) => processBiquad(c, y), x);
+  const wi = weigh(r.captured!.input);
+  const wo = weigh(r.captured!.output);
+  const N = 2048;
+  let m = stageMatchReset();
+  for (let o = 0; o + N <= wi.length; o += N) {
+    const sl = (a: ArrayLike<number>) =>
+      Array.prototype.slice.call(a, o, o + N);
+    m = stageMatchStep(m, meanSquare(sl(wi)), meanSquare(sl(wo)), N / fs);
+  }
+  return m.phase === 'matched' ? m.gainDb : null;
 }

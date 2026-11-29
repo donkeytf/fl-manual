@@ -515,13 +515,21 @@ stage:  in -+-> worklet (or native biquad) -> wet -+-> out
   sine (the "sine" preset).
 - **Matched bypass (spec §5, on by default):** bypassing the formant stage can drop the level by about 15 dB, and
   "louder sounds better" would then decide the comparison. Each effect stage (distortion, formant, comb, low-pass)
-  taps its input and its processor output (AnalyserNodes before the wet/dry gains, so it measures in either state)
-  and integrates silence-gated mean squares every 50 ms with `stageMatchStep` (`bass-match-core.ts`, loudness.ts's
-  controller with drift correction off). After 2 s of gated material the trim `outDb − inDb` (clamped ±24 dB) is set
-  once and held, and the measurement stops: a static offset, not an AGC. While bypassed, the dry path plays at that
-  trim, so on and off sit at the same loudness.
+  taps its input and its processor output (before the wet/dry gains, so it measures in either state). Each tap is the
+  engine's rough K-weighting (38 Hz high-pass, +4 dB shelf at 1681 Hz, shared in `k-weighting.ts`) into an
+  AnalyserNode, so stage matching weighs loudness like the engine's A/B matcher. Every 50 ms it adds the silence-gated
+  mean squares to `stageMatchStep` (`bass-match-core.ts`, loudness.ts's controller with drift correction off). A tick
+  counts at most the 2048 samples it read (46 ms at 44.1 kHz), so throttled background-tab timers cannot reach the
+  threshold early. After 2 s of gated material the trim `outDb − inDb` (clamped ±24 dB) is set once and held, and the
+  measurement stops: a static offset, not an AGC. While bypassed, the dry path plays at that trim, so on and off sit
+  at the same loudness. A new trim on an audible (bypassed) path glides over 0.5 s, the engine matcher's glide; bypass
+  toggles and preset resets use the 20 ms crossfade.
   - `stage.setParams(...)` (and `chain.setParams`) re-measures 250 ms after the last change (`createRemeasureScheduler`),
     holding the trim meanwhile. `chain.applyPreset` resets every trim to 0 dB and measures afresh.
+  - Upstream changes: in the chain, a change to a stage's parameters or bypass, or any FM parameter, also changes
+    every later stage's input, so all later effect stages re-measure (debounced, trim held). Example: toggling the
+    distortion re-measures the formant, comb and low-pass trims. Stages built on their own with the factories do not
+    know their neighbours: call `stage.scheduleRemeasure()` yourself after an upstream change.
   - `stage.getMatchState()` / `chain.getMatchStates()` return `{ enabled, matched, measuring, trimDb }` per stage for
     a badge. `stage.setMatchedBypass(false)` / `chain.setMatchedBypass(false)`, or the `matchedBypass: false` option of
     the factories and `createBassChain`, switch it off (plain unity bypass). `stage.remeasure({ reset })` restarts it.
@@ -639,6 +647,12 @@ feedback and feed-forward combs at g = ±0.95, at 44.1 and 48 kHz) and stays cap
 maps NaN and ±∞ to silence, the render also counts non-finite samples before the limiter, and the test requires
 zero.
 
+Matched bypass is rendered too: for each stage a preset switches on, `measureStageTrimDb` measures the trim the
+graph would settle on (stage input and output, K-weighted, 2048-sample blocks into `stageMatchStep`, A1 held 3 s).
+That stage is then rendered bypassed at that trim, at every note. The trims run from −7.9 dB (talking growl, formant)
+to +7.8 dB (talking growl, distortion). Every render stays ≤ −1 dBFS with 0.0 dB of limiter gain reduction (the test
+allows 6 dB).
+
 ### Bass tests
 
 - `bass-oversample.test.ts`: Kaiser and I0 values, linear phase, unity DC gain. The 4× response is flat to 15 kHz and
@@ -667,4 +681,7 @@ zero.
   request; presets reset every trim.** Dispose then detach, and detach then dispose, do not throw (the mock throws on
   disconnecting a missing connection, as browsers do).
 - `bass-match-core.test.ts`: the static trim (held while measuring, set once, never follows later level changes),
-  the silence gate, re-measure versus reset, the ±24 dB clamp, and the badge info.
+  the silence gate, re-measure versus reset, the ±24 dB clamp, and the badge info. `bass-graph.test.ts` adds the
+  K-weighted taps, the 0.5 s trim glide, the per-tick time clamp (10 late ticks do not match), and upstream changes
+  (toggling distortion re-measures formant, comb and low-pass but not distortion; a comb change re-measures comb and
+  low-pass; an FM change re-measures every stage). `k-weighting.test.ts` checks the filters equal engine.ts's.

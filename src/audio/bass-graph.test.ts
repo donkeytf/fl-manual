@@ -311,15 +311,27 @@ function levelSetup() {
   return { ...base, ctx, asCtx: ctx as unknown as BaseAudioContext };
 }
 
+/** First LevelAnalyser reached from `from` through biquads only (the K-weighting). */
+function tapFrom(from: MockNode): LevelAnalyser {
+  let frontier = [from];
+  for (let depth = 0; depth < 4; depth++) {
+    const next: MockNode[] = [];
+    for (const n of frontier)
+      for (const o of n.outputs) {
+        if (o instanceof LevelAnalyser) return o;
+        if (o.kind === 'biquad') next.push(o);
+      }
+    frontier = next;
+  }
+  throw new Error('no tap');
+}
+
 /** The input tap (fed by the slot input) and output tap (fed by the processor) of a stage. */
 function taps(stage: { input: AudioNode }, processor: MockNode) {
-  const tin = (stage.input as unknown as MockNode).outputs.find(
-    (n) => n instanceof LevelAnalyser,
-  ) as LevelAnalyser;
-  const tout = processor.outputs.find(
-    (n) => n instanceof LevelAnalyser,
-  ) as LevelAnalyser;
-  return { tin, tout };
+  return {
+    tin: tapFrom(stage.input as unknown as MockNode),
+    tout: tapFrom(processor),
+  };
 }
 
 function dryGain(stage: { output: AudioNode }, ctx: MockAudioContext) {
@@ -415,6 +427,103 @@ describe('matched bypass (spec section 5)', () => {
     }
     chain.dispose();
     expect(vi.getTimerCount()).toBe(0); // dispose stops every measurement timer
+  });
+});
+
+describe('matched bypass: weighting, timing and upstream changes', () => {
+  it('each tap goes through the rough K-weighting (38 Hz high-pass, +4 dB shelf at 1681 Hz)', async () => {
+    const { asCtx, opts } = levelSetup();
+    const st = await createCombStage(asCtx, opts);
+    const first = (st.input as unknown as MockNode).outputs.find(
+      (n) => n.kind === 'biquad',
+    ) as MockBiquad;
+    expect([first.type, first.frequency.value, first.Q.value]).toEqual([
+      'highpass',
+      38,
+      0.5,
+    ]);
+    const shelf = first.outputs[0] as MockBiquad;
+    expect([shelf.type, shelf.frequency.value, shelf.gain.value]).toEqual([
+      'highshelf',
+      1681,
+      4,
+    ]);
+    st.dispose();
+  });
+
+  it('a new trim on the bypassed path glides over 0.5 s', async () => {
+    const { asCtx, opts, ctx, created } = levelSetup();
+    const st = await createFormantStage(asCtx, { ...opts, bypassed: true });
+    const { tin, tout } = taps(st, created[0]);
+    tin.level = 0.5;
+    tout.level = 0.25;
+    vi.advanceTimersByTime(3000);
+    const dry = dryGain(st, ctx).find((g) => !created[0].outputs.includes(g))!;
+    const ramp = dry.gain.events.filter((e) => e.type === 'linear').at(-1)!;
+    expect(ramp.time - ctx.currentTime).toBeCloseTo(0.5, 9);
+    expect(ramp.value).toBeCloseTo(0.5, 5);
+    st.dispose();
+  });
+
+  it('a throttled tick counts only the audio it read (no early match in a background tab)', async () => {
+    const { asCtx, opts, created } = levelSetup();
+    const st = await createCombStage(asCtx, opts);
+    const { tin, tout } = taps(st, created[0]);
+    tin.level = 0.5;
+    tout.level = 0.25;
+    // 10 late ticks: unclamped they would count 10 × 0.25 s (loudness.ts's cap) and match
+    for (let i = 0; i < 10; i++) {
+      vi.setSystemTime(Date.now() + 1000); // the timer fires late: 1 s per tick
+      vi.advanceTimersByTime(50);
+    }
+    expect(st.getMatchState().measuring).toBe(true);
+    st.dispose();
+  });
+
+  it('an upstream change re-measures every later stage (toggle distortion -> formant, comb, filter)', async () => {
+    const { asCtx, opts, created } = levelSetup();
+    const chain = await createBassChain(asCtx, opts);
+    const s = chain.stages;
+    const nodes = {
+      distortion: created[1],
+      formant: created[2],
+      comb: created[3],
+    };
+    for (const id of ['distortion', 'formant', 'comb'] as const) {
+      const { tin, tout } = taps(s[id], nodes[id]);
+      tin.level = 0.5;
+      tout.level = 0.25;
+    }
+    const f = taps(s.filter, s.filter.filter as unknown as MockNode);
+    f.tin.level = 0.5;
+    f.tout.level = 0.5;
+    vi.advanceTimersByTime(3000);
+    for (const id of ['distortion', 'formant', 'comb', 'filter'] as const)
+      expect(chain.getMatchStates()[id].matched).toBe(true);
+
+    chain.setBypass('distortion', false);
+    vi.advanceTimersByTime(300);
+    const m = chain.getMatchStates();
+    expect(m.distortion.measuring).toBe(false); // its own input did not change
+    expect(m.formant.measuring).toBe(true);
+    expect(m.comb.measuring).toBe(true);
+    expect(m.filter.measuring).toBe(true);
+    expect(m.formant.trimDb).toBeCloseTo(-6.02, 2); // held until the new estimate
+
+    vi.advanceTimersByTime(3000);
+    chain.setParams({ comb: { feedback: 0.5 } });
+    vi.advanceTimersByTime(300);
+    const m2 = chain.getMatchStates();
+    expect(m2.formant.measuring).toBe(false);
+    expect(m2.comb.measuring).toBe(true); // its own debounced re-measure
+    expect(m2.filter.measuring).toBe(true);
+
+    vi.advanceTimersByTime(3000);
+    chain.setParams({ fm: { index: 5 } }); // the source: everything downstream
+    vi.advanceTimersByTime(300);
+    for (const id of ['distortion', 'formant', 'comb', 'filter'] as const)
+      expect(chain.getMatchStates()[id].measuring).toBe(true);
+    chain.dispose();
   });
 });
 

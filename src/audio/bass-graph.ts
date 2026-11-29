@@ -55,6 +55,7 @@ import {
   stageRemeasure,
 } from './bass-match-core';
 import { dbToGain } from './db';
+import { createKWeighting } from './k-weighting';
 import { meanSquare } from './loudness';
 import { createRemeasureScheduler } from './remeasure';
 import type { AudioEngine, AudioProcessor } from './engine';
@@ -134,6 +135,8 @@ export interface MatchedBypassControls {
   setMatchedBypass(on: boolean): void;
   /** Restarts the measurement. `reset: true` also drops the trim to 0 dB (presets). */
   remeasure(options?: { reset?: boolean }): void;
+  /** remeasure() 250 ms after the last call (knob drags, upstream changes). */
+  scheduleRemeasure(): void;
 }
 
 export interface WorkletStageHandle<P>
@@ -215,14 +218,19 @@ function slot(
   const output = ctx.createGain();
   const wet = ctx.createGain();
   const dry = ctx.createGain();
+  // taps: the engine's rough K-weighting, then an analyser (as the engine's A/B matcher does)
+  const kIn = createKWeighting(ctx);
+  const kOut = createKWeighting(ctx);
   const tapIn = ctx.createAnalyser();
   const tapOut = ctx.createAnalyser();
   tapIn.fftSize = TAP_SIZE;
   tapOut.fftSize = TAP_SIZE;
   input.connect(processor);
-  input.connect(tapIn);
+  input.connect(kIn.input);
+  kIn.output.connect(tapIn);
   processor.connect(wet);
-  processor.connect(tapOut);
+  processor.connect(kOut.input);
+  kOut.output.connect(tapOut);
   wet.connect(output);
   let delay: DelayNode | null = null;
   if (latencySeconds > 0) {
@@ -248,19 +256,23 @@ function slot(
   const dryTarget = () => (!state ? 0 : enabled ? dbToGain(m.gainDb) : 1);
   wet.gain.value = state ? 0 : 1;
   dry.gain.value = dryTarget();
-  const applyDry = () =>
-    rampTo(dry.gain, dryTarget(), ctx.currentTime, BASS_BYPASS_FADE_SECONDS);
+  const applyDry = (seconds = BASS_BYPASS_FADE_SECONDS) =>
+    rampTo(dry.gain, dryTarget(), ctx.currentTime, seconds);
+  // a tick never counts more audio than the analyser window it read (throttled background tabs)
+  const maxTickSec = TAP_SIZE / ctx.sampleRate;
   const stop = () => {
     if (timer !== null) clearInterval(timer);
     timer = null;
   };
   const tick = () => {
     const now = Date.now();
-    const dt = (now - last) / 1000;
+    const dt = Math.min((now - last) / 1000, maxTickSec);
     last = now;
     const before = m.gainDb;
     m = stageMatchStep(m, read(tapIn), read(tapOut), dt);
-    if (m.gainDb !== before && state) applyDry();
+    // a new trim on an audible (bypassed) path glides like the engine's matcher (0.5 s)
+    if (m.gainDb !== before && state)
+      applyDry(m.rampSec > 0 ? m.rampSec : BASS_BYPASS_FADE_SECONDS);
     if (m.phase === 'matched') stop(); // static: hold until the next re-measure
   };
   const start = () => {
@@ -309,6 +321,10 @@ function slot(
         dry,
         output,
         delay,
+        kIn.input,
+        kIn.output,
+        kOut.input,
+        kOut.output,
         tapIn,
         tapOut,
       ])
@@ -356,6 +372,7 @@ async function createWorkletStage<P>(
     getMatchState: s.getMatchState,
     setMatchedBypass: (on) => s.setMatchedBypass(on),
     remeasure: s.remeasure,
+    scheduleRemeasure: s.scheduleRemeasure,
     setParams: (params) => {
       post(node, {
         type: 'params',
@@ -439,6 +456,7 @@ export function createFilterStage(
     getMatchState: s.getMatchState,
     setMatchedBypass: (on) => s.setMatchedBypass(on),
     remeasure: s.remeasure,
+    scheduleRemeasure: s.scheduleRemeasure,
     setParams: (patch) => {
       p = sanitizeBassFilter({ ...p, ...patch });
       applyFilter(ctx, bq, p, true);
@@ -553,9 +571,17 @@ export async function createBassChain(
     if (full || patch.formant) formant.setParams(next.formant);
     if (full || patch.comb) comb.setParams(next.comb);
     if (full || patch.filter) filter.setParams(next.filter);
+    // earliest stage whose sound changes: every matched stage after it has a new input
+    const first = BASS_STAGE_ORDER.findIndex(
+      (id) => patch[id] !== undefined || next.bypass[id] !== p.bypass[id],
+    );
     for (const id of BASS_STAGE_ORDER)
       if (id !== 'fm' && stages[id].bypassed !== next.bypass[id])
         stages[id].setBypass(next.bypass[id]);
+    if (!full && first >= 0)
+      for (const id of EFFECT_STAGES)
+        if (BASS_STAGE_ORDER.indexOf(id) > first)
+          stages[id].scheduleRemeasure();
     if (full || patch.levelDb !== undefined)
       smoothTo(level.gain, dbToGain(next.levelDb), ctx.currentTime);
     // a preset is a large change: drop every trim to 0 dB and measure afresh
