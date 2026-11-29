@@ -473,3 +473,168 @@ over 20 ms, because swapping `curve` on a running shaper can click.
   loop and its filters. The chain is wired in series for four orders. Every slot path is either wet (through the
   processor) or dry. Latency = sum of the stages, and `engine.setProcessor` delays dry by it. Bypass ramps. A reorder
   fades to 0, keeps the old wiring while waiting, rewires, then ramps to 1. Queued reorders. Invalid orders. Dispose.
+
+## Bass sound design
+
+DSP for the bass sound-design and glitch lessons (Phase 14): an FM / phase-modulation operator pair, distortion as a
+sound source, a formant (vowel) filter and a comb filter, chained with a final low-pass. Each block keeps its maths in
+a pure, unit-tested `bass-*-core.ts` file. `bass.worklet.ts` registers one AudioWorklet processor per block and only
+moves buffers and messages. `bass-graph.ts` builds the nodes. The test bench is at `/dev/bass`
+(`src/pages/dev/bass.astro`).
+
+```ts
+import {
+  BASS_PRESETS,
+  attachBassChainToEngine,
+  createBassChain,
+} from '../audio/bass';
+
+await engine.start(); // inside a user gesture
+const chain = await createBassChain(engine.context!, {
+  params: BASS_PRESETS[0].chain,
+});
+const detach = attachBassChainToEngine(engine, chain); // processor slot -> safety limiter
+chain.applyPreset(BASS_PRESETS[3].chain); // talking growl
+chain.noteOn(55); // A1; chain.noteOff() releases
+chain.setParams({ formant: { vowel: 2 } }); // knob drag: 10 ms glide in the worklet
+chain.setBypass('comb', false); // 20 ms wet/dry crossfade
+```
+
+### Chain (`bass-chain-core.ts`, `bass-graph.ts`)
+
+```text
+FM source -> [distortion] -> [formant] -> [comb] -> [low-pass] -> level -> output
+stage:  in -+-> worklet (or native biquad) -> wet -+-> out
+            +-> [delay = stage latency] -> dry ----+
+```
+
+- **Order** is fixed (`BASS_STAGE_ORDER`). `createFmSource`, `createDistortionStage`, `createFormantStage`,
+  `createCombStage` and `createFilterStage` also work on their own, so a lesson can build a shorter chain.
+- **Bypass:** effects crossfade wet and dry over 20 ms. The distortion's dry path is delayed by its latency, so the
+  chain latency does not depend on bypass. For the FM source, bypass sends index 0 and no feedback: the bare carrier
+  sine (the "sine" preset).
+- **Engine:** `attachBassChainToEngine` puts the chain in the processor slot, so it always plays through the safety
+  limiter and master volume. Like the synth, it sets the A/B to B and turns loudness matching off (the dry bus is
+  silent, so there is nothing to match). The slot input is a dead end. `detach()` restores both settings.
+- **Latency:** FM decimator (16 samples at 4×) + distortion round trip (32 samples) = 48 samples (1.1 ms at
+  44.1 kHz), reported as `latencySeconds`.
+- **Parameters** travel as port messages. Every core smooths its control values with a 10 ms one-pole, so knob drags
+  do not zipper. The FM pair applies changes at once while no note sounds. Mode switches (soft → fold) are instant.
+- **Low-pass:** a native lowpass `BiquadFilterNode`, Q from synth-core's `resonanceToQ` written to the node in dB.
+
+### Oversampling (`bass-oversample.ts`)
+
+The FM pair and the four distortion curves run at 4× the sample rate (`oversample: 1 | 2 | 4` per chain). The
+anti-alias filter is a Kaiser-windowed sinc, 32·factor + 1 taps, β = 8, −6 dB at 0.92 × the base Nyquist. At
+4×/44.1 kHz it is flat (±0.1 dB) to 15 kHz and more than 75 dB down above 24.1 kHz, so anything that would fold back
+below 20 kHz is cut by at least 75 dB. A little may fold into 20–22 kHz. The up and down filters are polyphase, and
+the round trip is exactly 32 base samples at 2× and 4×.
+
+Measured aliasing (largest off-harmonic component below 20 kHz, re the strongest harmonic):
+
+| Signal                                                | 1×     | 4×     |
+| ----------------------------------------------------- | ------ | ------ |
+| FM 110 Hz, ratio 1, index 12, full feedback           | −94 dB | −94 dB |
+| FM 440 Hz screech, ratio 3, index 12                  | −44 dB | −96 dB |
+| Hard clip, 1234 Hz sine, 18 dB drive                  | −41 dB | −68 dB |
+| Triangle fold, 110 Hz at −6 dBFS, 6 dB drive, 4 folds | −50 dB | −83 dB |
+| Triangle fold, same, 8 folds                          | −42 dB | −72 dB |
+
+Bass notes rarely alias with FM (Carson's bandwidth 2·(index + 1)·fm is 1.4 kHz at 55 Hz, index 12). Oversampling
+is what keeps bright, high patches and the folders clean. Limit: the triangle folder's corners have unlimited
+bandwidth, so a high note at extreme drive × folds (1234 Hz, gain 40) still aliases (−19 dB).
+
+### FM / phase modulation (`bass-fm-core.ts`)
+
+`m = sin(2π·φm + feedback·(m₁ + m₂)/2)`, `y = amp(t)·level·sin(2π·φc + index(t)·m)`, with φm at ratio × the
+carrier frequency.
+
+- Phase modulation, as in "FM" synths: with a sine modulator the lines sit at fc ± n·fm with amplitudes J_n(index).
+  `besselJ` and `fmSpectrum` predict them (negative frequencies fold with a sign flip), for plots.
+- Feedback (0..1) averages the modulator's last two outputs (the DX7 trick against oscillation at Nyquist) and bends
+  it from a sine towards a saw.
+- `index(t) = clamp(index + indexEnv.amount·env(t), 0, 12)`, with synth-core's ADSR. An amplitude ADSR gates the
+  note. A note from silence restarts both phases at 0.
+- Ranges: ratio 0.25–16, index 0–12, level −60..0 dB.
+
+### Distortion (`bass-distortion-core.ts`)
+
+`y = f(g·x + bias) − f(bias)` with `g = 10^(drive/20)`, times `1 + 2·folds` for the folders. Then a 5 Hz DC blocker
+and the output trim.
+
+| Mode           | f(u)                          | Notes                                                           |
+| -------------- | ----------------------------- | --------------------------------------------------------------- |
+| `soft`         | tanh(u)                       | odd harmonics                                                   |
+| `hard`         | clamp(u, −1, 1)               | odd harmonics                                                   |
+| `sineFold`     | sin(π/2·u)                    | ±1 at u = ±(1 + 2n): a full-scale input folds `folds` times     |
+| `triangleFold` | reflects u back into −1..1    | identity inside ±1                                              |
+| `crush`        | quantise clamp(u), 2^(1−bits) | mid-tread, 2^bits + 1 levels, sample-and-hold to `downsampleHz` |
+
+- With bias 0 every curve is odd, so only odd harmonics. Bias ≠ 0 adds even harmonics. The bias offset is
+  subtracted, so silence stays silent.
+- `crush` is not oversampled (its aliasing is the effect) but is delayed by the same 32 samples, so the stage latency
+  does not depend on the mode.
+
+### Formant filter (`bass-formant-core.ts`)
+
+Two or three parallel RBJ band-passes (constant 0 dB peak, Web Audio's "bandpass" formula), Q = F/bandwidth, summed
+with per-band gains, then wet/dry and output gain (the narrow bands remove energy, and the presets add it back).
+
+- **Vowels:** F1–F3 from Peterson & Barney (1952), "Control methods used in a study of the vowels", JASA 24(2),
+  175–184, Table II, adult male averages: a /ɑ/ 730/1090/2440, e /ɛ/ 530/1840/2480, i /i/ 270/2290/3010, o /ɔ/
+  570/840/2410, u /u/ 300/870/2240 Hz. Transcribed from the widely reproduced table and not re-checked against the
+  paper, so treat them as approximate. The bandwidths (80/90/120 Hz) and gains (0/−6/−12 dB) are design choices, not
+  from the paper.
+- **Morph:** position 0..4 walks a → e → i → o → u, interpolating frequency and bandwidth in log frequency and gain in
+  dB. `vowelB` plus `morph` 0..1 blend any two vowels directly. A raised-cosine LFO adds
+  `lfoDepth·(1 − cos 2πφ)/2` to the morph (one cycle = A → B → A). Coefficients are recomputed every 16 samples.
+
+### Comb filter (`bass-comb-core.ts`)
+
+- Feed-forward `y = (x + g·LP(x[n−D]))/(1 + |g|)`, feedback `w = (1 − |g|)·x + g·LP(w[n−D])`. D = fs/f0 (linear
+  interpolation for the fraction), clamped to 2 ≤ D ≤ fs/20 Hz. Peaks at k·f0 for g > 0, notches halfway (swapped for
+  g < 0).
+- `|g| ≤ 0.95`, so the loop always decays. Damping is a one-pole low-pass in the delayed path (unity at DC).
+- Normalised: the largest gain is exactly 1, so the comb never boosts (a 0.95 feedback comb would peak at +26 dB).
+  `combMagnitude` is the analytic response of the whole stage.
+
+### Presets and safety (`bass-presets.ts`, `bass-render.ts`)
+
+Presets: `sine`, `fm-growl`, `folded-growl`, `talking-growl` (formant u → a → u, LFO a quarter note at 140 bpm) and
+`comb-metallic`. `renderBassChain` runs the same cores in the same 128-sample blocks as the worklets, then the
+low-pass, the level and the real `BrickwallLimiter`. Each preset at E1, A1, E2 and A2 (2 s held, 1 s release), from
+`bass-safety.test.ts`:
+
+| Preset        | Pre-limiter peak (E1 / A1 / E2 / A2), dBFS | Limiter GR |
+| ------------- | ------------------------------------------ | ---------- |
+| sine          | −3.0 / −3.0 / −3.0 / −3.0                  | 0.0 dB     |
+| fm-growl      | −4.4 / −4.6 / −3.4 / −2.4                  | 0.0 dB     |
+| folded-growl  | −3.6 / −3.6 / −3.6 / −3.2                  | 0.0 dB     |
+| talking-growl | −3.3 / −3.0 / −2.0 / −2.4                  | 0.0 dB     |
+| comb-metallic | −9.1 / −9.1 / −5.6 / −3.1                  | 0.0 dB     |
+
+Every output stays ≤ −1 dBFS, and the test fails if a preset needs more than 6 dB of limiter gain reduction. Every
+block at its most extreme settings is also rendered and stays capped at −1 dBFS.
+
+### Bass tests
+
+- `bass-oversample.test.ts`: Kaiser and I0 values, linear phase, unity DC gain. The 4× response is flat to 15 kHz and
+  below −75 dB above 24.1 kHz. The round trip is the input delayed by exactly 32 samples. Images and aliases are
+  rejected by more than 75 dB.
+- `bass-fm-core.test.ts`: Bessel values. **Index 0 is a pure carrier, sample for sample. Ratio 3 puts lines at
+  fc ± n·fm with amplitudes |J_n(index)| (within 1e-3) and nothing at multiples of fm.** Bypass, the index envelope,
+  feedback brightening, peak ≤ level, aliasing (table above), latency, note off, sanitising.
+- `bass-distortion-core.test.ts`: the transfer curves, and fold count = number of reflections of a full-scale ramp.
+  **No bias: odd-symmetric, 2nd/4th/6th/8th harmonics below −120 dB. Bias 0.3: 2nd harmonic above −40 dB. More folds
+  put more energy above the 5th harmonic. The quantiser step is 2^(1−bits), with 2^bits + 1 levels.**
+  Sample-and-hold, DC blocker, equal latency in every mode, aliasing.
+- `bass-formant-core.test.ts`: **each vowel's bank response peaks within 5 % of the table frequencies. Morphs
+  interpolate (halfway = geometric mean, monotonic, exact ends) and the peaks follow.** The LFO, wet/dry, stability
+  under a 20 Hz sweep.
+- `bass-comb-core.test.ts`: D = fs/f0. **Peaks at k·f0 within 1 % (integer and fractional delays), feed-forward
+  notches at (k + ½)·f0, and negative feedback swaps them. Peak gain is exactly 1. An impulse at the 0.95 feedback
+  clamp decays below 1e-6 within 10 s, and ±1 noise stays within ±1.** The impulse response matches `combMagnitude`.
+- `bass-worklet.test.ts`: the worklet imports the cores and has no maths of its own. The four processors register.
+  Each effect's output equals its core's. Note on/off and params messages.
+- `bass-graph.test.ts`: node options, wet/dry slots and the latency-matched dry delay, bypass ramps, chain order,
+  presets reach every stage, dispose, and the engine path through the safety limiter to the destination.

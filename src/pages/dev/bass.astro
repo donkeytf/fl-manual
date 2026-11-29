@@ -1,0 +1,347 @@
+---
+// Dev-only test bench for the bass sound-design DSP (src/audio/bass-*). Vanilla TS.
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Bass sound-design test bench</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 46rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.4;
+      }
+      fieldset {
+        margin: 0 0 1rem;
+        border: 1px solid #8885;
+        border-radius: 6px;
+      }
+      fieldset:disabled {
+        opacity: 0.5;
+      }
+      button {
+        font: inherit;
+        padding: 0.3rem 0.8rem;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        margin: 0.4rem 0;
+      }
+      .params {
+        display: grid;
+        grid-template-columns: 9rem 1fr 6rem;
+        gap: 0.3rem 0.75rem;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .params span,
+      .readout {
+        display: inline-block;
+        min-width: 6rem;
+        font-variant-numeric: tabular-nums;
+      }
+      #status {
+        min-height: 1.4em;
+        color: #b00;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Bass sound-design test bench</h1>
+    <p>
+      FM operator pair, then distortion, formant, comb and low-pass (each with a
+      bypass), into the engine's processor slot, then the safety limiter (−1
+      dBFS) and master volume. All DSP runs in <code>bass.worklet.ts</code> on the
+      unit-tested <code>bass-*-core.ts</code> files.
+    </p>
+    <p id="status" role="status"></p>
+    <div id="audio-error"></div>
+
+    <fieldset>
+      <legend>1. Start</legend>
+      <div class="row">
+        <button id="start" type="button">Start audio</button>
+        <label
+          >Master <input
+            id="master"
+            type="range"
+            min="-40"
+            max="0"
+            step="1"
+            value="-12"
+          /></label
+        >
+      </div>
+    </fieldset>
+
+    <fieldset id="play" disabled>
+      <legend>2. Presets and notes (hold a note)</legend>
+      <div class="row" id="presets"></div>
+      <div class="row" id="notes"></div>
+      <div class="row">
+        <span class="readout">post <span id="post">−∞</span> dBFS</span>
+        <span class="readout">limiter <span id="gr">0.0</span> dB</span>
+      </div>
+    </fieldset>
+
+    <fieldset id="controls" disabled>
+      <legend>3. Blocks</legend>
+      <div class="row" id="bypass"></div>
+      <div class="params" id="sliders"></div>
+    </fieldset>
+
+    <script>
+      import { createAudioEngine } from '../../audio';
+      import {
+        BASS_PRESETS,
+        BASS_STAGE_ORDER,
+        type BassChain,
+        type BassChainPatch,
+        attachBassChainToEngine,
+        createBassChain,
+      } from '../../audio/bass';
+      import { midiToHz } from '../../audio/synth-core';
+      import { showAudioError } from '../../components/ui/audio-error-dom';
+
+      const $ = <T extends HTMLElement>(id: string) =>
+        document.getElementById(id) as T;
+      const engine = createAudioEngine();
+      let chain: BassChain | null = null;
+
+      interface Slider {
+        id: string;
+        label: string;
+        min: number;
+        max: number;
+        step: number;
+        get: (c: BassChain) => number;
+        patch: (v: number) => BassChainPatch;
+      }
+      const SLIDERS: Slider[] = [
+        {
+          id: 'ratio',
+          label: 'FM ratio',
+          min: 0.25,
+          max: 8,
+          step: 0.25,
+          get: (c) => c.params.fm.ratio,
+          patch: (v) => ({ fm: { ratio: v } }),
+        },
+        {
+          id: 'index',
+          label: 'FM index',
+          min: 0,
+          max: 12,
+          step: 0.1,
+          get: (c) => c.params.fm.index,
+          patch: (v) => ({ fm: { index: v } }),
+        },
+        {
+          id: 'feedback',
+          label: 'FM feedback',
+          min: 0,
+          max: 1,
+          step: 0.01,
+          get: (c) => c.params.fm.feedback,
+          patch: (v) => ({ fm: { feedback: v } }),
+        },
+        {
+          id: 'drive',
+          label: 'Drive (dB)',
+          min: 0,
+          max: 36,
+          step: 0.5,
+          get: (c) => c.params.distortion.driveDb,
+          patch: (v) => ({ distortion: { driveDb: v } }),
+        },
+        {
+          id: 'folds',
+          label: 'Folds',
+          min: 0,
+          max: 8,
+          step: 0.1,
+          get: (c) => c.params.distortion.folds,
+          patch: (v) => ({ distortion: { folds: v } }),
+        },
+        {
+          id: 'bias',
+          label: 'Bias',
+          min: -0.9,
+          max: 0.9,
+          step: 0.01,
+          get: (c) => c.params.distortion.bias,
+          patch: (v) => ({ distortion: { bias: v } }),
+        },
+        {
+          id: 'vowel',
+          label: 'Vowel (a..u)',
+          min: 0,
+          max: 4,
+          step: 0.01,
+          get: (c) => c.params.formant.vowel,
+          patch: (v) => ({ formant: { vowel: v } }),
+        },
+        {
+          id: 'lfo',
+          label: 'Vowel LFO (Hz)',
+          min: 0,
+          max: 8,
+          step: 0.01,
+          get: (c) => c.params.formant.lfoRateHz,
+          patch: (v) => ({ formant: { lfoRateHz: v } }),
+        },
+        {
+          id: 'combHz',
+          label: 'Comb f0 (Hz)',
+          min: 40,
+          max: 2000,
+          step: 1,
+          get: (c) => c.params.comb.frequencyHz,
+          patch: (v) => ({ comb: { frequencyHz: v } }),
+        },
+        {
+          id: 'combFb',
+          label: 'Comb feedback',
+          min: -0.95,
+          max: 0.95,
+          step: 0.01,
+          get: (c) => c.params.comb.feedback,
+          patch: (v) => ({ comb: { feedback: v } }),
+        },
+        {
+          id: 'cutoff',
+          label: 'Cutoff (Hz)',
+          min: 40,
+          max: 12000,
+          step: 10,
+          get: (c) => c.params.filter.cutoffHz,
+          patch: (v) => ({ filter: { cutoffHz: v } }),
+        },
+        {
+          id: 'level',
+          label: 'Level (dB)',
+          min: -40,
+          max: 0,
+          step: 0.5,
+          get: (c) => c.params.levelDb,
+          patch: (v) => ({ levelDb: v }),
+        },
+      ];
+
+      function status(msg: string) {
+        $('status').textContent = msg;
+      }
+
+      function syncControls() {
+        if (!chain) return;
+        for (const s of SLIDERS) {
+          const v = s.get(chain);
+          $<HTMLInputElement>(s.id).value = String(v);
+          $(`${s.id}-out`).textContent = v.toFixed(2);
+        }
+        for (const id of BASS_STAGE_ORDER)
+          $<HTMLInputElement>(`bypass-${id}`).checked = chain.params.bypass[id];
+      }
+
+      function build() {
+        for (const p of BASS_PRESETS) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = p.label;
+          b.title = p.description;
+          b.addEventListener('click', () => {
+            chain?.applyPreset(p.chain);
+            syncControls();
+          });
+          $('presets').append(b);
+        }
+        for (const [name, midi] of [
+          ['E1', 28],
+          ['A1', 33],
+          ['E2', 40],
+          ['A2', 45],
+        ] as const) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = name;
+          b.addEventListener('pointerdown', () =>
+            chain?.noteOn(midiToHz(midi)),
+          );
+          for (const ev of ['pointerup', 'pointerleave'])
+            b.addEventListener(ev, () => chain?.noteOff());
+          $('notes').append(b);
+        }
+        for (const id of BASS_STAGE_ORDER) {
+          const l = document.createElement('label');
+          const c = document.createElement('input');
+          c.type = 'checkbox';
+          c.id = `bypass-${id}`;
+          c.addEventListener('change', () => chain?.setBypass(id, c.checked));
+          l.append(c, ` bypass ${id}`);
+          $('bypass').append(l);
+        }
+        for (const s of SLIDERS) {
+          const l = document.createElement('label');
+          l.htmlFor = s.id;
+          l.textContent = s.label;
+          const i = document.createElement('input');
+          Object.assign(i, {
+            id: s.id,
+            type: 'range',
+            min: String(s.min),
+            max: String(s.max),
+            step: String(s.step),
+          });
+          const out = document.createElement('span');
+          out.id = `${s.id}-out`;
+          i.addEventListener('input', () => {
+            const v = Number(i.value);
+            out.textContent = v.toFixed(2);
+            chain?.setParams(s.patch(v));
+          });
+          $('sliders').append(l, i, out);
+        }
+      }
+      build();
+
+      $('start').addEventListener('click', async () => {
+        try {
+          await engine.start(); // first await in the gesture
+          engine.setMasterVolumeDb(Number($<HTMLInputElement>('master').value));
+          chain = await createBassChain(engine.context!, {
+            params: BASS_PRESETS[0].chain,
+          });
+          attachBassChainToEngine(engine, chain);
+          syncControls();
+          $<HTMLFieldSetElement>('play').disabled = false;
+          $<HTMLFieldSetElement>('controls').disabled = false;
+          $<HTMLButtonElement>('start').disabled = true;
+          status('');
+          setInterval(() => {
+            const post = engine.getLevels('post').peakDb;
+            $('post').textContent = post <= -100 ? '−∞' : post.toFixed(1);
+            $('gr').textContent = engine.limiterReductionDb.toFixed(1);
+          }, 100);
+        } catch (err) {
+          showAudioError(
+            $('audio-error'),
+            (err as Error).message,
+            'Audio could not start',
+          );
+        }
+      });
+      $('master').addEventListener('input', () => {
+        if (engine.context)
+          engine.setMasterVolumeDb(Number($<HTMLInputElement>('master').value));
+      });
+    </script>
+  </body>
+</html>

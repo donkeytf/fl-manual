@@ -46,8 +46,9 @@ describe('worklet modules stay free of the Preact/Vite HMR preamble', () => {
     .filter((f) => f.endsWith('.worklet.ts'))
     .map((f) => join(audioDir, f));
 
-  it('finds the three worklet entries', () => {
+  it('finds the four worklet entries', () => {
     expect(worklets.map((f) => relative(audioDir, f)).sort()).toEqual([
+      'bass.worklet.ts',
       'compressor.worklet.ts',
       'eq-dynamic.worklet.ts',
       'limiter.worklet.ts',
