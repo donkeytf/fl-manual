@@ -1,0 +1,183 @@
+---
+title: Which limiter when
+description: Your limiters, maximizers and clippers placed on a map of how they limit and where they sit (track, bus, master), a "which one when" guide, and where the choice matters.
+type: comparison
+whyItMatters: Every finished mix ends with something that stops the level at a ceiling, and you own about nine plugins that can do it. They differ in a few things that do change your export (true-peak handling, oversampling, latency, how they behave when pushed). If you know those differences, you can pick one in seconds and stop comparing them by feel.
+category: Limiters, maximizers and clippers
+plugins:
+  - Fruity Limiter
+  - Maximus
+  - Soundgoodizer
+  - Emphasis
+  - Fruity Soft Clipper
+  - Pro-L 2
+  - Ozone 11 Maximizer
+  - Ozone 11 Vintage Limiter
+  - Bus PEAK
+glossary:
+  - limiter
+  - ceiling
+  - true-peak
+  - oversampling
+  - lookahead
+  - latency
+  - clipping
+  - saturation
+  - aliasing
+  - lufs
+  - peak
+  - dbfs
+  - loudness-matching
+  - pumping
+sources:
+  - title: FL Studio online manual, Fruity Limiter
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Limiter.htm
+  - title: FL Studio online manual, Maximus
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Maximus.htm
+  - title: FL Studio online manual, Maximus controls
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Maximus_Controls.htm
+  - title: FL Studio online manual, Soundgoodizer
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Soundgoodizer.htm
+  - title: FL Studio online manual, Emphasis
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Emphasis.htm
+  - title: FL Studio online manual, Fruity Soft Clipper
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Soft%20Clipper.htm
+  - title: FabFilter Pro-L 2 online help
+    url: https://www.fabfilter.com/help/pro-l
+  - title: FabFilter Pro-L 2 online help, Overview
+    url: https://www.fabfilter.com/help/pro-l/using/overview
+  - title: FabFilter Pro-L 2 online help, Advanced settings (limiting styles)
+    url: https://www.fabfilter.com/help/pro-l/using/advancedsettings
+  - title: iZotope Ozone 11 Help, Maximizer
+    url: https://docs.izotope.com/ozone11/en/maximizer/index.html
+  - title: iZotope Ozone 11 Help, Vintage Limiter
+    url: https://docs.izotope.com/ozone11/en/vintage-limiter/index.html
+  - title: Arturia, Bus PEAK
+    url: https://www.arturia.com/products/software-effects/bus-peak/overview
+---
+
+import Term from '../../../components/Term.astro';
+
+Every plugin on this page ends up doing one job: keep the level from going above a chosen <Term id="ceiling">ceiling</Term>. This page lays them out on a **map of limiter types**, says which one to reach for in common situations, and says where the choice makes an audible difference and where it mostly doesn't. For how a <Term id="limiter">limiter</Term> relates to a compressor (a very high ratio, a fast reaction and a ceiling), read the [compression lesson](/concepts/compression/). For the compressors, see [which compressor when](/comparisons/compressors/). This page doesn't re-explain the controls.
+
+:::caution[Owner verification pending]
+Every placement below rests on what the plugin's maker says on its own pages. None of it has been checked by ear in your copy of each plugin in FL Studio 26.1.3. The "which one when" table says which part of each row is a vendor statement and which part is our own suggestion. Treat the suggestions as starting points to audition, not verdicts.
+:::
+
+## What the sources cover
+
+| Maker      | Plugins                                                               | What was read                                                                                                                                                                            |
+| ---------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Image-Line | Fruity Limiter, Maximus, Soundgoodizer, Emphasis, Fruity Soft Clipper | The FL Studio online manual page for each plugin, plus the Maximus controls page. The manual pages are not versioned, so they may describe a different build than your FL Studio 26.1.3. |
+| FabFilter  | Pro-L 2                                                               | The online help: the main page, the Overview page and the Advanced settings page. The help is not versioned on the page.                                                                 |
+| iZotope    | Ozone 11 Maximizer, Ozone 11 Vintage Limiter                          | The Ozone 11 Help page for each module.                                                                                                                                                  |
+| Arturia    | Bus PEAK                                                              | The product overview page only. The PDF user manual was not read.                                                                                                                        |
+
+Plugin names come from your FL Studio plugin list, which may be out of date. A name only tells us the plugin exists. Everything else below comes from the pages above, read on 29 November 2026. Where a maker doesn't say something, this page says **not stated** or **unknown**.
+
+## Map of the category
+
+Limiters differ along two axes.
+
+**Axis 1: how it limits.** All of these stop peaks above a ceiling. What differs is the approach:
+
+- **Brickwall limiter with a transparency goal.** A lookahead limiter built to hold a ceiling with as little audible damage as possible: Pro-L 2, Ozone Maximizer, Emphasis.
+- **Vintage-modelled limiter.** A limiter whose maker says it models a particular piece of hardware: Ozone Vintage Limiter.
+- **Multiband or bundled "maximizer".** A tool that limits and compresses in several bands, or wraps a one-knob front end around one: Maximus and Soundgoodizer.
+- **Simple utility limiter.** A single-band limiter that sits next to a compressor and a gate in the same plugin: Fruity Limiter.
+- **Clipper or soft clipper.** A tool that rounds off or cuts peaks instead of reducing gain after a delayed look at them. Fruity Soft Clipper is one. Bus PEAK has a Clipper and a Limiter in the same plugin. Ozone's Maximizer has a Soft Clip option, and Pro-L 2 has a near-clipping Aggressive style. These blur the line, since a <Term id="clipping">clipper</Term> adds harmonics where a limiter turns the gain down.
+
+**Axis 2: where it sits.** A **track** limiter catches the <Term id="peak">peaks</Term> of one sound (a drum bus, a bass). A **master** limiter is the last plugin on the final stereo mix, where the ceiling, <Term id="true-peak">true-peak</Term> handling and loudness matter most. Few makers say "use this on a track", so the use axis below only records what each maker actually says, and says **not stated** otherwise.
+
+### Placement by type
+
+| Type                        | Your plugins on it       | Basis (what the maker says)                                                                                                                                                                                                                                                                                                                                                        |
+| --------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Brickwall, transparency** | Pro-L 2                  | FabFilter calls it "a professional true peak limiter" ([help](https://www.fabfilter.com/help/pro-l)) with eight styles: Transparent, Punchy, Dynamic, Allround, Aggressive, Modern, Bus and Safe ([styles](https://www.fabfilter.com/help/pro-l/using/advancedsettings)).                                                                                                          |
+| **Brickwall, transparency** | Ozone 11 Maximizer       | iZotope's loudness module. It uses IRC (Intelligent Release Control) in several modes, and "is not a multiband effect" ([help](https://docs.izotope.com/ozone11/en/maximizer/index.html)).                                                                                                                                                                                         |
+| **Brickwall, transparency** | Emphasis                 | "a multi-stage, single-band mastering limiter designed for sound and loudness enhancement" ([manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Emphasis.htm)).                                                                                                                                                                            |
+| **Vintage-modelled**        | Ozone 11 Vintage Limiter | "modeled after the Fairchild 670", with Analog, Tube and Modern modes ([help](https://docs.izotope.com/ozone11/en/vintage-limiter/index.html)). The Modern mode blends vintage thickness with IRC limiting, per the page.                                                                                                                                                          |
+| **Multiband or bundled**    | Maximus                  | "much more than a pristine quality Mastering Maximizer": it is also a compressor, limiter and noise gate, with limiter/compressors in three bands plus a master band ([manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Maximus.htm)).                                                                                                   |
+| **Multiband or bundled**    | Soundgoodizer            | A stereo "maximizer-enhancer" built on the Maximus engine. One big knob blends from 0% to 100%, and four switches (A, B, C, D) pick one of four presets ([manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Soundgoodizer.htm)).                                                                                                          |
+| **Simple utility limiter**  | Fruity Limiter           | A single-band compressor (with side-chain), limiter and gate in one plugin. The limiter has ceiling, attack, release and sustain controls, plus a saturation control ([manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Limiter.htm)).                                                                                          |
+| **Clipper or soft clipper** | Fruity Soft Clipper      | "a CPU-friendly soft limiter" ([manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Soft%20Clipper.htm)). The page says soft knee compression causes <Term id="saturation">saturation</Term> once the signal passes the threshold, and that Fruity Limiter is "probably best used if you need a more transparent clip protection". |
+| **Clipper plus limiter**    | Bus PEAK                 | "combines Tone Control, Clipper and Limiter features alongside comprehensive metering", with a "3-stage Limiter" and a True Peak Limiter module. The page names no hardware model ([Arturia](https://www.arturia.com/products/software-effects/bus-peak/overview)).                                                                                                                |
+
+### Placement by use (as the makers state it)
+
+| Use        | What the makers say                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Track**  | Pro-L 2's Bus style is described as suited to drum bus processing and individual tracks ([styles](https://www.fabfilter.com/help/pro-l/using/advancedsettings)). Maximus "excels equally well as a final-stage mastering plugin or as a per-track effect" ([manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Maximus.htm)). Fruity Soft Clipper: stated as a soft limiter, with no use named. For Fruity Limiter, Soundgoodizer, Emphasis, Ozone Maximizer and Vintage Limiter the sources say **not stated** for track use.                                    |
+| **Master** | Emphasis is a "mastering limiter". Maximus: "For the master band, a limiter (PEAK mode) is normally used" ([controls](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Maximus_Controls.htm)). Vintage Limiter "allows you to create a louder and fuller master". Ozone Maximizer lets you "boost the overall level of your mixes". Pro-L 2's Safe style has a different goal: "not loudness, but to be safe and distortion free at all times" ([help](https://www.fabfilter.com/help/pro-l)). Soundgoodizer and Bus PEAK: master use is **not stated** in those words. |
+
+## What each one says about the things that change your export
+
+These are the properties that decide how a limiter behaves on a finished track. "Not stated" means the page I read does not mention it. It does not mean the plugin lacks it.
+
+| Plugin                       | True peak                                                            | Oversampling                                                                                                                     | Lookahead and latency                                                                                                                           | Loudness metering                                                            |
+| ---------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **Pro-L 2**                  | Yes. With it on, the final true peak "won't exceed" the set maximum. | Up to 32x                                                                                                                        | Adjustable lookahead, attack and release. Latency: not stated.                                                                                  | Momentary, short term and integrated, following ITU-R BS.1770-4 and EBU R128 |
+| **Ozone 11 Maximizer**       | A True Peak option, which the page says adds a small CPU cost        | Not stated                                                                                                                       | IRC Low Latency is "the lowest latency and least CPU intensive IRC mode". IRC 3 and IRC 4 are described as high latency and very CPU-intensive. | Not stated                                                                   |
+| **Ozone 11 Vintage Limiter** | A True Peak option                                                   | Not stated                                                                                                                       | Not stated                                                                                                                                      | Not stated                                                                   |
+| **Emphasis**                 | Yes. "True-peak limiting in compliance with the EBU R 128 standard." | Off, 2x, 4x, 8x or 16x                                                                                                           | The page mentions a low-latency mode, disabled while Instant Recovery is on. Lookahead: not stated.                                             | Momentary, short-term and integrated LUFS                                    |
+| **Bus PEAK**                 | A True Peak Limiter module                                           | Not stated                                                                                                                       | Not stated. It has four engine quality modes: Tracking, Mixing, Mastering and Render.                                                           | Peak and loudness meters                                                     |
+| **Maximus**                  | Not stated                                                           | Applied to the internal processing, per the page. It uses more CPU, and the compressor stages then respond to inter-sample peaks | The page says it adds latency: the master attack time sets the look-ahead time for the master band.                                             | Not stated                                                                   |
+| **Fruity Limiter**           | Not stated                                                           | Not stated                                                                                                                       | The ATT (attack) control also sets a look-ahead delay for the limiter section, so it affects the latency.                                       | Not stated                                                                   |
+| **Fruity Soft Clipper**      | Not stated                                                           | Not stated                                                                                                                       | Not stated                                                                                                                                      | Not stated                                                                   |
+| **Soundgoodizer**            | Not stated                                                           | Not stated                                                                                                                       | Not stated                                                                                                                                      | Not stated                                                                   |
+
+These are the sources for the table: the Pro-L 2 [overview](https://www.fabfilter.com/help/pro-l/using/overview) and [help](https://www.fabfilter.com/help/pro-l), the Ozone [Maximizer](https://docs.izotope.com/ozone11/en/maximizer/index.html) and [Vintage Limiter](https://docs.izotope.com/ozone11/en/vintage-limiter/index.html) pages, the [Emphasis manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Emphasis.htm), the [Bus PEAK page](https://www.arturia.com/products/software-effects/bus-peak/overview), the Maximus [controls page](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Maximus_Controls.htm) and the [Fruity Limiter manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Limiter.htm). For what <Term id="true-peak">true peak</Term>, <Term id="oversampling">oversampling</Term> and <Term id="lookahead">lookahead</Term> mean, follow those links to the glossary.
+
+## Which one when
+
+Each row gives a suggestion and its reason. **Sourced** marks a claim from a maker's page. **Suggestion** marks our own judgement, which you should confirm by ear.
+
+| Situation                                                      | Reach for                                                                                                  | Why                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Set a safe ceiling on the final export with true-peak handling | Pro-L 2, Emphasis, Ozone Maximizer or Vintage Limiter (True Peak on), Bus PEAK                             | **Sourced.** Each of these pages names a true-peak option or module (see the table above). **Suggestion:** turn it on for the final export. The <Term id="true-peak">true peak</Term> glossary entry explains why a level can go above the highest sample value; that reason is generic, not something these pages say.                                                                                                                     |
+| Most transparent limiting                                      | Pro-L 2 in Transparent or Modern style; Emphasis in Versatile mode; Ozone Maximizer in IRC 3 with Balanced | **Sourced.** Transparent is designed "to stay true to the original sound and feel as much as possible", and Modern is the "new standard for all-purpose, transparent limiting" ([styles](https://www.fabfilter.com/help/pro-l/using/advancedsettings)). Emphasis's Versatile is "the best compromise between loudness and transparency". The Ozone page calls Balanced "generally transparent". These are makers' claims, not measurements. |
+| Loudest result, accepting some colour or distortion            | Pro-L 2 Aggressive; Emphasis Loud; Ozone Maximizer IRC 3 Clipping                                          | **Sourced.** Pro-L 2 Aggressive is described as "great for EDM/dance" and as a near-clipping style. Emphasis Loud is "designed for maximum loudness". Ozone's Clipping character is the most aggressive IRC 3 setting and "will slightly colorize your mix with distortion". See <Term id="loudness-matching">loudness matching</Term> before you judge.                                                                                    |
+| A limiter that adds glue or pumping on a drum bus              | Pro-L 2 Bus style                                                                                          | **Sourced.** FabFilter says of Bus: "Think glue, pump or squash!" ([styles](https://www.fabfilter.com/help/pro-l/using/advancedsettings)), and that it is "not meant to be transparent, rather the opposite" ([help](https://www.fabfilter.com/help/pro-l)).                                                                                                                                                                                |
+| A guaranteed no-distortion safety net                          | Pro-L 2 Safe style                                                                                         | **Sourced.** "No distortion ever, that's what this algorithm is designed to achieve." The page says its goal is safety, not loudness.                                                                                                                                                                                                                                                                                                       |
+| A vintage-flavoured limiter on the master                      | Ozone Vintage Limiter                                                                                      | **Sourced.** Modelled after the Fairchild 670; Analog mode has "a fast attack and variable release time", Tube is described as a more balanced limiter, and Modern blends vintage character with IRC limiting. Whether you can hear the difference from the other limiters is something only your ears can say.                                                                                                                             |
+| Limit per frequency band (for example, only the low end)       | Maximus                                                                                                    | **Sourced.** Three bands plus a master band, each with its own limiter or compressor. The Ozone Maximizer page says it is not multiband. **Suggestion:** try it on a bass-heavy master where the low end triggers the limiter and the rest doesn't need it.                                                                                                                                                                                 |
+| One quick fix with no settings                                 | Soundgoodizer                                                                                              | **Sourced.** One knob, four presets. **Suggestion:** it will mostly make things louder, so level-match when you test it.                                                                                                                                                                                                                                                                                                                    |
+| Trim brief peaks before the main limiter                       | Fruity Soft Clipper, Bus PEAK's Clipper, or Ozone Maximizer's Soft Clip                                    | **Sourced.** Fruity Soft Clipper has a threshold and a post gain. Bus PEAK lists a Clipper alongside its Limiter. Ozone's Soft Clip modes are Light, Moderate and Heavy, and at 100% the signal fully clips at 0 <Term id="dbfs">dBFS</Term>. **Suggestion:** a small amount of clipping first means the limiter turns the gain down less, but it adds harmonics, so check by ear.                                                          |
+| Limit one track and keep the CPU low while you write           | Fruity Limiter, or Fruity Soft Clipper; or Ozone Maximizer in IRC Low Latency                              | **Sourced.** Fruity Soft Clipper is called "CPU-friendly". Ozone says IRC Low Latency is the least CPU intensive IRC mode. **Suggestion:** swap in the heavier limiter for the final export.                                                                                                                                                                                                                                                |
+| Side-chained compression and limiting in one plugin            | Fruity Limiter                                                                                             | **Sourced.** The page calls it a single-band compressor "(with sidechain)", limiter and gate. See the [compressor guide](/comparisons/compressors/) for the side-chain options of the other dynamics plugins.                                                                                                                                                                                                                               |
+| Check how loud the result is while you limit                   | Emphasis or Pro-L 2                                                                                        | **Sourced.** Both describe loudness metering (Momentary, Short Term and Integrated). Your own plugin list also contains standalone loudness meters, which are not covered here. See <Term id="lufs">LUFS</Term>.                                                                                                                                                                                                                            |
+
+## Where the choice matters, and where it doesn't
+
+**It matters for:**
+
+- **True-peak handling on the export.** The pages for Pro-L 2, Emphasis, Ozone Maximizer, Ozone Vintage Limiter and Bus PEAK describe a true-peak option or module. For Fruity Limiter, Maximus, Fruity Soft Clipper and Soundgoodizer, the pages I read do not mention true-peak limiting. That is a real difference when the file leaves your computer.
+- **<Term id="latency">Latency</Term> and CPU.** Some of these cost latency or CPU in return for quality. Ozone says IRC 3 and IRC 4 are high latency and very CPU-intensive (IRC 3 may not run in real time above 48 kHz, per the page). Pro-L 2's help advises oversampling to reduce <Term id="aliasing">aliasing</Term> and inter-sample peaks. Maximus says oversampling takes more CPU. Fruity Limiter's attack setting changes its latency. In our judgement latency doesn't change the sound of an offline export, but it does affect how a limiter feels while you work.
+- **What it does when pushed.** Every limiter eventually trades distortion against pumping. The pages describe that trade in different words (Pro-L 2's Aggressive and Safe styles, Ozone IRC 3's Crisp, Balanced and Pumping, Emphasis's Loud and Versatile). Heavy settings can bring <Term id="pumping">pumping</Term>.. Picking one is a choice about what you would rather hear when it is overloaded.
+- **Limiter or clipper.** A limiter reduces gain. A clipper flattens the peak. Their artifacts sound different, and only you can say which you prefer on your material.
+- **Single band or multiband.** Maximus limits per band. The others in this list are single-band. If one band is the problem, a single-band limiter will turn down the whole sound with it.
+
+**It doesn't matter much for:**
+
+- **Light limiting.** Shaving 1 to 2 dB off a master can be done by any of these. This is **our judgement from the compression lesson**, not a vendor claim: at low gain reduction the ceiling and the amount you push matter more than the badge.
+- **Which "famous hardware" a plugin models.** The Fairchild 670 reference is the maker's marketing text. It tells you the family, not a measured result.
+- **Two transparent limiters once you level-match.** A limiter that is pushed harder sounds better to most people because it is louder. Compare them at the same <Term id="lufs">LUFS</Term>, with the same ceiling, before you decide. That is [loudness matching](/concepts/compression/).
+- **Soundgoodizer versus Maximus.** The Soundgoodizer page says it is based on the Maximus engine. What the four presets actually set is **not stated** on the page.
+
+## How to decide on your own material
+
+1. Put the candidate limiters in turn on the master of the same loop, and set the same ceiling.
+2. Push each one until it shows about the same gain reduction, then **level-match** their output, because louder always sounds better.
+3. Switch between them with the limiter bypassed in between, and describe each in plain words (clean, punchy, squashed, dull, crunchy) before you decide.
+4. If you can't hear a difference once the levels match, use the one that has the true-peak option and is quickest to set up.
+
+## What was not verified
+
+- **Arturia's PDF manual for Bus PEAK** was not read, only the overview page. Its oversampling, its true-peak detail and what the Tracking, Mixing, Mastering and Render modes change are **unknown**. The page also gives two different preset counts, so none is quoted.
+- **Ozone 11 Maximizer and Vintage Limiter:** oversampling and loudness metering are not described on the pages read. The Ozone help pages were not checked against your installed Ozone build. Old Ozone versions called Gain and Output Level "Threshold" and "Ceiling"; the page says so.
+- **Fruity Limiter, Fruity Soft Clipper, Soundgoodizer:** true-peak limiting is not mentioned on their pages. Whether they handle inter-sample peaks is **unknown**.
+- **Maximus:** a ceiling control for the master band, and whether the master limiter is a true-peak limiter, are not described on the pages read.
+- **Pro-L 2:** its latency figures and its dither settings are not covered on the pages read.
+- **Soundgoodizer's presets:** the page does not say what A, B, C and D set.
+- **Standalone loudness meters** in your plugin list (for example Youlean Loudness Meter 2 and the MiniMeters loudness view) were not read, so nothing is claimed about them.
+- **Your versions of Pro-L 2, Ozone 11 and Bus PEAK** are unknown. The plugin list gives names only, and the vendor pages describe the current product.

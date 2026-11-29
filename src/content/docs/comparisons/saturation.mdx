@@ -1,0 +1,230 @@
+---
+title: Which saturation when
+description: Your saturation, distortion and exciter plugins placed on a map of types (warm tube and tape, overdrive, hard and digital, exciter, multiband), a "which one when" guide, and where the choice matters.
+type: comparison
+whyItMatters: You own more than a dozen plugins that add harmonics, from a one-knob freebie to a six-band distortion rack. They are not interchangeable, but they are not all different either. If you know which family each belongs to and which controls decide the sound (drive, mix, oversampling, bands), you can reach for the right one first instead of auditioning them all.
+category: Saturation, distortion and excitement
+plugins:
+  - Fruity Fast Dist
+  - Fruity Blood Overdrive
+  - Fruity Squeeze
+  - Fruity WaveShaper
+  - Distructor
+  - Hardcore
+  - Ozone 11 Exciter
+  - Ozone 11 Vintage Tape
+  - Bus EXCITER-104
+  - Dist COLDFIRE
+  - Dist OPAMP-21
+  - Dist TUBE-CULTURE
+  - Tape MELLO-FI
+  - Decapitator
+  - Radiator
+  - Little Radiator
+  - Saturn 2
+glossary:
+  - saturation
+  - clipping
+  - waveshaper
+  - bit-reduction
+  - harmonic
+  - aliasing
+  - oversampling
+  - wet-dry-mix
+  - parallel-compression
+  - loudness-matching
+  - nyquist-frequency
+  - low-pass-filter
+  - high-pass-filter
+sources:
+  - title: FL Studio online manual, Fruity Fast Dist
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Fast%20Dist.htm
+  - title: FL Studio online manual, Fruity Blood Overdrive
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Blood%20Overdrive.htm
+  - title: FL Studio online manual, Fruity Squeeze
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Squeeze.htm
+  - title: FL Studio online manual, Fruity WaveShaper
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20WaveShaper.htm
+  - title: FL Studio online manual, Distructor
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Distructor.htm
+  - title: FL Studio online manual, Hardcore
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Hardcore.htm
+  - title: iZotope Ozone 11 Help, Exciter
+    url: https://docs.izotope.com/ozone11/en/exciter/index.html
+  - title: iZotope Ozone 11 Help, Vintage Tape
+    url: https://docs.izotope.com/ozone11/en/vintage-tape/index.html
+  - title: Arturia, Bus EXCITER-104
+    url: https://www.arturia.com/products/software-effects/bus-exciter-104/overview
+  - title: Arturia, Dist COLDFIRE
+    url: https://www.arturia.com/products/software-effects/dist-coldfire/overview
+  - title: Arturia, Dist OPAMP-21
+    url: https://www.arturia.com/products/software-effects/dist-opamp-21/overview
+  - title: Arturia, Dist TUBE-CULTURE
+    url: https://www.arturia.com/products/software-effects/dist-tube-culture/overview
+  - title: Arturia, Tape MELLO-FI
+    url: https://www.arturia.com/products/software-effects/tape-mello-fi/overview
+  - title: Soundtoys, Decapitator
+    url: https://www.soundtoys.com/product/decapitator/
+  - title: Soundtoys, Radiator
+    url: https://www.soundtoys.com/product/radiator/
+  - title: Soundtoys, Little Radiator
+    url: https://www.soundtoys.com/product/little-radiator/
+  - title: FabFilter Saturn 2 online help
+    url: https://www.fabfilter.com/help/saturn
+---
+
+import Term from '../../../components/Term.astro';
+
+<Term id="saturation">Saturation</Term>, distortion and "excitement" all add
+<Term id="harmonic">harmonics</Term> that weren't in the sound before. This page
+lays your plugins out on a **map of saturation types**, says which one to reach
+for in common situations, and says where the choice makes an audible difference
+and where it mostly doesn't. For how the same idea shows up in limiting, see
+[which limiter when](/comparisons/limiters/), which covers the clippers. For how
+a compressor changes level, read the [compression
+lesson](/concepts/compression/). For the filters that appear in many of these
+plugins, see the [EQ lesson](/concepts/eq/). For why harmonics and
+<Term id="aliasing">aliasing</Term> matter in digital audio generally, see the
+[synthesis lesson](/concepts/synthesis/).
+
+:::caution[Owner verification pending]
+Every placement below rests on what the plugin's maker says on its own pages. None of it has been checked by ear in your copy of each plugin in FL Studio 26.1.3. The "which one when" table says which part of each row is a vendor statement and which part is our own suggestion. Treat the suggestions as starting points to audition, not verdicts.
+:::
+
+## What the sources cover
+
+| Maker      | Plugins                                                                                           | What was read                                                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Image-Line | Fruity Fast Dist, Fruity Blood Overdrive, Fruity Squeeze, Fruity WaveShaper, Distructor, Hardcore | The FL Studio online manual page for each plugin. The manual pages are not versioned, so they may describe a different build than your FL Studio 26.1.3. |
+| iZotope    | Ozone 11 Exciter, Ozone 11 Vintage Tape                                                           | The Ozone 11 Help page for each module.                                                                                                                  |
+| Arturia    | Bus EXCITER-104, Dist COLDFIRE, Dist OPAMP-21, Dist TUBE-CULTURE, Tape MELLO-FI                   | The product overview page for each plugin. The PDF user manuals were not read, so modelling claims come from Arturia's marketing text.                   |
+| Soundtoys  | Decapitator, Radiator, Little Radiator                                                            | The product page for each plugin. The Decapitator page, as read, names no saturation models and lists few controls.                                      |
+| FabFilter  | Saturn 2                                                                                          | The online help main page.                                                                                                                               |
+
+Plugin names come from your FL Studio plugin list, which may be out of date. A name only tells us the plugin exists. Everything else below comes from the pages above, read on 29 November 2026. Where a maker doesn't say something, this page says **not stated** or **unknown**.
+
+## Map of the category
+
+Saturation plugins differ along two axes.
+
+**Axis 1: type.** What kind of shaping the plugin does to the signal:
+
+- **Warm saturation (tube, tape, transformer).** Gentle, analog-style rounding that adds mostly low-order harmonics. Decapitator, Dist TUBE-CULTURE, Radiator, Little Radiator, Ozone Vintage Tape, and some modes of Ozone's Exciter. Tape MELLO-FI is a tape-ageing effect with a distortion control, so it sits on the edge of this family and the lo-fi one.
+- **Overdrive and amp-style.** Guitar-pedal or amp-like distortion with filters before and after the clipping stage. Fruity Blood Overdrive, Dist OPAMP-21, Hardcore and the amp/cab section of Distructor.
+- **Hard and digital.** Waveshaping, bit reduction and clipping. Fruity Fast Dist, Fruity WaveShaper, Fruity Squeeze, and the Bit Crusher, Wavefolder and Waveshaper modes of Dist COLDFIRE. Related: a <Term id="clipping">clipper</Term> from [the limiter page](/comparisons/limiters/).
+- **Exciter.** A tool that adds harmonics mainly to the highs (and sometimes the lows) to give a sound more presence. Bus EXCITER-104 and Ozone's Exciter.
+- **Multiband or modular.** A rack of several distortion stages or bands in one plugin. Saturn 2, Ozone's Exciter (up to four bands), Dist COLDFIRE and Distructor.
+
+**Axis 2: use.** A **track** saturator colours one sound (a bass, a vocal, a drum loop). A **bus or master** one adds a little cohesion or tone to a group. Makers rarely say which, so the use axis below only records what each maker says, and says **not stated** otherwise.
+
+A note on honesty: the family tells you the shaping method, not the sound. A maker's phrase such as "warm" or "gritty" is marketing. What a plugin does to your own material is something only your ears can say.
+
+### Placement by type
+
+| Type                    | Your plugins on it     | Basis (what the maker says)                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Warm (tube/tape)**    | Decapitator            | "Subtle to extreme hardware-modeled saturation", with a Punish button that adds extra gain, a tone control and a mix knob ([Soundtoys](https://www.soundtoys.com/product/decapitator/)). Which hardware it models: **not stated** on the page read.                                                                                                                                          |
+| **Warm (tube/tape)**    | Dist TUBE-CULTURE      | "an enhanced software version of a modern distortion classic" built on virtual tubes. Drive, Bias, four tube configurations (Triode, Pentode 1, 2 and 3), a dry/wet control and an output EQ ([Arturia](https://www.arturia.com/products/software-effects/dist-tube-culture/overview)).                                                                                                      |
+| **Warm (tube/tape)**    | Radiator               | "a dual drive tube input channel and EQ, based on the classic Altec 1567A tube mixer from the 1960s" ([Soundtoys](https://www.soundtoys.com/product/radiator/)).                                                                                                                                                                                                                             |
+| **Warm (tube/tape)**    | Little Radiator        | "a simpler single-stage tube pre-amp model based on the Altec 1566A hardware", per the Radiator page; its own page ([Soundtoys](https://www.soundtoys.com/product/little-radiator/)) calls it "a little tube heat for your tracks" and lists a Bias switch and optional line noise.                                                                                                          |
+| **Warm (tube/tape)**    | Ozone 11 Vintage Tape  | "inspired by a well-maintained Studer A810 two-track tape deck". Controls: Speed, Input drive, Bias, Harmonics (even-order), Low Emphasis and High Emphasis ([Ozone help](https://docs.izotope.com/ozone11/en/vintage-tape/index.html)).                                                                                                                                                     |
+| **Warm / lo-fi**        | Tape MELLO-FI          | A tape emulator and lo-fi effect based on the vintage sound and behaviour of Mellotron V, with Noise, Flutter, Wow, Wear and Mechanics controls plus Distortion and Boost ([Arturia](https://www.arturia.com/products/software-effects/tape-mello-fi/overview)).                                                                                                                             |
+| **Overdrive**           | Fruity Blood Overdrive | Overdrive "using classic techniques that give compressed and soft sounds", said to work "particularly well with Guitar sounds", with a band-pass filter that lets it overdrive other audio ([manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Blood%20Overdrive.htm)).                                                                    |
+| **Overdrive**           | Dist OPAMP-21          | "inspired by a guitar pedal cult classic", with four preamp modes (Modern, Normal, Lead, Bass), Drive, Presence and High controls, and a dry/wet control ([Arturia](https://www.arturia.com/products/software-effects/dist-opamp-21/overview)).                                                                                                                                              |
+| **Overdrive**           | Hardcore               | "11 popular stomp-box effects, as used by famous guitar players", including a Distortion pedal and a Tubedrive pedal, with an 8-band EQ and cabinet simulations ([manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Hardcore.htm)).                                                                                                                 |
+| **Hard and digital**    | Fruity Fast Dist       | "a CPU-friendly distortion effect"; the manual suggests bass and kick drum sounds. Controls: Preamp, Threshold, an A/B choice of two distortion types, Mix and Post gain ([manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Fast%20Dist.htm)).                                                                                            |
+| **Hard and digital**    | Fruity WaveShaper      | "a wave distortion effect which maps input (horizontal axis) to output (vertical axis) values", with a bipolar mode, Pre, Mix, Post, Smoothing, Oversample, HQ and Center ([manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20WaveShaper.htm)). See <Term id="waveshaper">waveshaper</Term>.                                               |
+| **Hard and digital**    | Fruity Squeeze         | A bit-reducing, distortion and filtering plugin that the manual says is "particularly effective when applied to drum loops". Squarize reduces the bit depth; the Puncher section replaces samples with a fixed value ([manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Squeeze.htm)). See <Term id="bit-reduction">bit reduction</Term>. |
+| **Exciter**             | Bus EXCITER-104        | "Inspired by the legendary Type C2-104 Aphex Aural Exciter". Its Big Bass section shapes 20 Hz to 200 Hz, its Exciter section extends the high frequencies, and a Harmonics control sets texture and detail ([Arturia](https://www.arturia.com/products/software-effects/bus-exciter-104/overview)).                                                                                         |
+| **Exciter / multiband** | Ozone 11 Exciter       | "up to four bands of configurable saturation with numerous modes": Analog, Retro, Tape, Tube, Warm, Triode and Dual Triode. Each band has an Amount control, there is one Mix control, and an Oversampling option ([Ozone help](https://docs.izotope.com/ozone11/en/exciter/index.html)).                                                                                                    |
+| **Multiband / modular** | Saturn 2               | "many flavors of distortion and sound mangling" with "multi-band distortion processing (up to 6 bands)", per-band drive, mix, feedback, dynamics, tone and level, and modulation sources ([FabFilter](https://www.fabfilter.com/help/saturn)).                                                                                                                                               |
+| **Multiband / modular** | Dist COLDFIRE          | "a dual-engine distortion effect" with 11 algorithms (Tape, Tube, Transistor, Transformer, Rectifier, Germanium, Force, Bit Crusher, Bit Inverter, Wavefolder, Waveshaper) and five routing options including Band Split ([Arturia](https://www.arturia.com/products/software-effects/dist-coldfire/overview)).                                                                              |
+| **Multiband / modular** | Distructor             | "a modular plugin" with modules for distortion (including a Blood Overdrive-based one and a Crusher), filter, chorus and an amp/cab section based on convolution, plus a Mix control and a soft-clip option on the output ([manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Distructor.htm)).                                                     |
+
+### Placement by use (as the makers state it)
+
+| Use               | What the makers say                                                                                                                                                                                                                                                                                                                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Track**         | Fruity Fast Dist: bass and kick drum sounds. Fruity Squeeze: drum loops. Fruity Blood Overdrive: guitar, and other audio through its band-pass filter. Hardcore: guitar. Decapitator: called "the secret weapon of top mix engineers". Tape MELLO-FI and Dist OPAMP-21: pitched at "any sound", with no particular use named. Radiator and Little Radiator: a tube input channel or pre-amp. |
+| **Bus or master** | Fruity Blood Overdrive notes that running a mix through it causes upward compression and can flatten the EQ, which the manual says can help some mixes or masters. For the rest, the pages read say **not stated**.                                                                                                                                                                          |
+
+## What each one gives you to control the result
+
+Three things decide how usable a saturator is in practice: whether you can blend the dry sound back in, whether it oversamples to reduce aliasing, and whether you can shape the tone or the bands. "Not stated" means the page read does not mention it, not that the plugin lacks it.
+
+| Plugin                     | Dry/wet mix                         | Oversampling or anti-aliasing                                     | Tone or bands                                      |
+| -------------------------- | ----------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------- |
+| **Fruity Fast Dist**       | Yes (Mix)                           | Not stated                                                        | A/B choice of two distortion types                 |
+| **Fruity Blood Overdrive** | Not stated                          | Not stated                                                        | Pre Band, Color and Post Filter filters            |
+| **Fruity Squeeze**         | Yes (Mix)                           | Not stated                                                        | Low-pass filter, before or after the bit stage     |
+| **Fruity WaveShaper**      | Yes (Mix)                           | Yes (Oversample and HQ)                                           | A drawn input-to-output curve                      |
+| **Distructor**             | Yes (Mix)                           | Not stated                                                        | Several modules; filter and amp/cab sections       |
+| **Hardcore**               | Not stated (per-pedal intensity)    | Not stated                                                        | 8-band graphic EQ and cabinet simulations          |
+| **Ozone 11 Exciter**       | Yes (Mix)                           | Yes (Oversampling, "to reduce aliasing")                          | Up to four bands, each with its own Amount         |
+| **Ozone 11 Vintage Tape**  | Not listed in the controls read     | Not stated                                                        | Bias, Harmonics, Low and High Emphasis             |
+| **Bus EXCITER-104**        | Not stated                          | Not stated                                                        | Big Bass and Exciter sections; Output Equalizer    |
+| **Dist COLDFIRE**          | Not stated (routing balance slider) | Oversampling is listed                                            | Pre and post filters, band-split routing, dynamics |
+| **Dist OPAMP-21**          | Yes (Dry/Wet)                       | Two oversampling modes (quality or lower latency)                 | Pre-drive filters, 3-band output EQ                |
+| **Dist TUBE-CULTURE**      | Yes (Dry/wet)                       | Not stated                                                        | Presence and Air, output EQ                        |
+| **Tape MELLO-FI**          | Not stated                          | Not stated                                                        | 12 dB low-pass and high-pass filters               |
+| **Decapitator**            | Yes (a mix knob, per the page)      | Not stated                                                        | A tone control                                     |
+| **Radiator**               | Yes (a mix control, per the page)   | Not stated                                                        | Bass and treble knobs                              |
+| **Little Radiator**        | Not stated                          | Not stated                                                        | Bias switch, line noise                            |
+| **Saturn 2**               | Per-band mix                        | A "Superb" HQ mode that "reduces aliasing to an absolute minimum" | Up to 6 bands, with per-band tone                  |
+
+A <Term id="wet-dry-mix">dry/wet mix</Term> lets you blend a heavily distorted copy under the clean sound, which is the same idea as <Term id="parallel-compression">parallel compression</Term> (see the [compression lesson](/concepts/compression/)). The <Term id="low-pass-filter">low-pass</Term> and <Term id="high-pass-filter">high-pass</Term> filters in many of these plugins are the same filters as in the EQ lesson.
+
+## Which one when
+
+Each row gives a suggestion and its reason. **Sourced** marks a claim from a maker's page. **Suggestion** marks our own judgement, which you should confirm by ear.
+
+| Situation                                                  | Reach for                                                         | Why                                                                                                                                                                                                                                    |
+| ---------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Thicken a bass or kick quickly and cheaply                 | Fruity Fast Dist                                                  | **Sourced.** "CPU-friendly", and the manual suggests bass and kick drum sounds for a "gritty and punchier effect". **Suggestion:** use Mix to keep some clean low end.                                                                 |
+| Warm, tube-style colour on a track                         | Dist TUBE-CULTURE, Decapitator, or Little Radiator                | **Sourced.** Each maker describes tube or hardware-modelled saturation (see the table). **Suggestion:** use Dry/wet or Mix to find the amount, and level-match.                                                                        |
+| Tape-style saturation on a bus or the master               | Ozone Vintage Tape                                                | **Sourced.** Inspired by a Studer A810 tape deck, with an Input drive and a Harmonics control. **Suggestion:** a small amount on a bus.                                                                                                |
+| Tape-aged, wobbly, lo-fi sound                             | Tape MELLO-FI                                                     | **Sourced.** Noise, Flutter, Wow, Wear and a tempo-synced Tape Stop. It is a lo-fi effect, not a mastering tape saturator.                                                                                                             |
+| Give a dull sound more presence on the highs               | Bus EXCITER-104, or Ozone Exciter on the high band                | **Sourced.** The EXCITER-104 Exciter section "extends the high frequencies". Ozone's Exciter lets you pick a mode and process only the bands you enable.                                                                               |
+| Add harmonics to the low end only                          | Saturn 2, Ozone Exciter, or Dist COLDFIRE in Band Split           | **Sourced.** Saturn 2 has up to 6 bands, Ozone's Exciter up to 4, and COLDFIRE lists a Band Split routing. **Suggestion:** distorting only the highs of a bass keeps the low end clean.                                                |
+| Guitar-style overdrive on a synth or vocal                 | Fruity Blood Overdrive, or Dist OPAMP-21                          | **Sourced.** Blood Overdrive's band-pass filter lets it overdrive "non-guitar audio". OPAMP-21 models a guitar pedal and has Modern, Normal, Lead and Bass preamp modes.                                                               |
+| Gritty, crunchy drum loop                                  | Fruity Squeeze, Distructor, or Dist COLDFIRE                      | **Sourced.** Fruity Squeeze is "particularly effective when applied to drum loops". Distructor and COLDFIRE offer several distortion stages (Crusher; Bit Crusher, Wavefolder).                                                        |
+| Build your own distortion curve                            | Fruity WaveShaper                                                 | **Sourced.** You shape the curve that maps input level to output level, and it has Oversample and HQ settings.                                                                                                                         |
+| Bit-crushed, digital sound                                 | Fruity Squeeze, Dist COLDFIRE (Bit Crusher), Distructor (Crusher) | **Sourced.** Squeeze reduces the bit depth. At higher values, Distructor's Crusher reduces high-frequency fidelity and adds aliasing noises. See <Term id="bit-reduction">bit reduction</Term>.                                        |
+| A whole chain in one plugin (distortion, filter, amp, cab) | Distructor or Hardcore                                            | **Sourced.** Distructor has distortion, filter, chorus and amp/cab modules. Hardcore has ten stomp-box effects in five pedalboard slots, an EQ and a cabinet.                                                                          |
+| Lots of modulated, band-by-band sound design               | Saturn 2 or Dist COLDFIRE                                         | **Sourced.** Saturn 2 lists modulation sources (XLFOs, envelope followers and more). COLDFIRE lists six modulation slots with LFO, Function, Follower and Step Sequencer modes.                                                        |
+| Round off only the peaks                                   | Fruity Soft Clipper, or a limiter's clipper                       | **Sourced.** See [which limiter when](/comparisons/limiters/). A soft clipper is the gentlest of these.                                                                                                                                |
+| Hear what is saturation and what is just louder            | Any of the above, with level-matched A/B                          | **From the lesson.** Saturation raises the level as well as adding harmonics, so a louder version often sounds better. See <Term id="loudness-matching">loudness matching</Term> and the [compression lesson](/concepts/compression/). |
+
+## Where the choice matters, and where it doesn't
+
+**It matters for:**
+
+- **How much you can control.** Plugins with a dry/wet control (Fast Dist, WaveShaper, Squeeze, Exciter, OPAMP-21, TUBE-CULTURE) let you blend; the ones whose pages don't mention one (Blood Overdrive, Hardcore) make you set the amount with the drive alone.
+- **Aliasing.** Hard distortion creates harmonics above the <Term id="nyquist-frequency">Nyquist frequency</Term>, which fold back as <Term id="aliasing">aliasing</Term>. Only some of these pages mention a way to reduce it: <Term id="oversampling">oversampling</Term> in WaveShaper, Ozone's Exciter and OPAMP-21; a "Superb" HQ mode in Saturn 2; Distructor's Crusher is described as adding aliasing noises as it is turned up. For the others it is **unknown** what the plugin does about it.
+- **Whole sound or bands.** A single-band saturator colours everything at once. A multiband one (Saturn 2, Ozone Exciter, COLDFIRE) lets you leave the low end alone and distort only the highs.
+- **Level.** Saturation changes the level. Without <Term id="loudness-matching">level matching</Term> you will always prefer the louder setting.
+- **Clean-up versus character.** An exciter (EXCITER-104, Ozone Exciter) shapes mostly the highs. A tube or tape saturator colours the whole signal. A bit crusher or waveshaper changes it a lot. Pick the family for the job first.
+
+**It doesn't matter much for:**
+
+- **Small amounts.** At low drive, the difference between two warm saturators is smaller than the difference between settings. This is **our judgement**, not a vendor claim.
+- **Which hardware a plugin is named after.** "Altec 1567A", "Studer A810" and "Aphex Aural Exciter" are the makers' marketing text. They tell you the family, not a measured match.
+- **The badge once the level is matched.** Two tube-style saturators at the same level and the same amount can be close to each other. Only your own ears can settle that.
+- **Odd versus even harmonics, as a shopping criterion.** Ozone says its Warm mode "generates only even harmonics that decay quickly" and that Analog emulates "transistor type odd harmonics". That tells you what the mode aims for. It doesn't tell you which one you'll like.
+
+## How to decide on your own material
+
+1. Put the candidate saturators in turn on the same track and loop the same bar.
+2. Set the drive so each adds a similar amount of colour, then **level-match** using the output or post gain, because louder always sounds better.
+3. Use Mix (or the plugin's blend) to find the point where you notice the effect least and still miss it when it is bypassed. That's usually the right amount.
+4. If you can't hear a difference once the levels match, use the one that is quickest to set up.
+
+## What was not verified
+
+- **Arturia's PDF manuals** were not read, only the overview pages. Anything beyond them (full control lists, what each COLDFIRE algorithm does) is unknown.
+- **Decapitator:** the page read names no saturation models and lists only a few controls, so its styles are not described here.
+- **Hardcore** is a guitar-oriented stomp-box multi-effect. Only its distortion-related pedals are covered, not its other pedals.
+- **Fruity Blood Overdrive, Fruity Fast Dist and Fruity Squeeze:** oversampling and anti-aliasing are not mentioned on their pages.
+- **Distructor:** the page read does not describe its oversampling or dynamics, so nothing is claimed about them.
+- **Not covered:** CamelCrusher, Pre 1973, Pre TridA and Pre V76 are in your plugin list, but their pages were not read, so no claim is made about them. Fruity Soft Clipper is in the [limiter guide](/comparisons/limiters/). Fruity Limiter and Maximus have saturation controls, described on their Image-Line manual pages, and are left out of this page.
+- **Your versions of every plugin here** are unknown. The plugin list gives names only, and the vendor pages describe the current product.

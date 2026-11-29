@@ -1,0 +1,138 @@
+---
+title: Vital vs Serum 2
+description: Your two wavetable synths compared on the same concept axes (oscillators and wavetables, filters, modulation, effects, CPU, price and licence), with a "which one when" guide. Serum 2 facts come from the official User Guide; Vital facts come from a third-party community manual.
+type: comparison
+whyItMatters: Both synths are built from the same parts the synthesis lesson teaches, so most of what you learn in one carries over to the other. What differs is what each adds on top (extra oscillator types, a bigger effects section) and how well documented it is. Knowing that tells you which one to open for a given sound, and which of your skills transfer.
+category: Wavetable synthesizers
+plugins:
+  - Vital
+  - Serum
+glossary:
+  - oscillator
+  - wavetable
+  - unison
+  - cutoff-frequency
+  - resonance
+  - envelope
+  - lfo
+  - modulation
+  - polyphony
+  - oversampling
+  - aliasing
+sources:
+  - title: Serum 2 User Guide (PDF, owner-supplied copy; version 2.0.18, manual version 1.0.3, April 27, 2025)
+    url: https://www.xferrecords.com/
+  - title: Vital user manual (third-party community manual, owner-supplied PDF; not published by Vital Audio)
+    url: https://vital.audio/
+  - title: Xfer Records, Serum 2 product page (price, formats and requirements, read 29 November 2026)
+    url: https://xferrecords.com/products/serum-2
+  - title: Vital Audio home page (tiers and requirements; no price shown, read 29 November 2026)
+    url: https://vital.audio/
+  - title: Xfer Records support, Serum 2 sound design guidelines for optimizing CPU usage
+    url: https://support.xferrecords.com/article/51-serum2-sound-design-guidelines-for-optimizing-cpu-usage
+---
+
+import Term from '../../../components/Term.astro';
+
+You have two wavetable synths that look different but are built from the same blocks. This page puts them side by side on the same axes: oscillators and wavetables, filters, modulation, effects, CPU, and price and licence. It says which one to open for which job, and where the choice matters and where it doesn't. It doesn't re-teach either synth. For how the synth parts work, read the [synthesis lesson](/concepts/synthesis/). For where each control is in each plugin, use the tool guides: [Serum 2](/tool-guides/serum-2/) and [Vital](/tool-guides/vital/). For the effects both synths contain, the [compression lesson](/concepts/compression/), the [compressor comparison](/comparisons/compressors/) and the [EQ lesson](/concepts/eq/) explain the ideas.
+
+:::caution[Two very different sources]
+**Serum 2** facts come from Xfer Records' official User Guide (version 2.0.18), read from the owner's copy. **Vital** facts come from a **third-party community manual** by an author who says on its page 2 that he is not employed by or associated with Vital Audio, and that in places he theorized what the synth does. Vital Audio publishes no manual that we could find (see the [Vital guide](/tool-guides/vital/)). So a Vital row below is only as reliable as that manual. Nothing here has been checked in FL Studio 26.1.3 or against the plugin itself.
+:::
+
+## What the sources cover
+
+| Synth   | Source used                                                                       | How much to trust it                                                                                                                                                                                                 |
+| ------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Serum 2 | The official Serum 2 User Guide, version 2.0.18, manual version 1.0.3 (PDF pages) | The maker's own manual. Page numbers below are the guide's printed pages, which match the PDF pages. Your installed build is **unknown**: the Serum 2 guide says it is shown in the Xfer pane.                       |
+| Vital   | A community manual with no stated version (PDF pages)                             | A volunteer's manual. Its author says some of it is his own theory. Its contents list is one page off for early sections, so every "community manual p. N" below is the PDF page. Your Vital version is **unknown**. |
+| Both    | Vendor product pages, read on 29 November 2026                                    | Used only for price, licence, formats and requirements. The pages were read through a fetch tool that summarises the page, so quoted price text is the tool's report of the page, not a screenshot.                  |
+
+Your plugin list names the synths **Serum** and **Vital**, and also contains a plugin named **SerumFX**. You say your Serum is version 2. This page covers Serum 2 as the User Guide describes it. Whether SerumFX is related to Serum 2 is **unknown** and nothing is claimed about it. Your list also has other synths (for example Massive X, Harmor, Sytrus), which are outside this page.
+
+## Map of the category
+
+A wavetable synth is an <Term id="oscillator">oscillator</Term> that plays a <Term id="wavetable">wavetable</Term>, then a filter, then <Term id="envelope">envelopes</Term> and <Term id="lfo">LFOs</Term> that move things over time, then effects. Both of yours follow that chain. Where they part is **what the oscillators can be**, **how much the effects section does** and **how documented they are**. The axes below are the same ones the synthesis lesson and both tool guides use.
+
+| Axis                                                                                           | Lesson section                                                                                                                                               | Vital (community manual)                                                                                                                                                                                                                                              | Serum 2 (official User Guide)                                                                                                                                                                                                                                                                                                          |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Oscillators**                                                                                | [Section 1](/concepts/synthesis/#1-oscillators-and-waveforms-a-note-is-a-stack-of-harmonics)                                                                 | The voice section "comes equipped with 3 wavetable oscillators, 1 sampler, and 2 filters" (p. 5). The oscillators and the sampler run in parallel, and each oscillator can receive frequency or ring modulation from the others or from the sampler (p. 5).           | Three oscillators, OSC A, B and C, plus dedicated SUB and NOISE oscillators (p. 16-17). Each of A to C can be Wavetable, Multisample, Sample, Granular or Spectral (p. 17).                                                                                                                                                            |
+| **Wavetables**                                                                                 | [Section 4](/concepts/synthesis/#4-wavetables-moving-between-waveforms)                                                                                      | A wavetable slider moves between frames, and a Wavetable Editor opens from the oscillator (p. 7-8).                                                                                                                                                                   | The User Guide says its tables are multi-cycle, and describes a chapter on the Wavetable Editor, importing audio, multi-cycle and single-cycle waveforms, and importing an image as a wavetable (contents list, p. 10-11). It says the oscillator playback is built to avoid audible aliasing (p. 37), which is the maker's own claim. |
+| **<Term id="unison">Unison</Term>**                                                            | [Section 3](/concepts/synthesis/#3-unison-many-detuned-copies-make-one-wide-note)                                                                            | 1 to 16 unison voices per oscillator (p. 8).                                                                                                                                                                                                                          | Up to 16 voices (p. 45).                                                                                                                                                                                                                                                                                                               |
+| **Filters** (<Term id="cutoff-frequency">cutoff</Term>, <Term id="resonance">resonance</Term>) | [Section 5](/concepts/synthesis/#5-the-filter-cutoff-resonance-and-keytracking)                                                                              | Two filters. Types are listed under Analog, Dirty, Ladder, Digital, Diode, Formant, Comb and Phaser headings, per the [Vital guide](/tool-guides/vital/) (p. 14-15). Oscillators, the sampler or the other filter can be routed into a filter (p. 5, 13).             | Two filters, FILTER 1 and FILTER 2, each offering "a wide selection of filter types" (p. 16). Oscillators can be routed to either or both (p. 31). The types are listed in the [Serum 2 guide](/tool-guides/serum-2/) (Normal category: MG Low and Low types, and more).                                                               |
+| **Envelopes and LFOs**                                                                         | [Section 6](/concepts/synthesis/#6-envelopes-giving-each-note-a-shape-over-time), [section 7](/concepts/synthesis/#7-lfos-and-modulation-movement-on-repeat) | Envelopes and LFOs exist, with six envelope stages (delay, attack, hold, decay, sustain, release) (p. 17). How many of each there are: **not in the manual**.                                                                                                         | Four envelopes, ENV 1 to ENV 4 (p. 183), and "ten low frequency oscillators" (p. 188), of which LFO 1 to 6 are visible on a new patch.                                                                                                                                                                                                 |
+| **Other <Term id="modulation">modulation</Term>**                                              | [Section 7](/concepts/synthesis/#7-lfos-and-modulation-movement-on-repeat)                                                                                   | Random sources, four macros ("Vital comes equipped with 4 macros", p. 23) and a Matrix tab. A modulator "can be added to almost any parameter" (p. 16).                                                                                                               | A modulation matrix (p. 209) and macros (p. 206), with routings shown in the matrix. The User Guide's table of contents also lists an arpeggiator and MIDI clips (p. 16, 244).                                                                                                                                                         |
+| **Effects**                                                                                    | [Compression lesson](/concepts/compression/), [EQ lesson](/concepts/eq/)                                                                                     | An effects rack with 9 potential effects (p. 3): Chorus, Compressor, Delay, Distortion, EQ, Filter, Flanger, Phaser and Reverb (contents list, p. 27-37). The compressor is described as allowing "multi-band or single band downward or upward compression" (p. 28). | "13 different FX processors" (p. 152): Bode, Chorus, Compressor, Convolve, Delay, Distortion, Equalizer, Filter, Flanger, Hyper/Dimension, Phaser, Reverb and Utility (contents list, p. 7), plus three splitter modules. Three FX racks: MAIN, BUS 1 and BUS 2 (p. 153). The compressor is SINGLE or MULTIBAND (p. 163).              |
+| **Voices** (<Term id="polyphony">polyphony</Term>)                                             | [Section 8](/concepts/synthesis/#8-playground-everything-at-once)                                                                                            | A global Voices setting for the number of simultaneous MIDI notes, and a Note Priority option (p. 39-40).                                                                                                                                                             | A POLY field in the VOICING section, with a voice-steal priority menu (see the [Serum 2 guide](/tool-guides/serum-2/)).                                                                                                                                                                                                                |
+| **CPU**                                                                                        | Not a lesson topic                                                                                                                                           | "using many unison voices will increase CPU usage" (p. 8). No other CPU statement in the manual was found.                                                                                                                                                            | Unison raises CPU (p. 45). Granular synthesis "can be CPU intensive" compared with Wavetable, Sample or Multisample (p. 85). A quality (oversampling) setting: Draft is 1x, High is 2x, Ultra is 4x (p. 319). More under CPU below.                                                                                                    |
+| **Price and licence**                                                                          | Not a lesson topic                                                                                                                                           | The vendor page lists a subscription and three tiers (Basic, Plus, Pro). No price is shown on it. See price and licence below.                                                                                                                                        | A price is shown on the vendor page. See price and licence below.                                                                                                                                                                                                                                                                      |
+
+The wording of this table is a short map. For the control names and exact places, follow the tool guides, which cite every row.
+
+## Which one when
+
+Each row gives a suggestion and its reason. **Sourced** marks a fact from the manuals or vendor pages above. **Suggestion** marks our own judgement, which you should confirm by ear. Neither manual compares sounds, so none of this is a claim about which synth sounds better.
+
+| Situation                                                 | Reach for                                                   | Why                                                                                                                                                                                                                                                                |
+| --------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| You want granular, spectral or sampled oscillators        | Serum 2                                                     | **Sourced.** Serum 2's oscillators can be Wavetable, Multisample, Sample, Granular or Spectral. The Vital community manual describes three wavetable oscillators and one sampler.                                                                                  |
+| A classic wavetable lead, pad or bass with filter and LFO | Either                                                      | **Sourced.** Both have wavetable oscillators, two filters, envelopes, LFOs, macros and a modulation matrix. **Suggestion:** pick the one whose preset browser or layout you like; the concepts are the same.                                                       |
+| You want effects inside the synth, in several chains      | Serum 2                                                     | **Sourced.** Serum has 13 FX processors, splitter modules to apply them to part of the signal, and three FX racks (MAIN, BUS 1, BUS 2). Vital has a single rack of 9 potential effects, per the community manual.                                                  |
+| You want a convolution effect inside the synth            | Serum 2                                                     | **Sourced.** The Convolve module is in Serum 2's list. The Vital manual lists no convolution effect.                                                                                                                                                               |
+| You want a smaller instrument to learn from               | Vital                                                       | **Sourced, partly.** The community manual describes three oscillators, one sampler and two filters in one voice section, and nine effects. **Suggestion:** fewer parts means less to learn, but whether that makes it easier is a judgement call.                  |
+| You need documentation from the maker                     | Serum 2                                                     | **Sourced.** Serum 2 has an official User Guide. Vital Audio publishes none that we found, so the Vital guide leans on a volunteer's manual with stated uncertainty.                                                                                               |
+| You want many voices of unison without eating CPU         | Serum 2's Hyper/Dimension, or fewer unison voices in either | **Sourced.** The Serum 2 guide says to consider the HYPER effect as an alternative to high unison settings (p. 173), and that more than three to seven unison voices is often unnecessary (p. 348). The Vital manual only warns that many unison voices raise CPU. |
+| You are choosing based on cost                            | See price below                                             | **Sourced.** Serum 2's page shows a price; Vital's page, as read, shows none.                                                                                                                                                                                      |
+
+## CPU
+
+Neither source gives a measured CPU figure, so **which one is lighter on your computer is unknown**. What the sources do say:
+
+- **Unison costs CPU in both.** The Vital community manual says many unison voices raise CPU usage (p. 8). The Serum 2 guide says the same, and adds that a colour change on the UNISON field reminds you (p. 45). Xfer's support article gives the same advice: about three to seven unison voices per oscillator, and a chorus on an FX bus instead of stacking unisons ([article](https://support.xferrecords.com/article/51-serum2-sound-design-guidelines-for-optimizing-cpu-usage)).
+- **Serum 2 has a quality setting.** Draft is 1x <Term id="oversampling">oversampling</Term> (none), High is 2x and Ultra is 4x (p. 319). You can lock it so presets don't change it. The Vital community manual describes no such setting. Whether Vital oversamples internally is **not in the manual**.
+- **Serum 2's oscillator modes differ in cost.** Granular can be CPU intensive compared with Wavetable, Sample or Multisample (p. 85).
+- **Serum 2 describes its own wavetable playback** as built to avoid audible <Term id="aliasing">aliasing</Term>, which "requires more CPU", offset by SSE optimizations (p. 37). That is the maker's statement about its own product.
+- **Requirements.** Xfer's page lists Windows 10 or later and a 64-bit VST3, AU or AAX host; Vital's page lists Windows 10 or later, 64-bit only, and OpenGL 3 or higher. Neither page mentions AVX or a minimum CPU.
+
+## Price and licence
+
+Prices were read on **29 November 2026** and change. They only matter if you are recommending a synth to someone else or deciding about an upgrade, since you already own both.
+
+| Synth   | What the vendor page says                                                                                                                                                                                                                                                                              | Source                                                                              |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Serum 2 | A button reads "Buy Now $249.00 USD". The page says "Lifetime free updates actually means lifetime free updates." It says the demo is limited to 15 minutes and that Serum 2 is a free upgrade for Serum 1 owners. It lists VST3, AU and AAX 64 bit. It does not name a licence type.                  | [Xfer Records, Serum 2](https://xferrecords.com/products/serum-2), read 29 Nov 2026 |
+| Vital   | The page offers a subscription and three tiers named Basic, Plus and Pro. It lists each tier's number of presets and wavetables and says each tier includes the full synth. **No price is shown on the page read.** Whether a no-cost tier exists is **not stated** there. It names no plugin formats. | [Vital Audio home page](https://vital.audio/), read 29 Nov 2026                     |
+
+The Vital row paraphrases the page through a summarising fetch tool, so check the live page before you rely on the tier details.
+
+## Where the choice matters, and where it doesn't
+
+**It matters for:**
+
+- **What the oscillators can be.** Granular, spectral, multisample and sample oscillators are in the Serum 2 guide and not in the Vital community manual. If a sound needs one of those, the choice is made for you.
+- **How much you can do inside the synth.** Serum 2's FX section is larger (13 processors, splitters and three racks against 9 effects in one rack) and includes a convolution module. If you would otherwise reach for external effects, this is the difference to weigh.
+- **How you learn it.** Serum 2 has an official guide. Vital has a community manual whose author warns he is unsure in places. That affects how much you can trust the control locations in the Vital guide until you check them.
+- **Cost, if it ever matters.** Serum 2's page shows a price and Vital's does not.
+
+**It doesn't matter much for:**
+
+- **Basic wavetable sound design.** Oscillator, wavetable position, unison, filter, envelope, LFO and a macro are all in both, per the two guides. The synthesis lesson teaches those parts once. This is **our judgement from the two guides**, not a claim about sound.
+- **Which one "sounds better".** The sources contain no comparison of sound and no measurement. Judge by ear, with the same patch idea built in each and the output levels matched.
+- **Which has the bigger preset library.** The Serum 2 page states counts of 626 presets and 288 wavetables, and Vital's page lists 75, 250 and 400+ presets by tier. Numbers of presets don't tell you how good they are for your song.
+
+## How to decide on your own material
+
+1. Build the same simple patch in each: one wavetable oscillator, a low-pass filter, an amp envelope and one LFO on the wavetable position. The two tool guides tell you where each control is.
+2. Match the output level, then compare them in the song's key and tempo with the rest of the mix playing.
+3. If you can't hear a difference, use whichever one has the interface you find quicker.
+4. Reach for Serum 2 when the sound needs an oscillator type or an effect only it lists. Otherwise use either.
+
+## What was not verified
+
+- **Your versions.** The exact Serum 2 build and the Vital version are unknown. The Serum 2 guide describes 2.0.18; the Vital manual states no version.
+- **The Vital community manual** was not checked against the plugin. Its counts (envelopes, LFOs) are **not in the manual**, and its author says parts are his own theory.
+- **How many effects each synth has in the version you run.** The Vital "9 potential effects" and Serum 2 "13 FX processors" are the manuals' own counts.
+- **CPU use.** No measurement was made. Which synth is lighter on your machine is **unknown**.
+- **Vital's price and licence.** The vendor page read shows no price and no statement about a free tier, so none is claimed here. The [Vital guide](/tool-guides/vital/) describes it as free; that statement was not confirmed on the page read for this comparison.
+- **Plugin formats for Vital.** Not stated on its page.
+- **SerumFX** and the other synths in your plugin list were not read.

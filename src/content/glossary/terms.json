@@ -717,6 +717,46 @@
     "lesson": "/concepts/multiband-compression/"
   },
   {
+    "id": "saturation",
+    "term": "Saturation",
+    "short": "Gentle, level-dependent distortion that rounds off the loudest parts of a signal and adds harmonics. Pushing a sound harder into it makes the effect stronger.",
+    "long": "The word comes from analog gear, where tubes, transformers and tape rounded off peaks as they ran out of headroom. In plugins it covers any mild distortion of that kind. The harder the input is driven, the more harmonics are added, and the more the peaks are flattened.",
+    "seeAlso": ["clipping", "harmonic", "waveshaper"]
+  },
+  {
+    "id": "clipping",
+    "term": "Clipping",
+    "short": "Cutting off the part of a signal that goes above a limit, so the top of each loud wave is flattened. Hard clipping cuts it flat at the limit; soft clipping rounds it off as it nears the limit.",
+    "long": "Clipping adds harmonics, which is why it sounds harsh when you overdo it. Used on purpose, a clipper shaves off brief peaks so that a limiter after it has less to do.",
+    "seeAlso": ["saturation", "limiter", "peak", "aliasing"]
+  },
+  {
+    "id": "waveshaper",
+    "term": "Waveshaper",
+    "short": "A distortion that maps each input level to an output level through a curve. A straight diagonal line leaves the sound alone; any bend in the line distorts it.",
+    "long": "Because the output only depends on the current input level, the curve fully describes the distortion. Gentle bends behave like saturation, and sharp ones like hard clipping.",
+    "seeAlso": ["saturation", "clipping", "transfer-curve"]
+  },
+  {
+    "id": "bit-reduction",
+    "term": "Bit reduction",
+    "short": "Lowering the number of bits used to store each sample, so the signal can take fewer different level values. The result is a gritty, noisy, blocky sound. Also called bit crushing.",
+    "seeAlso": ["saturation", "aliasing"]
+  },
+  {
+    "id": "ceiling",
+    "term": "Ceiling",
+    "short": "The maximum output level a limiter allows. Nothing leaves the limiter above it.",
+    "seeAlso": ["limiter", "true-peak", "dbfs"]
+  },
+  {
+    "id": "lufs",
+    "term": "LUFS",
+    "short": "Loudness Units relative to Full Scale: a measure of how loud audio sounds to a listener, averaged over time. Unlike a peak meter, it follows perceived loudness rather than the highest sample.",
+    "long": "Meters usually show it three ways: momentary (a short window), short-term (a few seconds) and integrated (the whole track).",
+    "seeAlso": ["peak", "rms", "loudness-matching"]
+  },
+  {
     "id": "algorithmic-reverb",
     "term": "Algorithmic reverb",
     "short": "A reverb built from delays, filters and feedback that imitate a space, instead of from a recording of a real one. You set it with controls such as size, decay and damping.",
