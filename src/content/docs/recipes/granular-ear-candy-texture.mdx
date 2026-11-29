@@ -1,0 +1,122 @@
+---
+title: Granular ear-candy texture
+description: Build a shimmering, glitchy background texture in Serum 2 by loading a bounced growl into the granular oscillator, setting scan, density, grain length and randomisation, and placing it quietly under a track. Every control is cited to the Serum 2 User Guide.
+type: sound-recipe
+whyItMatters: Granular synthesis is the main tool behind botanica-style ear candy, and it only works on a good source. Starting from a bounced growl means every grain carries a piece of its movement, so you get a texture that sounds related to your bass instead of generic noise, and Serum 2 can do all of it in one oscillator.
+concepts:
+  - glitch-ear-candy
+  - bass-sound-design
+plugins:
+  - Serum 2
+  - Edison
+sources:
+  - title: Serum 2 User Guide v2.0.18 (PDF, owner-supplied copy; manual version 1.0.3, April 27, 2025)
+    url: https://www.xferrecords.com/
+  - title: 'FL Studio online manual: Edison'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm
+  - title: 'FL Studio online manual: Edison menu buttons'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm
+verifiedInFL: false
+glossary:
+  - ear-candy
+  - botanica
+  - granular-synthesis
+  - grain
+  - growl
+  - lfo
+  - tempo-sync
+  - stereo-width
+  - high-pass-filter
+  - sample-rate-reduction
+  - resampling
+  - masking
+sidebar:
+  order: 5
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[Draft: not yet checked in FL Studio]
+Control names and page numbers come from the Serum 2 User Guide v2.0.18. Nothing here has been checked in Serum 2 inside FL Studio yet (`verifiedInFL: false`), and the FL Studio step comes from the Image-Line manual pages in the sources. **Starting values are rules of thumb** (several come from the lesson's demo presets, which are a teaching chain, not Serum 2), not manual values: tune them by ear. Where the guide is silent, the recipe says "not in manual".
+:::
+
+## Target sound
+
+A cloud of tiny fragments that shimmers behind the main parts: pitched-up chirps and smears of a bass you can still recognise, drifting and jumping in time with the track, quiet enough that you notice it more when it stops. It is the <Term id="ear-candy">ear candy</Term> of <Term id="botanica">botanica</Term>. The handbook owner describes botanica as "a genre that features a lot of very glitchy synths used as 'ear candy', background elements to add interest and texture. Creating these sounds is often complex, sometimes using granular synthesis on top of more dubstep-style sound design." That description is the owner's own; the lesson found no published definition of the genre.
+
+## Concepts used
+
+- What a <Term id="grain">grain</Term> is and how size, density, position, spray, pitch and window change the cloud: [Granular synthesis](/concepts/glitch-ear-candy/#5-granular-synthesis).
+- Why the source is a bounced growl: [Granular on a resampled growl](/concepts/glitch-ear-candy/#6-granular-on-a-resampled-growl), which builds on the [talking growl](/recipes/talking-growl/).
+- A crush for the last bit of grit: [Bit and sample-rate reduction](/concepts/glitch-ear-candy/#7-bit-and-sample-rate-reduction).
+- Rhythm for the fragments: [Stutter and retrigger](/concepts/glitch-ear-candy/#2-stutter-and-retrigger) and the [16-step pattern](/concepts/glitch-ear-candy/#8-sequencing-glitches-with-a-16-step-pattern).
+- Keeping it behind the track: [Placing ear candy in a mix](/concepts/glitch-ear-candy/#9-placing-ear-candy-in-a-mix).
+
+Tool guides: [Serum 2](/tool-guides/serum-2/), [Edison resampling](/tool-guides/edison-resampling/) (bouncing the source), and [Gross Beat](/tool-guides/gross-beat/) (an optional stutter on the finished texture).
+
+## Patch steps in Serum 2
+
+**The source.** Bounce one or two bars of the [talking growl](/recipes/talking-growl/) (or the [neuro bass](/recipes/neuro-bass/)) to a WAV first; see Resampling below. It has to be audio, not a wavetable.
+
+1. **Start clean.** Main menu > Initialization > Init Preset (Serum 2 User Guide v2.0.18, p. 324).
+2. **Switch OSC A to granular.** Click the OSC A header and choose **Granular** in the menu (Serum 2 User Guide v2.0.18, p. 85). The guide says granular mode can "create everything from shimmering, ethereal pads to glitchy, fragmented effects" (Serum 2 User Guide v2.0.18, p. 85).
+3. **Load the bounce.** Open the sample drop-down and choose **Load Sample** (or drag the WAV onto the waveform display and drop it on **Switch OSC type**, where "the audio is imported directly without creating a wavetable") (Serum 2 User Guide v2.0.18, p. 86, p. 294). In Sample mode the guide says a note name at the end of a file name sets the sample's root (Serum 2 User Guide v2.0.18, p. 68); whether Granular mode uses the same naming is not in manual.
+4. **Pick the region.** Hover over the waveform and drag the start and end markers around the part you want (Serum 2 User Guide v2.0.18, p. 87, p. 88; most of the operations menu is shared with Sample mode, p. 88). In the loop menu choose **Loop Grains**, which "sets the grain playback to respect loop markers" (Serum 2 User Guide v2.0.18, p. 89, p. 90).
+5. **SCAN (position over time).** The SCAN knob sets how fast the playhead moves through the sample: "a higher scan rate can be used to maintain rhythmic accuracy or to create fast-paced, glitch-like effects. A slower scan rate allows for dramatic time-stretching effects"; 0 stops the playhead and a negative value reverses it (Serum 2 User Guide v2.0.18, p. 99). Start slow and positive for a drifting cloud (rule of thumb); set 0 to freeze on one moment.
+6. **DENS (how many grains).** Right-click DENS and choose **Free** for grains per second, or **BPM Sync** to line the spawns up with the tempo (Serum 2 User Guide v2.0.18, p. 101). Start around 20 to 40 grains per second for a continuous cloud and under 8 for separate fragments (rule of thumb). The lesson's density rule: low density gives fragments, high density a cloud.
+7. **LENGTH (grain size).** Right-click LENGTH and choose **Free** to set milliseconds (Serum 2 User Guide v2.0.18, p. 101, p. 102). The guide says "Shorter grains can produce sharper, more rhythmic sounds, while longer grains create smoother, more sustained tones." (Serum 2 User Guide v2.0.18, p. 101). Start at about 60 ms (rule of thumb); 10 to 30 ms turns to a pitched buzz, and 100 ms and up still sounds like the source.
+8. **Window.** Click the window button for AMOUNT, SKEW and SHAPE; start with **Hann** (smooth fade in and out) or **Gaussian** (soft, rounded), and try **ExpDec** for percussive grains (Serum 2 User Guide v2.0.18, p. 91, p. 92, p. 93).
+9. **Randomise the grains.** In the lower row, **OFFSET** (per-grain randomisation of the offset, the closest control to the lesson's "spray"), **PITCH**, **RAND (LENGTH)**, **RAND (PAN)** and **RAND (LEVEL)** (Serum 2 User Guide v2.0.18, p. 102). Start with OFFSET and RAND (PAN) at about a quarter and PITCH low (rule of thumb). Right-click **DIR** and choose **Reverse Grains** for backwards grains (Serum 2 User Guide v2.0.18, p. 103).
+10. **Pitch up for sparkle.** OCT +1 or +2 on the oscillator (Serum 2 User Guide v2.0.18, p. 29).
+11. **Unison for more grains.** UNISON 2 to 4, then **SPAWN PATTERN** Even or Random so the unison grains do not all start together, and WIDTH for stereo spread (Serum 2 User Guide v2.0.18, p. 93, p. 94, p. 95). Unison multiplies the grains and the CPU cost.
+12. **Cap the CPU.** Right-click DENS and set **Max Grains**. The guide warns that "Granular synthesis can be CPU intensive" and that the voice count includes grains (Serum 2 User Guide v2.0.18, p. 85, p. 101, p. 216).
+13. **Level and pan.** The oscillator's PAN and LEVEL knobs (Serum 2 User Guide v2.0.18, p. 102). A wet/dry knob inside the granular oscillator is not in manual.
+
+## Modulation
+
+1. **Jumping position.** Set the loop menu to **Manual**: the playhead becomes a red X|Y dot, "the sample does not scan", and you can modulate the position instead (Serum 2 User Guide v2.0.18, p. 89). Drag **LFO 1** onto the X|Y dot, set TYPE to **S&H** and a synced RATE (1/16), so each step jumps to a new position (Serum 2 User Guide v2.0.18, p. 89, p. 191, p. 192, p. 194).
+2. **A Y-axis target.** Show the X|Y control, choose a Y axis parameter such as **Density** or **Grain Length**, and modulate it with **LFO 2** at a slower rate (Serum 2 User Guide v2.0.18, p. 96, p. 97, p. 98).
+3. **Stepped rhythm.** A third LFO on the oscillator's LEVEL, with steps drawn by Shift-clicking the graph at the grid size, chops the cloud into a rhythm (Serum 2 User Guide v2.0.18, p. 57, p. 102, p. 190, p. 192). Sync it and use MODE **RETRIG** so each note starts the same way (Serum 2 User Guide v2.0.18, p. 191).
+4. **A bloom per note.** ENV 2 onto DENS or LENGTH, with a short decay, so each note starts dense and settles (Serum 2 User Guide v2.0.18, p. 186, p. 187). With **Jump Start** off the density builds up from a single grain at note start, a softer start (Serum 2 User Guide v2.0.18, p. 101).
+5. **One macro for the hand.** MACRO 1 on DENS and LENGTH together (Serum 2 User Guide v2.0.18, p. 207, p. 208).
+6. **Chaos LFOs (optional).** The LFO TYPE menu lists Chaos: Lorenz and Chaos: Rossler (Serum 2 User Guide v2.0.18, p. 191). What they sound like on this destination is not in manual: try them on SCAN or OFFSET.
+
+## FX chain
+
+The rack runs top to bottom (Serum 2 User Guide v2.0.18, p. 155). Ear candy is a supporting part, so most of this chain is about placement.
+
+1. **DISTORTION (optional crush).** Choose the Downsample type: "With Downsample filter type, the DRIVE knob controls the sample rate reduction amount." (Serum 2 User Guide v2.0.18, p. 168). Keep MIX low. A control for the number of bits is not in manual.
+2. **DELAY.** BPM on, PING-PONG mode, a little FEEDBACK and a low MIX for fragments that bounce between the speakers (Serum 2 User Guide v2.0.18, p. 166).
+3. **REVERB.** LO CUT raised so the tail leaves the low end to the bass, HI CUT to soften it, a wide WIDTH (Serum 2 User Guide v2.0.18, p. 175).
+4. **UTILITY, the placement module.** HPF at about 400 to 500 Hz (the lesson's demo values, a rule of thumb), WIDTH wider than the main part, and LEVEL set so the texture sits under the track (the lesson's first preset puts it 14 dB under the synths; also a rule of thumb) (Serum 2 User Guide v2.0.18, p. 182). The units of WIDTH are not in manual. For width on the sides only, the SPLITTER M/S module processes the SIDE rack separately (Serum 2 User Guide v2.0.18, p. 180, p. 181).
+5. **Check it as the lesson does.** You should notice it more when it stops than while it plays, and it should still be there when you listen in mono ([Placing ear candy in a mix](/concepts/glitch-ear-candy/#9-placing-ear-candy-in-a-mix)).
+
+## Resampling
+
+**Getting the source out of Serum 2 and back in.** Bounce the growl as audio and load it as audio:
+
+- **Drag one note out of Serum 2.** Hover left of the Serum logo and drag the wave icon to an audio track: "You can quickly export the last played note or chord (in WAV format) to your DAW." (Serum 2 User Guide v2.0.18, p. 22, p. 23). Hold the note for as long as you want the source to be, since Serum plays it with its pitch, velocity and duration (Serum 2 User Guide v2.0.18, p. 23).
+- **Or record a pass with Edison**, which "loads into an effect slot (in any mixer track) and will then record or play audio from that position" ([Edison](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm)), then Send to Playlist as audio clip: "Dumps the selection to the Playlist as an Audio Clip." ([Edison menu buttons](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm)). Details are in the [Edison resampling guide](/tool-guides/edison-resampling/).
+
+**The caveat that matters.** Do not use Serum 2's **Resample to** for this. It captures the result "as a wavetable in the selected oscillator (or OSC A and OSC B)" (Serum 2 User Guide v2.0.18, p. 324), and the guide says wavetables "do not behave like samples in a sampler" and "pitch information is effectively removed" (Serum 2 User Guide v2.0.18, p. 291). A wavetable also holds up to 256 wave cycles (Serum 2 User Guide v2.0.18, p. 299). The growl's movement in time is exactly what the grains need, and it would be cut into single cycles. The granular menu's **Switch to Wavetable** has the same effect (Serum 2 User Guide v2.0.18, p. 103).
+
+**Bouncing the finished texture.** To use the cloud in your arrangement, record the Serum 2 track with Edison or drag one note out as above, so the scan, density and position movement is kept as it played.
+
+## Variations and mistakes
+
+**Variations**
+
+- **Frozen pad.** SCAN at 0 and LENGTH long, with a smooth window (Serum 2 User Guide v2.0.18, p. 91, p. 99, p. 101).
+- **Octave-up shimmer.** OCT +2 with a little PITCH randomisation (Serum 2 User Guide v2.0.18, p. 29, p. 102).
+- **Tiny-grain buzz.** LENGTH 10 to 30 ms with high density (rule of thumb).
+- **Sparse fragments.** Low DENS, long LENGTH and a high OFFSET (Serum 2 User Guide v2.0.18, p. 101, p. 102).
+- **Reversed cloud.** A negative SCAN or Reverse Grains on DIR (Serum 2 User Guide v2.0.18, p. 99, p. 103).
+- **A stutter on top.** Put [Gross Beat](/tool-guides/gross-beat/) on the texture's mixer track for a bar-end stutter, or build the fill in Serum 2 and FL Studio with the [glitch stutter fill](/recipes/glitch-stutter-fill/) recipe.
+
+**Mistakes**
+
+- **Too loud and full range.** Ear candy turned up becomes a second lead and masks the main parts. Turn it down, high-pass it and widen it.
+- **A grain on every step.** A texture that never rests stops being heard. Leave gaps; use a stepped LFO or a lower density.
+- **CPU spikes.** Unison, high density and long grains multiply the voices; cap them with Max Grains.
+- **A source with no movement.** The same settings on a flat saw and on a moving growl are two different sounds. Choose the source on purpose.
+- **Resample to for the source.** It destroys the pitch and the movement (see above).
