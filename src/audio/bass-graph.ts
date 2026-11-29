@@ -4,8 +4,15 @@
  * bass.worklet.ts; this file only creates nodes, wires them and posts parameter messages.
  *
  *   chain:  FM source -> [distortion] -> [formant] -> [comb] -> [low-pass] -> level -> output
- *   stage:  in -+-> worklet / biquad -> wet -+-> out        (bypass = 20 ms wet/dry crossfade)
- *               +-> [delay = stage latency] -> dry -+
+ *   stage:  in -+-> worklet / biquad -+-> wet -+-> out       (bypass = 20 ms wet/dry crossfade)
+ *               |                     +-> tap (output)
+ *               +-> [delay = stage latency] -> dry (matched trim) -+
+ *               +-> tap (input)
+ *
+ * Matched bypass (default on, spec §5): each effect stage measures the integrated, silence-gated
+ * loudness of its input and output (bass-match-core.ts) and, while bypassed, trims the dry path by
+ * the difference, so on and off sit at the same loudness. It is a static offset: measured once,
+ * held, re-measured 250 ms after the last parameter change (setParams) and reset by presets.
  *
  * The chain is a sound source: attachBassChainToEngine() plugs it into the engine's processor
  * slot, so it plays through the safety limiter and the master volume, with loudness matching
@@ -39,7 +46,17 @@ import {
 } from './bass-oversample';
 import type { FmParams } from './bass-fm-core';
 import type { FormantParams } from './bass-formant-core';
+import {
+  type StageMatchInfo,
+  type StageMatchState,
+  stageMatchInfo,
+  stageMatchReset,
+  stageMatchStep,
+  stageRemeasure,
+} from './bass-match-core';
 import { dbToGain } from './db';
+import { meanSquare } from './loudness';
+import { createRemeasureScheduler } from './remeasure';
 import type { AudioEngine, AudioProcessor } from './engine';
 import { clampCutoff, qToDb, resonanceToQ } from './synth-core';
 import { rampTo, safeDisconnect, smoothTo } from './vocal-graph-util';
@@ -109,16 +126,33 @@ export interface FmSourceHandle extends BassStageHandle {
   noteOff(): void;
 }
 
-export interface WorkletStageHandle<P> extends BassStageHandle {
+/** Loudness-matched bypass controls of an effect stage (not the FM source). */
+export interface MatchedBypassControls {
+  /** For a badge: enabled, matched, measuring, trimDb. */
+  getMatchState(): StageMatchInfo;
+  /** On (default): the bypassed path is trimmed to the stage's loudness. Off: plain bypass. */
+  setMatchedBypass(on: boolean): void;
+  /** Restarts the measurement. `reset: true` also drops the trim to 0 dB (presets). */
+  remeasure(options?: { reset?: boolean }): void;
+}
+
+export interface WorkletStageHandle<P>
+  extends BassStageHandle, MatchedBypassControls {
   readonly node: AudioWorkletNode;
+  /** Posts the change and schedules a debounced re-measure of the matched bypass. */
   setParams(patch: Partial<P>): void;
 }
 
-export interface FilterStageHandle extends BassStageHandle {
+export interface FilterStageHandle
+  extends BassStageHandle, MatchedBypassControls {
   readonly id: 'filter';
   readonly filter: BiquadFilterNode;
   setParams(patch: Partial<BassFilterParams>): void;
 }
+
+/** Interval of the matched-bypass measurement while it is integrating, ms. */
+export const STAGE_MATCH_INTERVAL_MS = 50;
+const TAP_SIZE = 2048;
 
 export interface FmSourceOptions extends WorkletFactoryOptions {
   params?: Partial<FmParams>;
@@ -166,21 +200,29 @@ export async function createFmSource(
   };
 }
 
-/** Wraps a processing node in a bypassable slot (wet/dry crossfade, latency-matched dry path). */
+/**
+ * Wraps a processing node in a bypassable slot: wet/dry crossfade, latency-matched dry path, and
+ * the matched-bypass trim on the dry path.
+ */
 function slot(
   ctx: BaseAudioContext,
   processor: AudioNode,
   latencySeconds: number,
   bypassed: boolean,
+  matchedBypass: boolean,
 ) {
   const input = ctx.createGain();
   const output = ctx.createGain();
   const wet = ctx.createGain();
   const dry = ctx.createGain();
-  wet.gain.value = bypassed ? 0 : 1;
-  dry.gain.value = bypassed ? 1 : 0;
+  const tapIn = ctx.createAnalyser();
+  const tapOut = ctx.createAnalyser();
+  tapIn.fftSize = TAP_SIZE;
+  tapOut.fftSize = TAP_SIZE;
   input.connect(processor);
+  input.connect(tapIn);
   processor.connect(wet);
+  processor.connect(tapOut);
   wet.connect(output);
   let delay: DelayNode | null = null;
   if (latencySeconds > 0) {
@@ -192,7 +234,51 @@ function slot(
     input.connect(dry);
   }
   dry.connect(output);
+
   let state = bypassed;
+  let enabled = matchedBypass;
+  let m: StageMatchState = stageMatchReset();
+  let timer: ReturnType<typeof setInterval> | null = null;
+  let last = 0;
+  const buf = new Float32Array(TAP_SIZE);
+  const read = (a: AnalyserNode) => {
+    a.getFloatTimeDomainData(buf);
+    return meanSquare(buf);
+  };
+  const dryTarget = () => (!state ? 0 : enabled ? dbToGain(m.gainDb) : 1);
+  wet.gain.value = state ? 0 : 1;
+  dry.gain.value = dryTarget();
+  const applyDry = () =>
+    rampTo(dry.gain, dryTarget(), ctx.currentTime, BASS_BYPASS_FADE_SECONDS);
+  const stop = () => {
+    if (timer !== null) clearInterval(timer);
+    timer = null;
+  };
+  const tick = () => {
+    const now = Date.now();
+    const dt = (now - last) / 1000;
+    last = now;
+    const before = m.gainDb;
+    m = stageMatchStep(m, read(tapIn), read(tapOut), dt);
+    if (m.gainDb !== before && state) applyDry();
+    if (m.phase === 'matched') stop(); // static: hold until the next re-measure
+  };
+  const start = () => {
+    if (!enabled || timer !== null) return;
+    last = Date.now();
+    timer = setInterval(tick, STAGE_MATCH_INTERVAL_MS);
+  };
+  const scheduler = createRemeasureScheduler(() => ({
+    remeasure: () => remeasure(),
+  }));
+  const remeasure = (o?: { reset?: boolean }) => {
+    scheduler.cancel();
+    m = o?.reset ? stageMatchReset() : stageRemeasure(m);
+    if (o?.reset && state) applyDry();
+    start();
+  };
+  start();
+
   return {
     input,
     output,
@@ -201,12 +287,31 @@ function slot(
     },
     setBypass(b: boolean) {
       state = b;
-      const now = ctx.currentTime;
-      rampTo(wet.gain, b ? 0 : 1, now, BASS_BYPASS_FADE_SECONDS);
-      rampTo(dry.gain, b ? 1 : 0, now, BASS_BYPASS_FADE_SECONDS);
+      rampTo(wet.gain, b ? 0 : 1, ctx.currentTime, BASS_BYPASS_FADE_SECONDS);
+      applyDry();
     },
+    getMatchState: () => stageMatchInfo(m, enabled),
+    setMatchedBypass(on: boolean) {
+      enabled = on;
+      if (on) start();
+      else stop();
+      applyDry();
+    },
+    remeasure,
+    scheduleRemeasure: () => scheduler.schedule(),
     dispose() {
-      for (const n of [input, processor, wet, dry, output, delay])
+      stop();
+      scheduler.cancel();
+      for (const n of [
+        input,
+        processor,
+        wet,
+        dry,
+        output,
+        delay,
+        tapIn,
+        tapOut,
+      ])
         if (n) safeDisconnect(n);
     },
   };
@@ -215,6 +320,8 @@ function slot(
 export interface EffectStageOptions<P> extends WorkletFactoryOptions {
   params?: Partial<P>;
   bypassed?: boolean;
+  /** Loudness-matched bypass. Default true. */
+  matchedBypass?: boolean;
 }
 
 async function createWorkletStage<P>(
@@ -229,7 +336,13 @@ async function createWorkletStage<P>(
     processorOptions: { params: o.params, oversample: o.oversample },
   });
   const latencySeconds = latencySamples / ctx.sampleRate;
-  const s = slot(ctx, node, latencySeconds, o.bypassed ?? false);
+  const s = slot(
+    ctx,
+    node,
+    latencySeconds,
+    o.bypassed ?? false,
+    o.matchedBypass ?? true,
+  );
   return {
     id,
     node,
@@ -240,11 +353,16 @@ async function createWorkletStage<P>(
       return s.bypassed;
     },
     setBypass: (b) => s.setBypass(b),
-    setParams: (params) =>
+    getMatchState: s.getMatchState,
+    setMatchedBypass: (on) => s.setMatchedBypass(on),
+    remeasure: s.remeasure,
+    setParams: (params) => {
       post(node, {
         type: 'params',
         params: { ...params } as Record<string, unknown>,
-      }),
+      });
+      s.scheduleRemeasure();
+    },
     dispose: () => {
       post(node, { type: 'dispose' });
       s.dispose();
@@ -301,12 +419,13 @@ export function createFilterStage(
   ctx: BaseAudioContext,
   params: Partial<BassFilterParams> = {},
   bypassed = false,
+  matchedBypass = true,
 ): FilterStageHandle {
   let p = sanitizeBassFilter(params);
   const bq = ctx.createBiquadFilter();
   bq.type = 'lowpass';
   applyFilter(ctx, bq, p, false);
-  const s = slot(ctx, bq, 0, bypassed);
+  const s = slot(ctx, bq, 0, bypassed, matchedBypass);
   return {
     id: 'filter',
     filter: bq,
@@ -317,9 +436,13 @@ export function createFilterStage(
       return s.bypassed;
     },
     setBypass: (b) => s.setBypass(b),
+    getMatchState: s.getMatchState,
+    setMatchedBypass: (on) => s.setMatchedBypass(on),
+    remeasure: s.remeasure,
     setParams: (patch) => {
       p = sanitizeBassFilter({ ...p, ...patch });
       applyFilter(ctx, bq, p, true);
+      s.scheduleRemeasure();
     },
     dispose: () => s.dispose(),
   };
@@ -342,13 +465,31 @@ export interface BassChain extends AudioProcessor {
   /** Sends a full settings set (a preset) to every stage. Call engine.remeasure({ reset: true }) if matching is on. */
   applyPreset(chain: BassChainParams): void;
   setBypass(id: BassStageId, bypass: boolean): void;
+  /** Matched bypass on or off for every effect stage. */
+  setMatchedBypass(on: boolean): void;
+  /** Matched-bypass state of each effect stage (the FM source has none). */
+  getMatchStates(): Record<BassEffectStageId, StageMatchInfo>;
   noteOn(hz: number): void;
   noteOff(): void;
+  /**
+   * Disconnects the stages and stops the worklets. The caller owns disposal: detach() from
+   * attachBassChainToEngine does not dispose, and the two may be called in either order.
+   */
   dispose(): void;
 }
 
+export type BassEffectStageId = Exclude<BassStageId, 'fm'>;
+const EFFECT_STAGES: readonly BassEffectStageId[] = [
+  'distortion',
+  'formant',
+  'comb',
+  'filter',
+];
+
 export interface BassChainOptions extends WorkletFactoryOptions {
   params?: Partial<BassChainParams>;
+  /** Loudness-matched bypass on every effect stage. Default true. */
+  matchedBypass?: boolean;
 }
 
 /** Creates the whole chain (one module load, four worklets and a biquad). */
@@ -357,12 +498,15 @@ export async function createBassChain(
   o: BassChainOptions,
 ): Promise<BassChain> {
   let p = sanitizeBassChain({ ...DEFAULT_BASS_CHAIN, ...o.params });
+  const matchedBypass = o.matchedBypass ?? true;
   const w = {
     moduleUrl: o.moduleUrl,
     AudioWorkletNodeCtor: o.AudioWorkletNodeCtor,
+    matchedBypass,
   };
   const fm = await createFmSource(ctx, {
-    ...w,
+    moduleUrl: o.moduleUrl,
+    AudioWorkletNodeCtor: o.AudioWorkletNodeCtor,
     oversample: p.oversample,
     params: { ...p.fm, bypass: p.bypass.fm },
   });
@@ -382,7 +526,12 @@ export async function createBassChain(
     params: p.comb,
     bypassed: p.bypass.comb,
   });
-  const filter = createFilterStage(ctx, p.filter, p.bypass.filter);
+  const filter = createFilterStage(
+    ctx,
+    p.filter,
+    p.bypass.filter,
+    matchedBypass,
+  );
   const stages: BassChainStages = { fm, distortion, formant, comb, filter };
   const level = ctx.createGain();
   level.gain.value = dbToGain(p.levelDb);
@@ -409,6 +558,9 @@ export async function createBassChain(
         stages[id].setBypass(next.bypass[id]);
     if (full || patch.levelDb !== undefined)
       smoothTo(level.gain, dbToGain(next.levelDb), ctx.currentTime);
+    // a preset is a large change: drop every trim to 0 dB and measure afresh
+    if (full)
+      for (const id of EFFECT_STAGES) stages[id].remeasure({ reset: true });
   };
 
   const chain: BassChain = {
@@ -432,11 +584,21 @@ export async function createBassChain(
     setBypass(id, bypass) {
       chain.setParams({ bypass: { [id]: bypass } });
     },
+    setMatchedBypass(on) {
+      for (const id of EFFECT_STAGES) stages[id].setMatchedBypass(on);
+    },
+    getMatchStates() {
+      return Object.fromEntries(
+        EFFECT_STAGES.map((id) => [id, stages[id].getMatchState()]),
+      ) as Record<BassEffectStageId, StageMatchInfo>;
+    },
     noteOn: (hz) => fm.noteOn(hz),
     noteOff: () => fm.noteOff(),
     dispose() {
       for (const s of order) s.dispose();
-      safeDisconnect(level);
+      // `level` keeps its connection to whatever the caller connected it to (the engine's
+      // processor slot): the engine disconnects it itself in setProcessor(null), and that
+      // throws in a real browser if the connection is already gone.
       safeDisconnect(sink);
     },
   };
@@ -446,7 +608,8 @@ export async function createBassChain(
 /**
  * Plugs the chain into a started engine: A/B on B (nothing to compare for a source) and loudness
  * matching off (the dry bus is silent). Returns detach(), which clears the processor and restores
- * the previous bypass and matching state.
+ * the previous bypass and matching state. detach() does not dispose the chain (the caller owns
+ * it); detach and chain.dispose() are safe in either order.
  */
 export function attachBassChainToEngine(
   engine: AudioEngine,

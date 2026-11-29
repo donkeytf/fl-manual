@@ -15,7 +15,9 @@ export {
   type BassChain,
   type BassChainStages,
   type FilterStageHandle,
+  type BassEffectStageId,
   type FmSourceHandle,
+  type MatchedBypassControls,
   type WorkletStageHandle,
   attachBassChainToEngine,
 } from './bass-graph';
@@ -33,6 +35,7 @@ export {
   type BassPresetId,
   bassPreset,
 } from './bass-presets';
+export type { StageMatchInfo } from './bass-match-core';
 export { bassWorkletUrl };
 
 /** Creates the bass chain with the bundled worklet. Call after `engine.start()`. */

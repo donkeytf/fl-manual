@@ -513,9 +513,26 @@ stage:  in -+-> worklet (or native biquad) -> wet -+-> out
 - **Bypass:** effects crossfade wet and dry over 20 ms. The distortion's dry path is delayed by its latency, so the
   chain latency does not depend on bypass. For the FM source, bypass sends index 0 and no feedback: the bare carrier
   sine (the "sine" preset).
+- **Matched bypass (spec §5, on by default):** bypassing the formant stage can drop the level by about 15 dB, and
+  "louder sounds better" would then decide the comparison. Each effect stage (distortion, formant, comb, low-pass)
+  taps its input and its processor output (AnalyserNodes before the wet/dry gains, so it measures in either state)
+  and integrates silence-gated mean squares every 50 ms with `stageMatchStep` (`bass-match-core.ts`, loudness.ts's
+  controller with drift correction off). After 2 s of gated material the trim `outDb − inDb` (clamped ±24 dB) is set
+  once and held, and the measurement stops: a static offset, not an AGC. While bypassed, the dry path plays at that
+  trim, so on and off sit at the same loudness.
+  - `stage.setParams(...)` (and `chain.setParams`) re-measures 250 ms after the last change (`createRemeasureScheduler`),
+    holding the trim meanwhile. `chain.applyPreset` resets every trim to 0 dB and measures afresh.
+  - `stage.getMatchState()` / `chain.getMatchStates()` return `{ enabled, matched, measuring, trimDb }` per stage for
+    a badge. `stage.setMatchedBypass(false)` / `chain.setMatchedBypass(false)`, or the `matchedBypass: false` option of
+    the factories and `createBassChain`, switch it off (plain unity bypass). `stage.remeasure({ reset })` restarts it.
+  - The FM source has no matched bypass: its "off" (a sine) cannot be measured while it is on.
+  - All of this is additive: existing calls keep working unchanged.
 - **Engine:** `attachBassChainToEngine` puts the chain in the processor slot, so it always plays through the safety
   limiter and master volume. Like the synth, it sets the A/B to B and turns loudness matching off (the dry bus is
   silent, so there is nothing to match). The slot input is a dead end. `detach()` restores both settings.
+- **Disposal:** the caller owns the chain. `detach()` does not dispose it, and `chain.dispose()` and `detach()` are
+  safe in either order (dispose leaves the chain output's connection to the engine for `setProcessor(null)` to
+  remove).
 - **Latency:** FM decimator (16 samples at 4×) + distortion round trip (32 samples) = 48 samples (1.1 ms at
   44.1 kHz), reported as `latencySeconds`.
 - **Parameters** travel as port messages. Every core smooths its control values with a 10 ms one-pole, so knob drags
@@ -559,7 +576,9 @@ carrier frequency.
 
 ### Distortion (`bass-distortion-core.ts`)
 
-`y = f(g·x + bias) − f(bias)` with `g = 10^(drive/20)`, times `1 + 2·folds` for the folders. Then a 5 Hz DC blocker
+`y = f(g·x + bias) − f(bias)` with `g = 10^(drive/20)`, times `1 + 2·folds` for the folders. Then a 15 Hz DC blocker (a
+biased curve's mean follows the signal, so a note onset is a DC step; at 15 Hz its decay is 10.6 ms rather than 32 ms
+at 5 Hz, for about 0.5 dB of loss at E1, 41.2 Hz)
 and the output trim.
 
 | Mode           | f(u)                          | Notes                                                           |
@@ -582,8 +601,8 @@ with per-band gains, then wet/dry and output gain (the narrow bands remove energ
 
 - **Vowels:** F1–F3 from Peterson & Barney (1952), "Control methods used in a study of the vowels", JASA 24(2),
   175–184, Table II, adult male averages: a /ɑ/ 730/1090/2440, e /ɛ/ 530/1840/2480, i /i/ 270/2290/3010, o /ɔ/
-  570/840/2410, u /u/ 300/870/2240 Hz. Transcribed from the widely reproduced table and not re-checked against the
-  paper, so treat them as approximate. The bandwidths (80/90/120 Hz) and gains (0/−6/−12 dB) are design choices, not
+  570/840/2410, u /u/ 300/870/2240 Hz. These match the table as reprinted in Cook (ed.), _Music, Cognition, and
+  Computerized Sound_ (checked against https://www.cs.princeton.edu/courses/archive/spr99/cs325/formants.html in the 14.1 review). The bandwidths (80/90/120 Hz) and gains (0/−6/−12 dB) are design choices, not
   from the paper.
 - **Morph:** position 0..4 walks a → e → i → o → u, interpolating frequency and bandwidth in log frequency and gain in
   dB. `vowelB` plus `morph` 0..1 blend any two vowels directly. A raised-cosine LFO adds
@@ -595,7 +614,8 @@ with per-band gains, then wet/dry and output gain (the narrow bands remove energ
   interpolation for the fraction), clamped to 2 ≤ D ≤ fs/20 Hz. Peaks at k·f0 for g > 0, notches halfway (swapped for
   g < 0).
 - `|g| ≤ 0.95`, so the loop always decays. Damping is a one-pole low-pass in the delayed path (unity at DC).
-- Normalised: the largest gain is exactly 1, so the comb never boosts (a 0.95 feedback comb would peak at +26 dB).
+- Normalised: the gain never exceeds 1, so the comb never boosts (a 0.95 feedback comb would peak at +26 dB). For
+  g > 0 the peak (at DC) is exactly 1; for g < 0 with damping it is below 1.
   `combMagnitude` is the analytic response of the whole stage.
 
 ### Presets and safety (`bass-presets.ts`, `bass-render.ts`)
@@ -608,13 +628,16 @@ low-pass, the level and the real `BrickwallLimiter`. Each preset at E1, A1, E2 a
 | Preset        | Pre-limiter peak (E1 / A1 / E2 / A2), dBFS | Limiter GR |
 | ------------- | ------------------------------------------ | ---------- |
 | sine          | −3.0 / −3.0 / −3.0 / −3.0                  | 0.0 dB     |
-| fm-growl      | −4.4 / −4.6 / −3.4 / −2.4                  | 0.0 dB     |
-| folded-growl  | −3.6 / −3.6 / −3.6 / −3.2                  | 0.0 dB     |
-| talking-growl | −3.3 / −3.0 / −2.0 / −2.4                  | 0.0 dB     |
-| comb-metallic | −9.1 / −9.1 / −5.6 / −3.1                  | 0.0 dB     |
+| fm-growl      | −2.9 / −3.4 / −3.1 / −2.2                  | 0.0 dB     |
+| folded-growl  | −3.5 / −3.6 / −3.5 / −2.9                  | 0.0 dB     |
+| talking-growl | −3.2 / −3.0 / −2.0 / −2.4                  | 0.0 dB     |
+| comb-metallic | −9.4 / −9.0 / −5.5 / −3.1                  | 0.0 dB     |
 
 Every output stays ≤ −1 dBFS, and the test fails if a preset needs more than 6 dB of limiter gain reduction. Every
-block at its most extreme settings is also rendered and stays capped at −1 dBFS.
+block at its most extreme settings is also rendered (hard clip, triangle fold, sine fold, crush and soft clip, with
+feedback and feed-forward combs at g = ±0.95, at 44.1 and 48 kHz) and stays capped at −1 dBFS. Because the limiter
+maps NaN and ±∞ to silence, the render also counts non-finite samples before the limiter, and the test requires
+zero.
 
 ### Bass tests
 
@@ -632,9 +655,16 @@ block at its most extreme settings is also rendered and stays capped at −1 dBF
   interpolate (halfway = geometric mean, monotonic, exact ends) and the peaks follow.** The LFO, wet/dry, stability
   under a 20 Hz sweep.
 - `bass-comb-core.test.ts`: D = fs/f0. **Peaks at k·f0 within 1 % (integer and fractional delays), feed-forward
-  notches at (k + ½)·f0, and negative feedback swaps them. Peak gain is exactly 1. An impulse at the 0.95 feedback
+  notches at (k + ½)·f0, and negative feedback swaps them. The gain never exceeds 1 (exactly 1 at DC for g > 0;
+  below 1 for g < 0 at a high f0 with damping). An impulse at the 0.95 feedback
   clamp decays below 1e-6 within 10 s, and ±1 noise stays within ±1.** The impulse response matches `combMagnitude`.
 - `bass-worklet.test.ts`: the worklet imports the cores and has no maths of its own. The four processors register.
   Each effect's output equals its core's. Note on/off and params messages.
 - `bass-graph.test.ts`: node options, wet/dry slots and the latency-matched dry delay, bypass ramps, chain order,
-  presets reach every stage, dispose, and the engine path through the safety limiter to the destination.
+  presets reach every stage, dispose, and the engine path through the safety limiter to the destination. **Matched
+  bypass: a stage whose output is 15 dB below its input sets a −15 dB trim after 2 s, holds it while the levels
+  change, plays the bypassed path at that trim, re-measures 250 ms after the last parameter change, and turns off on
+  request; presets reset every trim.** Dispose then detach, and detach then dispose, do not throw (the mock throws on
+  disconnecting a missing connection, as browsers do).
+- `bass-match-core.test.ts`: the static trim (held while measuring, set once, never follows later level changes),
+  the silence gate, re-measure versus reset, the ±24 dB clamp, and the badge info.

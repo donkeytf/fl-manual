@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BASS_PROCESSOR_NAMES,
   BASS_STAGE_ORDER,
@@ -9,11 +9,14 @@ import {
   attachBassChainToEngine,
   createBassChain,
   createCombStage,
+  createFormantStage,
   createDistortionStage,
   createFilterStage,
   createFmSource,
 } from './bass-graph';
+import { STAGE_MATCH_MEASURE_SEC } from './bass-match-core';
 import { bassPreset } from './bass-presets';
+import { dbToGain } from './db';
 import { createAudioEngine } from './engine';
 import { qToDb, resonanceToQ } from './synth-core';
 import {
@@ -68,6 +71,13 @@ function reachable(from: MockNode): Set<MockNode> {
   }
   return seen;
 }
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('stage factories', () => {
   it('reject with InsecureContextError when audioWorklet is missing', async () => {
@@ -276,4 +286,165 @@ describe('attachBassChainToEngine', () => {
     expect(engine.getMatchState().enabled).toBe(true);
     await engine.close();
   });
+});
+
+/** Analyser that reports a constant level (the shared mock reports silence). */
+class LevelAnalyser extends MockNode {
+  fftSize = 2048;
+  level = 0;
+  constructor(ctx: MockAudioContext) {
+    super(ctx, 'analyser');
+  }
+  getFloatTimeDomainData(arr: Float32Array) {
+    arr.fill(this.level);
+  }
+}
+class LevelContext extends MockAudioContext {
+  createAnalyser() {
+    return new LevelAnalyser(this) as never;
+  }
+}
+
+function levelSetup() {
+  const base = setup();
+  const ctx = new LevelContext({ sampleRate: 44100 });
+  return { ...base, ctx, asCtx: ctx as unknown as BaseAudioContext };
+}
+
+/** The input tap (fed by the slot input) and output tap (fed by the processor) of a stage. */
+function taps(stage: { input: AudioNode }, processor: MockNode) {
+  const tin = (stage.input as unknown as MockNode).outputs.find(
+    (n) => n instanceof LevelAnalyser,
+  ) as LevelAnalyser;
+  const tout = processor.outputs.find(
+    (n) => n instanceof LevelAnalyser,
+  ) as LevelAnalyser;
+  return { tin, tout };
+}
+
+function dryGain(stage: { output: AudioNode }, ctx: MockAudioContext) {
+  // the dry gain is the gain feeding the stage output that is not fed by the processor
+  const out = stage.output as unknown as MockNode;
+  const feeders = ctx.nodes.filter(
+    (n) => n.kind === 'gain' && n.outputs.includes(out),
+  ) as MockGain[];
+  return feeders;
+}
+
+describe('matched bypass (spec section 5)', () => {
+  it('measures in vs out, then trims the bypassed path to the stage loudness (static offset)', async () => {
+    const { asCtx, opts, ctx, created } = levelSetup();
+    const st = await createFormantStage(asCtx, opts);
+    const node = created[0];
+    const { tin, tout } = taps(st, node);
+    tin.level = 0.5;
+    tout.level = 0.5 * dbToGain(-15); // the formant bank removed 15 dB
+    expect(st.getMatchState()).toEqual({
+      enabled: true,
+      matched: false,
+      measuring: true,
+      trimDb: 0,
+    });
+    vi.advanceTimersByTime((STAGE_MATCH_MEASURE_SEC + 0.2) * 1000);
+    const m = st.getMatchState();
+    expect(m.matched).toBe(true);
+    expect(m.trimDb).toBeCloseTo(-15, 6);
+    // the measurement stops once matched: later level changes do not move the trim
+    tout.level = 0.5;
+    vi.advanceTimersByTime(5000);
+    expect(st.getMatchState().trimDb).toBeCloseTo(-15, 6);
+    st.setBypass(true);
+    const [wet, dry] = dryGain(st, ctx).sort((a, b) =>
+      node.outputs.includes(a) ? -1 : node.outputs.includes(b) ? 1 : 0,
+    );
+    expect(wet.gain.value).toBe(0);
+    expect(dry.gain.value).toBeCloseTo(dbToGain(-15), 6);
+    st.setMatchedBypass(false);
+    expect(dry.gain.value).toBe(1);
+    expect(st.getMatchState()).toEqual({
+      enabled: false,
+      matched: false,
+      measuring: false,
+      trimDb: 0,
+    });
+    st.dispose();
+  });
+
+  it('a parameter change re-measures 250 ms after the last change, holding the trim meanwhile', async () => {
+    const { asCtx, opts, created } = levelSetup();
+    const st = await createCombStage(asCtx, opts);
+    const { tin, tout } = taps(st, created[0]);
+    tin.level = 0.5;
+    tout.level = 0.25;
+    vi.advanceTimersByTime(3000);
+    expect(st.getMatchState().trimDb).toBeCloseTo(-6.02, 2);
+    st.setParams({ feedback: 0.9 });
+    vi.advanceTimersByTime(100);
+    st.setParams({ feedback: 0.92 });
+    tout.level = 0.5; // the new settings no longer cut the level
+    vi.advanceTimersByTime(200);
+    expect(st.getMatchState().measuring).toBe(false); // debounced: not yet
+    vi.advanceTimersByTime(100);
+    expect(st.getMatchState().measuring).toBe(true);
+    expect(st.getMatchState().trimDb).toBeCloseTo(-6.02, 2); // held
+    vi.advanceTimersByTime(3000);
+    expect(st.getMatchState().trimDb).toBeCloseTo(0, 6);
+    st.dispose();
+  });
+
+  it('can be created off, and the chain switches every effect stage; presets reset the trims', async () => {
+    const { asCtx, opts } = levelSetup();
+    const off = await createDistortionStage(asCtx, {
+      ...opts,
+      matchedBypass: false,
+    });
+    expect(off.getMatchState().enabled).toBe(false);
+    off.dispose();
+    const chain = await createBassChain(asCtx, opts);
+    const ids = ['distortion', 'formant', 'comb', 'filter'];
+    expect(Object.keys(chain.getMatchStates())).toEqual(ids);
+    chain.setMatchedBypass(false);
+    for (const id of ids)
+      expect(chain.getMatchStates()[id as 'comb'].enabled).toBe(false);
+    chain.setMatchedBypass(true);
+    chain.applyPreset(bassPreset('talking-growl').chain);
+    for (const id of ids) {
+      const m = chain.getMatchStates()[id as 'comb'];
+      expect(m.measuring).toBe(true);
+      expect(m.trimDb).toBe(0);
+    }
+    chain.dispose();
+    expect(vi.getTimerCount()).toBe(0); // dispose stops every measurement timer
+  });
+});
+
+describe('dispose and detach order', () => {
+  it.each(['dispose then detach', 'detach then dispose'])(
+    '%s does not throw (the mock throws on disconnecting a missing connection, like browsers)',
+    async (order) => {
+      const engine = createAudioEngine({
+        limiterModuleUrl: '/lim.js',
+        AudioContextCtor: MockAudioContext as unknown as typeof AudioContext,
+        AudioWorkletNodeCtor:
+          MockWorkletNode as unknown as typeof AudioWorkletNode,
+        hasUserActivation: () => true,
+      });
+      await engine.start();
+      const { opts } = setup();
+      const chain = await createBassChain(engine.context!, opts);
+      const detach = attachBassChainToEngine(engine, chain);
+      const out = chain.output as unknown as MockNode;
+      expect(() => out.disconnect(new MockNode(out.context, 'x'))).toThrow(
+        /InvalidAccessError/,
+      );
+      if (order === 'dispose then detach') {
+        chain.dispose();
+        expect(() => detach()).not.toThrow();
+      } else {
+        detach();
+        expect(() => chain.dispose()).not.toThrow();
+      }
+      await engine.close();
+    },
+  );
 });
