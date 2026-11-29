@@ -1,0 +1,111 @@
+---
+title: Reese bass
+description: Build a dark, slowly beating Reese bass in Serum 2 from two detuned saw oscillators, a low-pass filter, mono voicing and a slow phaser, with a clean sub underneath. Every control is cited to the Serum 2 User Guide.
+type: sound-recipe
+whyItMatters: The Reese is the simplest bass that already sounds big, because its movement comes from two oscillators slowly drifting in and out of phase, not from a fancy effect. It is also the base that many neuro and growl basses start from, so learning to build and tame it in Serum 2 pays off in the other recipes.
+concepts:
+  - bass-sound-design
+plugins:
+  - Serum 2
+  - Edison
+sources:
+  - title: Serum 2 User Guide v2.0.18 (PDF, owner-supplied copy; manual version 1.0.3, April 27, 2025)
+    url: https://www.xferrecords.com/
+  - title: Native Instruments blog, How to create the signature Reese bass sound
+    url: https://www.native-instruments.com/blogs/blog/reese-bass
+  - title: 'FL Studio online manual: Edison'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm
+  - title: 'FL Studio online manual: Edison menu buttons'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm
+verifiedInFL: false
+glossary:
+  - reese-bass
+  - detune
+  - unison
+  - low-pass-filter
+  - cutoff-frequency
+  - resonance
+  - keytracking
+  - lfo
+  - tempo-sync
+  - sub-bass
+  - resampling
+  - wavetable
+sidebar:
+  order: 2
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[Draft: not yet checked in FL Studio]
+Control names and page numbers come from the Serum 2 User Guide v2.0.18. Nothing here has been checked in Serum 2 inside FL Studio yet (`verifiedInFL: false`), and the FL Studio step comes from the Image-Line manual pages in the sources. **Starting values are rules of thumb**, not manual values: tune them by ear. Where the guide is silent, the recipe says "not in manual".
+:::
+
+## Target sound
+
+A dark, thick mono bass that pulses and rumbles: the tone slowly gets thicker and thinner as two oscillators drift against each other. Native Instruments' blog describes a <Term id="reese-bass">Reese bass</Term> as "a legato synth bass tone that pulsates and rumbles in a sinister fashion" and says you can make one "with any synth with two sawtooth oscillators and a low-pass filter" ([Native Instruments blog](https://www.native-instruments.com/blogs/blog/reese-bass)). This recipe does that in Serum 2, then adds a slow phaser and a clean sub. It works for held notes in drum and bass and in half-time dubstep.
+
+## Concepts used
+
+- Detuned copies beating against each other: the unison and detune part of [Wobble rates](/concepts/bass-sound-design/#6-tempo-synced-movement-wobble-rates), and the oscillator-interaction idea in the [synthesis lesson](/concepts/synthesis/).
+- Distortion for grit: [Distortion and wavefolding](/concepts/bass-sound-design/#3-distortion-and-wavefolding-as-tone-generators).
+- A clean sub so phase cancellation cannot hollow out the bottom: [Keeping the sub clean](/concepts/bass-sound-design/#8-keeping-the-sub-clean).
+- Bouncing and reprocessing: [Resampling as a workflow](/concepts/bass-sound-design/#7-resampling-as-a-workflow).
+
+Tool guides: [Serum 2](/tool-guides/serum-2/), [Edison resampling](/tool-guides/edison-resampling/), and [Gross Beat](/tool-guides/gross-beat/) (not needed for this recipe).
+
+## Patch steps in Serum 2
+
+1. **Start clean.** Main menu > Initialization > Init Preset (Serum 2 User Guide v2.0.18, p. 324).
+2. **OSC A: a saw.** Click the wavetable drop-down on OSC A and pick a wavetable (Serum 2 User Guide v2.0.18, p. 40). Click the waveform to switch to the 2D view so you can see one cycle, and use the WT POS knob to land on a saw-shaped frame (Serum 2 User Guide v2.0.18, p. 39, p. 45). The names of the factory wavetables are not in manual, so judge by the picture and the sound.
+3. **OSC B: the same saw.** Click the OSC B header to switch it on, choose the same wavetable and the same WT POS (Serum 2 User Guide v2.0.18, p. 28, p. 45). Native Instruments' tutorial uses the same wavetable on both oscillators.
+4. **Detune the pair.** Use the FIN (fine tuning, in cents) control: put OSC A a little sharp and OSC B a little flat (Serum 2 User Guide v2.0.18, p. 29). Start at about +15 and -15 cents (rule of thumb). The Native Instruments tutorial offsets its two oscillators by about 0.3 semitones, one sharp and one flat, and says narrower offsets give a slower, milder pulse; that is 30 cents each side. The farther apart, the faster the beating.
+5. **Phase behaviour.** The PHASE and RAND controls decide where each oscillator starts when a note begins. With the oscillators started together and RAND at 0, every note has the same start; raising RAND gives each note a different phase relationship (Serum 2 User Guide v2.0.18, p. 41, p. 42). The guide says the interaction of two oscillators with RAND off "can be very noticeable due to phase cancellation" (Serum 2 User Guide v2.0.18, p. 42). Start with RAND at about half on both (rule of thumb) so no two notes are identical.
+6. **FILTER 1: a low-pass.** Click the FILTER 1 power button and switch on its **A** and **B** switches (Serum 2 User Guide v2.0.18, p. 134). In the filter menu, Normal category, choose **MG Low 24**, a ladder low-pass whose number is its slope in dB per octave (Serum 2 User Guide v2.0.18, p. 135). Set CUTOFF to the dark side: Native Instruments' tutorial puts the cutoff near 650 Hz with some resonance (the CUTOFF knob's units are not in manual, so set it by ear to that region); keep RES low to moderate and nudge DRIVE for a little colour (Serum 2 User Guide v2.0.18, p. 141, p. 142). Switch the keytrack switch on so the tone stays the same across the keyboard (Serum 2 User Guide v2.0.18, p. 141).
+7. **SUB oscillator.** Click the SUB header to switch it on, choose **Sine**, and set its LEVEL (Serum 2 User Guide v2.0.18, p. 124, p. 125, p. 127). Route it to **Direct** so it skips the filter and the rack (Serum 2 User Guide v2.0.18, p. 31). Two detuned saws can partly cancel each other (see step 5), so the sub guarantees a steady fundamental.
+8. **Mono and legato.** In VOICING switch **MONO** on, which lets only one note play at a time, and **LEGATO** on so envelopes and LFOs do not retrigger when notes overlap (Serum 2 User Guide v2.0.18, p. 216). That is the "legato" in the Native Instruments description: held notes slide into each other. For a glide between notes add a little **PORTA** (Serum 2 User Guide v2.0.18, p. 217, p. 218).
+
+## Modulation
+
+1. **Slow filter movement.** Drag **LFO 1** onto FILTER 1's **CUTOFF** knob and set the depth with the halo (Serum 2 User Guide v2.0.18, p. 194, p. 195). Set **BPM** and a slow RATE, 1 bar to 2 bars (rule of thumb), so the filter breathes over the phrase (Serum 2 User Guide v2.0.18, p. 192). MODE **FREE** "follows the host clock and ignores note timing", which suits a held, legato bass (Serum 2 User Guide v2.0.18, p. 191).
+2. **Wandering detune.** Drag **LFO 2** onto OSC B's **FIN** knob, or onto unison DETUNE if you added unison, at a very slow rate and a small depth (Serum 2 User Guide v2.0.18, p. 194, p. 195). The beating then speeds up and slows down by itself. Whether FIN can be modulated like other knobs is expected from the drag-and-drop rule ("a control (knob)", Serum 2 User Guide v2.0.18, p. 194), but check it on your build.
+3. **A swell at the start of each note (optional).** Drag **ENV 2** onto CUTOFF and shape ATK and DEC (Serum 2 User Guide v2.0.18, p. 186, p. 187). With LEGATO on, envelopes do not retrigger on overlapping notes (Serum 2 User Guide v2.0.18, p. 185), so this only shows on separated notes.
+4. **Macro for the performance.** Assign **MACRO 1** to CUTOFF so you can ride it by hand or automate it from FL Studio (Serum 2 User Guide v2.0.18, p. 206, p. 207).
+
+## FX chain
+
+The rack runs top to bottom (Serum 2 User Guide v2.0.18, p. 155). The sub is Direct, so only the two saws pass through it.
+
+1. **DISTORTION.** Keep MODE on Tube (the default) or pick another by ear; start with DRIVE at about a third and MIX at 100% (rule of thumb), and use LEVEL to match the loudness (Serum 2 User Guide v2.0.18, p. 167, p. 168). The aim is body and edge, not a growl: for that see the [talking growl recipe](/recipes/talking-growl/).
+2. **PHASER.** Set BPM on and a slow RATE (1 bar or longer), a moderate DEPTH and low FEEDBACK, and MIX at about 30% (rule of thumb) (Serum 2 User Guide v2.0.18, p. 174, p. 175). It adds a second, regular sweep on top of the oscillator beating. FLANGER (RATE, DEPTH, FEEDBACK, PHASE) is the neighbour if you want a more metallic sweep (Serum 2 User Guide v2.0.18, p. 172, p. 173).
+3. **EQUALIZER.** Left band **High Pass** at about 80 to 120 Hz (the lesson's crossover range, rule of thumb) so the saws leave the lowest octave to the sub (Serum 2 User Guide v2.0.18, p. 169, p. 170).
+4. **UTILITY.** **MONO BASS** with FREQ keeps everything below that frequency mono; WIDTH and LEVEL finish the job (Serum 2 User Guide v2.0.18, p. 182). The units of WIDTH are not in manual.
+
+## Resampling
+
+A Reese is a good candidate to bounce and process again, because the beating is a rich source for distortion, filtering and multiband squeezing ([Resampling as a workflow](/concepts/bass-sound-design/#7-resampling-as-a-workflow)).
+
+**The caveat that matters.** Serum 2's **Resample to** (Main menu, Rendering) captures one bar "as a wavetable in the selected oscillator (or OSC A and OSC B)" (Serum 2 User Guide v2.0.18, p. 324). A wavetable is cut into single cycles, so "pitch information is effectively removed" and "wavetables do not behave like samples in a sampler" (Serum 2 User Guide v2.0.18, p. 291). For a Reese that is a loss: the slow beating between the two oscillators is the sound, and it would be frozen into a row of frames (the guide mentions 256 wave cycles, Serum 2 User Guide v2.0.18, p. 299) rather than keep drifting in time.
+
+To keep the beating:
+
+- **Drag one note out of Serum 2:** hover left of the Serum logo and drag the wave icon to an audio track; the guide says "You can quickly export the last played note or chord (in WAV format) to your DAW." (Serum 2 User Guide v2.0.18, p. 22, p. 23).
+- **Or record a longer pass in FL Studio with Edison**, which "loads into an effect slot (in any mixer track) and will then record or play audio from that position" ([Edison](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm)), then use Send to Playlist as audio clip: "Dumps the selection to the Playlist as an Audio Clip." ([Edison menu buttons](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm)). See the [Edison resampling guide](/tool-guides/edison-resampling/).
+- **Reload it as audio, not a wavetable.** Drop the WAV on **Switch OSC type** and choose Sample: the audio is "imported directly without creating a wavetable" (Serum 2 User Guide v2.0.18, p. 294). Serum assumes a loaded sample is tuned to C3, and a note name at the end of the file name (after a space or underscore, such as `Reese F1`) sets its root so notes play at the right pitch (Serum 2 User Guide v2.0.18, p. 68).
+
+## Variations and mistakes
+
+**Variations**
+
+- **Wider and lusher.** Add unison to OSC A and OSC B (UNISON, DETUNE, BLEND, WIDTH) and keep the sub Direct and mono (Serum 2 User Guide v2.0.18, p. 45, p. 47, p. 48). The guide notes unison raises CPU use (Serum 2 User Guide v2.0.18, p. 45).
+- **Screaming Reese.** Automate or modulate CUTOFF much higher and raise RES; or follow it with a formant filter as in the [talking growl recipe](/recipes/talking-growl/).
+- **Gritty.** Use Hard Clip as the oscillator WARP 1 mode (Serum 2 User Guide v2.0.18, p. 49, p. 52), or choose a different DISTORTION MODE (Serum 2 User Guide v2.0.18, p. 168).
+- **Neuro direction.** Take the bounced Reese through a second pass of formant, comb and distortion: the [neuro bass recipe](/recipes/neuro-bass/).
+
+**Mistakes**
+
+- **Detune too wide.** Large offsets stop sounding like beating and start sounding out of tune. Start narrow.
+- **Too many saws in the low end.** Without a clean sub and a high-pass on the saws, the bottom octave gets muddy and unstable.
+- **Width on the bass.** Widening below a few hundred hertz hurts mono compatibility ([Keeping the sub clean](/concepts/bass-sound-design/#8-keeping-the-sub-clean)); use MONO BASS (Serum 2 User Guide v2.0.18, p. 182).
+- **Retrigger confusion.** With LEGATO on, envelopes and LFOs do not restart on overlapping notes; with it off, every note restarts them (Serum 2 User Guide v2.0.18, p. 216).
+- **Resampling to a wavetable and expecting the same sound.** See above.
