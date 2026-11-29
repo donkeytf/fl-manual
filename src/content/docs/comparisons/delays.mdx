@@ -1,0 +1,214 @@
+---
+title: Which delay when
+description: Your delays placed on a map of delay character (digital, tape, analog bucket-brigade, multitap, creative), with a feature matrix for ping-pong, tempo sync, multiple taps and what sits in the feedback path, a "which one when" guide, and where the choice matters.
+type: comparison
+whyItMatters: You own more than a dozen delays. A simple echo on a vocal can be made with most of them, but the repeats of a tape echo, an analog bucket-brigade delay and a clean digital delay behave differently, and only some of them can filter, saturate or duck the repeats. If you know what each one's maker says it does, you can pick the right one in seconds.
+category: Delays and echoes
+plugins:
+  - Fruity Delay
+  - Fruity Delay 2
+  - Fruity Delay 3
+  - Fruity Delay Bank
+  - Multiband Delay
+  - Delay BRIGADE
+  - Delay ETERNITY
+  - Delay TAPE-201
+  - EchoBoy
+  - PrimalTap
+  - Little PrimalTap
+  - Timeless 3
+  - ValhallaDelay
+  - ValhallaFreqEcho
+  - Crystallizer
+  - Efx FRAGMENTS
+glossary:
+  - feedback
+  - ping-pong-delay
+  - multitap-delay
+  - tape-delay
+  - bucket-brigade-delay
+  - tempo-sync
+  - low-pass-filter
+  - high-pass-filter
+  - ducking
+  - sidechain
+  - modulation
+  - lfo
+  - damping
+  - send
+  - wet-dry-mix
+  - loudness-matching
+sources:
+  - title: FL Studio online manual, Fruity Delay
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Delay.htm
+  - title: FL Studio online manual, Fruity Delay 2
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Delay%202.htm
+  - title: FL Studio online manual, Fruity Delay 3
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Delay%203.htm
+  - title: FL Studio online manual, Fruity Delay Bank
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Delay%20Bank.htm
+  - title: FL Studio online manual, Multiband Delay
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Multiband%20Delay.htm
+  - title: Arturia, Delay BRIGADE
+    url: https://www.arturia.com/products/software-effects/delay-brigade/overview
+  - title: Arturia, Delay ETERNITY
+    url: https://www.arturia.com/products/software-effects/delay-eternity/overview
+  - title: Arturia, Delay TAPE-201
+    url: https://www.arturia.com/products/software-effects/delay-tape201/overview
+  - title: Arturia, Efx FRAGMENTS
+    url: https://www.arturia.com/products/software-effects/efx-fragments/overview
+  - title: Soundtoys, EchoBoy
+    url: https://www.soundtoys.com/product/echoboy/
+  - title: Soundtoys, PrimalTap
+    url: https://www.soundtoys.com/product/primaltap/
+  - title: Soundtoys, Crystallizer
+    url: https://www.soundtoys.com/product/crystallizer/
+  - title: FabFilter Timeless 3 online help
+    url: https://www.fabfilter.com/help/timeless
+  - title: FabFilter Timeless 3 online help, Overview
+    url: https://www.fabfilter.com/help/timeless/using/overview
+  - title: Valhalla DSP, ValhallaDelay
+    url: https://valhalladsp.com/shop/delay/valhalladelay/
+  - title: Valhalla DSP blog, ValhallaDelay update, three new modes and ducking
+    url: https://valhalladsp.com/2019/11/26/valhalladelay-update-three-new-modes-and-ducking/
+  - title: Valhalla DSP, ValhallaFreqEcho
+    url: https://valhalladsp.com/shop/delay/valhalla-freq-echo/
+---
+
+import Term from '../../../components/Term.astro';
+
+You have a lot of delays. This page lays them out on a **map of delay character**, a **feature matrix** for the things that really differ between them, and a "which one when" guide, and says where the choice makes an audible difference and where it doesn't. It assumes you know what a delay does: it plays a copy of the sound back a moment later, and with <Term id="feedback">feedback</Term> the copy repeats.
+
+:::caution[Owner verification pending]
+Every placement below rests on what the plugin's maker says on its own pages. None of it has been checked by ear in your copy of each plugin in FL Studio 26.1.3. The "which one when" table says for each row whether the reason is **Sourced** (a maker's page), **Generic** (general behaviour, not tied to a plugin) or **Suggestion** (our judgement). Treat the suggestions as starting points to audition, not verdicts.
+:::
+
+## What the sources cover
+
+| Maker      | Plugins                                                                          | What was read                                                                                                                                                                                                                                        |
+| ---------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Image-Line | Fruity Delay, Fruity Delay 2, Fruity Delay 3, Fruity Delay Bank, Multiband Delay | The FL Studio online manual page for each plugin. The manual pages are not versioned, so they may describe a different build than your FL Studio 26.1.3.                                                                                             |
+| Arturia    | Delay BRIGADE, Delay ETERNITY, Delay TAPE-201, Efx FRAGMENTS                     | The product overview page for each plugin. The PDF user manuals were not read.                                                                                                                                                                       |
+| Soundtoys  | EchoBoy, PrimalTap, Little PrimalTap, Crystallizer                               | The product page for EchoBoy, PrimalTap and Crystallizer. Little PrimalTap is described only on the PrimalTap page.                                                                                                                                  |
+| FabFilter  | Timeless 3                                                                       | The help start page and the Overview page.                                                                                                                                                                                                           |
+| Valhalla   | ValhallaDelay, ValhallaFreqEcho                                                  | The product pages and one blog post, but only as short summaries returned by a search tool. The site refused direct page fetches, so these two rows are **paraphrased and less certain**, and contain no direct quotes. See "What was not verified". |
+
+Plugin names come from your FL Studio plugin list, which may be out of date. A name only tells us the plugin exists. Everything else below comes from the sources above. Where a maker doesn't say something, the page says **not stated** or **unknown**.
+
+## Map of the category
+
+Delays differ along five axes.
+
+**Axis 1: character.** What the repeats sound like. A **digital** delay repeats the sound cleanly. A <Term id="tape-delay">tape delay</Term> imitates a tape loop, whose repeats get darker and wobble. An analog <Term id="bucket-brigade-delay">bucket-brigade (BBD)</Term> delay imitates a chip that makes the repeats dull and noisy. **Creative** delays go further: pitch-shifting, granular or frequency-shifted echoes.
+
+**Axis 2: stereo.** A <Term id="ping-pong-delay">ping-pong</Term> delay alternates the repeats between left and right. Other modes offset one side or spread the echoes.
+
+**Axis 3: how many echoes.** A single delay line repeats through feedback. A <Term id="multitap-delay">multitap</Term> delay makes several echoes at different times from one input. Some of your delays have two lines or several banks.
+
+**Axis 4: <Term id="tempo-sync">tempo sync</Term>.** Delay time in note lengths (1/8, dotted 1/8, triplet) rather than milliseconds, so the repeats stay on the beat when the tempo changes. At 120 bpm one beat is 60 / 120 = 0.5 s, so an eighth note is 250 ms and a dotted eighth is 375 ms.
+
+**Axis 5: the feedback path.** Anything in the feedback loop acts on every repeat again. A low-pass filter there makes each repeat duller than the last, which is the basis of the analog and tape sound. Saturation there makes the repeats grittier. Ducking there turns the repeats down while the dry sound plays.
+
+### Placement by character
+
+| Character                      | Your plugins on it                                                         | Basis (what the maker says)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------ | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Plain digital, FL Studio**   | Fruity Delay; Fruity Delay 2; Fruity Delay 3                               | Image-Line: Fruity Delay is "a delay line plugin, with inverted stereo / ping pong modes & a lowpass filter". Fruity Delay 2 is "an enhanced version of the Fruity Delay VST plugin". Fruity Delay 3 is described as an advanced "analog" style delay plugin, whose time can be automated. Its feedback path has a resonant filter, a bit and sample-rate reducer and waveshaping. The page says subtle bit settings can mimic vintage digital delays.                                                                                                      |
+| **Digital, creative**          | Delay ETERNITY; Timeless 3; Fruity Delay Bank                              | Arturia: Delay ETERNITY is an "Endlessly creative digital delay", with no hardware named. FabFilter: Timeless 3 has "two independent, programmable delay lines" and "Up to 16 delay taps". Image-Line: Fruity Delay Bank is "a powerful delay/filter plugin", made of eight identical banks that can feed each other in a chain.                                                                                                                                                                                                                            |
+| **Analog BBD**                 | Delay BRIGADE                                                              | Arturia: a "Filtered analog 'bucket brigade' delay" that "takes the creative, dark BBD analog echo from the pedalboard, and puts it in your DAW", modelled on the Electro-Harmonix Deluxe Memory Man.                                                                                                                                                                                                                                                                                                                                                       |
+| **Tape**                       | Delay TAPE-201; EchoBoy (tape styles); ValhallaDelay (Tape mode)           | Arturia: Delay TAPE-201 is "Space age analog echo in a plug-in", with 3 delay tape heads and a reverb tank that can be combined in 12 ways, and advanced modelling for "flutter, motor inertia, background noise". The page names no maker or model, apart from a customer quote about a "Space Echo 201". Soundtoys: EchoBoy has 30 styles modelled on vintage gear (Echoplex, Space Echo, Memory Man and others) and a "Studio Tape" style. Valhalla (paraphrased): ValhallaDelay lists a Tape mode, with controls for wow, flutter and splice artifacts. |
+| **Vintage digital**            | PrimalTap; Little PrimalTap                                                | Soundtoys: "a modeled retro dual delay with 'freeze' for lo-fi pitch warped loops and delays", an emulation and re-imagining of the Prime Time delay from 1978. Its Multiply control doubles the delay time and halves the sample rate. Little PrimalTap is, per the same page, a simpler version with a single delay line.                                                                                                                                                                                                                                 |
+| **Multi-mode, all-rounder**    | EchoBoy; ValhallaDelay                                                     | Soundtoys: EchoBoy has many echo styles, Dual Echo and Ping-Pong stereo modes, saturation and flutter. Valhalla (paraphrased): ValhallaDelay has a Style control (Single, Dual, Ratio, PingPong, Quad) and a Mode control with Tape, BBD and Digital modes among others.                                                                                                                                                                                                                                                                                    |
+| **Per-band delay**             | Multiband Delay                                                            | Image-Line: "a unique and powerful sound-design tool" that splits the signal into 16 frequency bands, each with its own delay (up to 1000 ms), volume and panning.                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Pitch, granular, frequency** | Crystallizer; Efx FRAGMENTS; ValhallaFreqEcho; ValhallaDelay (Pitch modes) | Soundtoys: Crystallizer combines pitch shifting and reversed echo, based on the Eventide H3000's Reverse Shift algorithm. Arturia: Efx FRAGMENTS is a granular effect, and its FX slots include a Tape Echo algorithm. Valhalla (paraphrased): ValhallaFreqEcho is a frequency shifter plus an analog echo emulation, and ValhallaDelay has pitch-shifting modes.                                                                                                                                                                                           |
+
+Note that Fruity Delay 3's own "analog" claim is a style label from its manual, not a hardware model. EchoBoy's own page doesn't list separate Tape, Analog and Digital categories, only the 30 styles.
+
+### Feature matrix
+
+This is what each maker's page says. **Yes** means the page names the feature. **Not stated** means the page didn't mention it (it may still exist, but we only know what was read). A dash means the feature isn't a delay feature for that plugin.
+
+| Plugin                | Tempo sync                                       | Ping-pong or stereo modes                                    | More than one echo line or tap            | In the feedback path (per the page)                                                         | Ducking                                             |
+| --------------------- | ------------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| **Fruity Delay**      | Yes ("Auto" follows FL's tempo)                  | Yes (Normal, Inverted Stereo, Ping Pong)                     | Not stated                                | Low-pass filter (Cutoff)                                                                    | Not stated                                          |
+| **Fruity Delay 2**    | Yes ("tempo based")                              | Yes (Normal, Inverted, Ping Pong, plus a stereo offset)      | Not stated                                | Cutoff filter that smooths echoes as they decay                                             | Not stated                                          |
+| **Fruity Delay 3**    | Yes (Tempo Sync, 1/48 of a step up to one bar)   | Yes (Mono, Stereo, Ping pong, with offset and stereo spread) | Not stated                                | LP, HP or BP filter with resonance; bit and sample-rate reduction; Limit or Sat waveshaping | Not stated                                          |
+| **Fruity Delay Bank** | Yes (a tempo-based time switch)                  | Yes (feedback modes include P.PONG and INV)                  | Yes (eight banks that can chain)          | Feedback filter with its own type, slope, cutoff and resonance                              | Not stated                                          |
+| **Multiband Delay**   | Not stated                                       | Not stated (per-band panning)                                | Yes (16 bands, each with its own time)    | Per-band feedback ("ringing" tone as it increases)                                          | Not stated                                          |
+| **Delay BRIGADE**     | Yes                                              | Yes (Left/Right, Ping Pong, Mid/Side)                        | Not stated                                | Not stated (an input EQ with low-pass, high-pass and peak filters)                          | Not stated                                          |
+| **Delay ETERNITY**    | Yes                                              | Yes (single, ping pong, Pan, dual serial, dual parallel)     | Yes (dual serial and dual parallel modes) | Bit crusher and 3 filter choices                                                            | Not stated                                          |
+| **Delay TAPE-201**    | Yes                                              | Yes (Left/Right, Ping Pong, Mid/Side)                        | Yes (3 tape heads, combined in 12 ways)   | Not stated                                                                                  | Not stated                                          |
+| **EchoBoy**           | Yes                                              | Yes (Dual Echo, Ping-Pong)                                   | Yes (Dual Echo)                           | Saturation, flutter and diffusion; feedback filtering not described                         | Not stated                                          |
+| **PrimalTap**         | Yes (both delay lines)                           | Yes (ping-pong feedback type)                                | Yes (dual delay)                          | Feedback types: parallel, series, ping-pong and reverb                                      | Not stated                                          |
+| **Timeless 3**        | Not stated                                       | Yes (ping-pong mode)                                         | Yes (two delay lines, up to 16 taps)      | Feedback, Feedback Pan and Feedback Cross Mix knobs; filters are on the delayed sound       | Not stated                                          |
+| **ValhallaDelay**     | Not established                                  | Yes (PingPong style)                                         | Yes (Dual and Quad styles, paraphrased)   | Low Cut and High Cut filters sit in the feedback path, except in Quartz mode (paraphrased)  | Yes, a one-knob ducking in some modes (paraphrased) |
+| **ValhallaFreqEcho**  | Not established                                  | Not established                                              | Not established                           | Low and high cut shelving filters in the echo's feedback path (paraphrased)                 | Not established                                     |
+| **Crystallizer**      | Partly (the page lists MIDI sync)                | Not stated                                                   | Not stated                                | Not stated (low-cut and high-cut filters are listed)                                        | Yes (Gate and Duck)                                 |
+| **Efx FRAGMENTS**     | Partly (rhythmic mode uses tempo-matched values) | Not stated                                                   | Not stated                                | Not stated                                                                                  | Not stated                                          |
+
+Three things stand out.
+
+- **Tempo sync and ping-pong are almost everywhere.** All the FL delays except Multiband Delay, and the Arturia and Soundtoys delays, have them. So these two features rarely decide the choice.
+- **Ducking is rare.** Only ValhallaDelay and Crystallizer say they have it, so for any of the others the route is a sidechain compressor on the delay return (see below).
+- **The feedback path is where they differ most.** Fruity Delay 3 gives you a resonant filter, bit crushing and waveshaping in the loop, Fruity Delay Bank a full filter, and ETERNITY a bit crusher and three filters. The older Fruity Delay and Fruity Delay 2 have just one cutoff knob.
+
+### Not covered
+
+Efx MOTIONS and Efx REFRACT: their Arturia pages don't describe a delay (MOTIONS is a movement and beat-repeat effect, REFRACT a multi-effect). Tape MELLO-FI and Ozone 11 Vintage Tape are tape-style processors whose pages were not read, so no claim is made. ValhallaSupermassive is on the [reverb comparison](/comparisons/reverbs/), though its maker describes it as both reverbs and delays. Gross Beat, Fruity Granulizer and the chorus and flanger plugins were not read, so no claim is made about them.
+
+## Which one when
+
+Each row gives a suggestion and its reason. **Sourced** marks a claim that comes from a maker's page. **Generic** marks general behaviour not tied to one plugin. **Suggestion** marks our judgement, which you should confirm by ear.
+
+| Situation                                          | Reach for                                                                                      | Why                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A simple tempo-synced echo on a vocal or a lead    | Fruity Delay 3 or Fruity Delay 2                                                               | **Sourced.** Both have tempo-based time and a ping-pong mode. Fruity Delay 3 adds a feedback filter with a choice of low-pass, high-pass and band-pass, and a Tone filter on the output whose high-pass can reduce muddiness. **Suggestion:** Delay 2 has fewer controls and is quicker; Image-Line calls Delay 3 the more sophisticated one.                                                                                            |
+| Echoes that get darker with each repeat            | Delay BRIGADE, Delay TAPE-201, or Fruity Delay 3 with its feedback filter                      | **Sourced.** Arturia calls BRIGADE a "dark" BBD echo. Fruity Delay 3's manual says each echo is filtered again because the filter sits in the loop. **Generic:** that is the principle behind <Term id="bucket-brigade-delay">BBD</Term> and <Term id="tape-delay">tape</Term> delays.                                                                                                                                                   |
+| A tape echo with wobble                            | Delay TAPE-201, EchoBoy, or ValhallaDelay in Tape mode                                         | **Sourced.** TAPE-201 models flutter, motor inertia and background noise. EchoBoy has 30 styles of vintage echo and a flutter control. Valhalla's Tape mode has wow, flutter and splice controls (paraphrased).                                                                                                                                                                                                                          |
+| A clean repeat that stays out of the way           | Fruity Delay 3, with its HP filter type in the feedback path                                   | **Sourced.** Fruity Delay 3's filter sits in the loop, and its HP type passes frequencies above the cutoff. **Suggestion:** no page calls any of these delays "transparent", so use the high-pass so the repeats don't pile up low frequencies. See [EQ the reverb return](/tricks/eq-the-reverb-return/), which says the same filtering works on delay returns.                                                                         |
+| Echoes that duck while the vocal is singing        | ValhallaDelay (a duck mode), Crystallizer (Duck), or any delay with a compressor on the return | **Sourced:** Valhalla (paraphrased) has a one-knob ducking in some modes, and the Crystallizer page lists a built-in Gate and Duck feature. **Generic:** <Term id="ducking">ducking</Term> lowers one sound when another plays. **Suggestion:** for the others, put a compressor after the delay and trigger it from the dry vocal, as in the [sidechain card](/tricks/fruity-limiter-sidechain/), which does this with a kick and bass. |
+| Ping-pong across the stereo field                  | Fruity Delay (any of the three), Delay BRIGADE, ETERNITY, TAPE-201, EchoBoy                    | **Sourced.** All of them list a ping-pong mode. Fruity Delay 3's manual notes that a mono source needs its Pan adjusted to hear the effect. **Suggestion:** at this level the choice is about character, not the ping-pong.                                                                                                                                                                                                              |
+| Rhythmic patterns of several echoes                | Timeless 3, Fruity Delay Bank, Delay ETERNITY (dual modes), PrimalTap                          | **Sourced.** Timeless 3 has two delay lines and up to 16 taps, each of which can be controlled and modulated individually. Fruity Delay Bank has eight banks that can feed each other. ETERNITY has dual serial and dual parallel modes. PrimalTap is a dual delay. See <Term id="multitap-delay">multitap delay</Term>.                                                                                                                 |
+| Lo-fi, crunchy or warped repeats                   | PrimalTap, Fruity Delay 3, Delay ETERNITY                                                      | **Sourced.** PrimalTap's Multiply halves the sample rate as it doubles the time, with the page crediting its character to that trade-off. Fruity Delay 3 has sample-rate and bit reduction in the feedback loop, and ETERNITY has a bit crusher.                                                                                                                                                                                         |
+| Different delay times for the lows, mids and highs | Multiband Delay                                                                                | **Sourced.** 16 bands, each with its own delay, volume and panning.                                                                                                                                                                                                                                                                                                                                                                      |
+| Pitch-shifted, reversed or granular echoes         | Crystallizer, Efx FRAGMENTS, ValhallaFreqEcho, ValhallaDelay (Pitch modes)                     | **Sourced.** Crystallizer: pitch shifting and reversed echo. Efx FRAGMENTS: a granular effect. Valhalla (paraphrased): FreqEcho shifts frequency, and ValhallaDelay has pitch modes.                                                                                                                                                                                                                                                     |
+| A freezing loop of the incoming sound              | PrimalTap                                                                                      | **Sourced.** Its Freeze control captures a slice of the incoming audio and loops it, synced to tempo or a chosen length.                                                                                                                                                                                                                                                                                                                 |
+| A short slapback or a doubling effect              | Any delay, with sync off                                                                       | **Suggestion.** A very short delay time is the same on any of them. Fruity Delay 3's time runs from 1 ms to 1000 ms with tempo sync off. Level-match the dry and wet sound, because a louder signal sounds better.                                                                                                                                                                                                                       |
+| Sizzly S sounds in the repeats                     | A de-esser before the delay send                                                               | **Suggestion.** The [de-essing card](/tricks/band-limited-de-essing/) lists de-essing reverb and delay sends as a variation.                                                                                                                                                                                                                                                                                                             |
+
+## Where the choice matters, and where it doesn't
+
+**It matters for:**
+
+- **Character.** Digital, tape and BBD repeats sound different, and that is the main reason to own more than one delay. If the repeats should melt into the track, pick a tape or BBD delay. If they should be clear and precise, pick a digital one. The page can tell you what each maker says, not what you will hear.
+- **What is in the feedback path.** A filter, a saturator or a bit crusher in the loop acts on every repeat again, so small amounts add up fast. The Fruity Delay 3 manual notes that the filter's resonance can raise the overall feedback even when the Level is below 100%, and that Level can go above 100% for additive feedback. Turn the feedback up slowly.
+- **Ducking.** If you want the repeats to stay out of a vocal, ValhallaDelay and Crystallizer say they can do it themselves, and the rest need a sidechain compressor.
+- **The number of echoes.** A single delay line can't make a rhythmic pattern. For that you need Timeless 3's taps, Fruity Delay Bank's chain or one of the dual-line delays.
+- **Per-band delay and pitch effects.** Multiband Delay, Crystallizer and the other creative delays do things a plain delay can't.
+
+**It doesn't matter much for:**
+
+- **A simple eighth-note echo.** Any of the FL delays, or any of the others, can do it. At this level the time, the feedback amount and the level you send decide the result, not the plugin. This is **our judgement**.
+- **Ping-pong and tempo sync.** Nearly everything in your list has both (see the matrix).
+- **Fruity Delay versus Fruity Delay 2.** Image-Line describes Fruity Delay 2 as an enhanced version of the first, and its page doesn't call either legacy. Which one sounds better is **unknown**.
+- **Which hardware a plugin names.** The vendor naming a unit (Deluxe Memory Man, Prime Time, Space Echo, Echoplex) is marketing text about the model, not a measurement. It tells you the family.
+
+## How to decide on your own material
+
+1. Put the candidate delays in turn on the same send and loop the same bar, with the same delay time in sync.
+2. Match the **level** of the repeats, because a louder echo always sounds better. See <Term id="loudness-matching">loudness matching</Term>.
+3. Describe each one in plain words (clean, dark, wobbly, gritty, wide) before you pick.
+4. If you can't hear a difference once the levels match, use the one that's quickest to set up.
+
+## What was not verified
+
+- **Valhalla.** The Valhalla DSP site refused direct fetches. The ValhallaDelay and ValhallaFreqEcho rows rest on summaries of the vendor pages and one blog post, returned by a search tool. The style and mode names, which modes have ducking, and where the filters sit in each mode should be checked on the product page. Tempo sync for both plugins is **not established** here.
+- **Timeless 3.** The two help pages read don't say anything about tempo sync, ducking, or whether its filters are in the feedback path. They may exist. They are **unknown** here. The "two independent, programmable delay lines" and "Up to 16 delay taps" quotes are from the help start page.
+- **Arturia.** Only the overview pages were read. Delay TAPE-201's page names no hardware maker or model, and none of the three pages mentions ducking. Whether the three have ducking, latency or CPU limits is **unknown**.
+- **EchoBoy.** Ducking and feedback filtering are not described on the product page. EchoBoy has a Style Editor that may cover more. It was not read.
+- **PrimalTap.** The 2.5-second memory figure is on the page, as is the claim that it can sync to tempo. The full control list was not read.
+- **Crystallizer and Efx FRAGMENTS.** Their pages list no parameters or ranges.
+- **Fruity Delay Bank.** The page doesn't give a delay-line count per bank, a maximum delay time or the sync divisions.
+- **Multiband Delay.** Its page doesn't mention tempo sync or ping-pong. The page says it is in the Producer Edition and higher. Whether your edition includes it is a fact about your install that this page doesn't check.
+- **CPU.** None of the sources gives a CPU figure for any delay.
+- **Your versions.** The plugin list gives names only, and the vendor pages describe the current products.

@@ -682,5 +682,107 @@
     "term": "Oversampling",
     "short": "Running a process internally at a multiple of the project's sample rate (for example 4x), then converting back. It reduces aliasing from distortion and limiting and lets a limiter see peaks between the samples, at the cost of CPU and sometimes latency.",
     "seeAlso": ["aliasing", "nyquist-frequency", "true-peak"]
+  },
+  {
+    "id": "multiband-compression",
+    "term": "Multiband compression",
+    "short": "Compression that splits a sound into frequency bands (for example low, mid and high), compresses each band with its own compressor, and adds the bands back together. Each band only reacts to, and only turns down, its own frequency range.",
+    "long": "It lets you control one range (say, the low end) without the rest of the sound being turned down with it. Because the bands get different gains, it also changes the tonal balance as the level changes, like an EQ that moves with the music.",
+    "seeAlso": [
+      "crossover",
+      "linkwitz-riley-crossover",
+      "dynamic-eq",
+      "pumping"
+    ],
+    "lesson": "/concepts/multiband-compression/"
+  },
+  {
+    "id": "crossover",
+    "term": "Crossover",
+    "short": "A pair of filters at one frequency, a low-pass and a high-pass, that splits a sound into the part below and the part above that frequency. Multiband processors use crossovers to make their bands.",
+    "long": "The two filters overlap around the crossover frequency rather than cutting like a wall, so a sound near the crossover is shared between both bands. A good crossover's outputs add back up to the original level.",
+    "seeAlso": [
+      "multiband-compression",
+      "linkwitz-riley-crossover",
+      "filter-slope"
+    ],
+    "lesson": "/concepts/multiband-compression/"
+  },
+  {
+    "id": "linkwitz-riley-crossover",
+    "term": "Linkwitz-Riley crossover",
+    "short": "A crossover whose low and high outputs add back up to a perfectly flat level. The common 24 dB per octave version (LR4) is two identical Butterworth filters in series on each side.",
+    "long": "At the crossover frequency each output is 6 dB down and the two are in phase, so they sum to the original level. The sum is not phase-identical to the input: it has the phase shift of an allpass filter, strongest near the crossover.",
+    "seeAlso": ["crossover", "filter-slope", "phase-shift"],
+    "lesson": "/concepts/multiband-compression/"
+  },
+  {
+    "id": "algorithmic-reverb",
+    "term": "Algorithmic reverb",
+    "short": "A reverb built from delays, filters and feedback that imitate a space, instead of from a recording of a real one. You set it with controls such as size, decay and damping.",
+    "long": "Because it is calculated rather than recorded, an algorithmic reverb can be changed freely and is not tied to one room. A convolution reverb is the other approach: it applies a recorded impulse response.",
+    "seeAlso": ["convolution", "impulse-response", "diffusion", "damping"],
+    "lesson": "/concepts/convolution/"
+  },
+  {
+    "id": "diffusion",
+    "term": "Diffusion",
+    "short": "How densely a reverb packs its reflections. Low diffusion sounds like separate echoes, high diffusion like a smooth wash.",
+    "seeAlso": ["reverb-tail", "early-reflections", "algorithmic-reverb"]
+  },
+  {
+    "id": "damping",
+    "term": "Damping",
+    "short": "How quickly a reverb or delay loses its high frequencies as it decays, like soft furnishings absorbing the top end of a room's echoes.",
+    "seeAlso": ["reverb-tail", "rt60", "low-pass-filter"]
+  },
+  {
+    "id": "plate-reverb",
+    "term": "Plate reverb",
+    "short": "A reverb that was originally made by vibrating a large suspended sheet of metal, giving a dense, bright tail with no distinct room reflections. Plugins imitate that sound.",
+    "seeAlso": ["spring-reverb", "reverb-tail", "early-reflections"]
+  },
+  {
+    "id": "spring-reverb",
+    "term": "Spring reverb",
+    "short": "A reverb that was originally made by sending the signal through metal springs. It has a characteristic boingy, splashy tail. Plugins imitate that sound.",
+    "seeAlso": ["plate-reverb", "reverb-tail"]
+  },
+  {
+    "id": "shimmer-reverb",
+    "term": "Shimmer reverb",
+    "short": "A reverb whose tail is pitch-shifted, usually up an octave, and fed back into the reverb, so the wash climbs in pitch as it fades.",
+    "seeAlso": ["reverb-tail", "feedback", "algorithmic-reverb"]
+  },
+  {
+    "id": "feedback",
+    "term": "Feedback",
+    "short": "Sending some of an effect's output back into its input. In a delay it makes the echo repeat; the feedback amount sets how many repeats you hear before they fade.",
+    "long": "At 100% each repeat is as loud as the last, so the echoes never die away. Anything placed in the feedback path (a filter, a saturator) acts on every repeat again, so its effect builds up with each pass.",
+    "seeAlso": ["ping-pong-delay", "damping", "low-pass-filter"]
+  },
+  {
+    "id": "ping-pong-delay",
+    "term": "Ping-pong delay",
+    "short": "A stereo delay whose repeats alternate between the left and right channels.",
+    "seeAlso": ["feedback", "multitap-delay", "tempo-sync"]
+  },
+  {
+    "id": "multitap-delay",
+    "term": "Multitap delay",
+    "short": "A delay that produces several echoes at different times from one input (several taps on one delay line), rather than one echo that repeats through feedback.",
+    "seeAlso": ["feedback", "ping-pong-delay", "tempo-sync"]
+  },
+  {
+    "id": "bucket-brigade-delay",
+    "term": "Bucket-brigade delay (BBD)",
+    "short": "An analog delay chip that passes the signal along a chain of small stages, one step per clock tick. Slower clocks give longer delays and duller, noisier repeats.",
+    "seeAlso": ["tape-delay", "feedback", "damping"]
+  },
+  {
+    "id": "tape-delay",
+    "term": "Tape delay",
+    "short": "A delay made by recording onto a tape loop and playing it back a moment later. Its repeats get gradually darker and more saturated, and speed wobble (wow and flutter) makes the pitch drift slightly.",
+    "seeAlso": ["bucket-brigade-delay", "feedback", "damping"]
   }
 ]

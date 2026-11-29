@@ -1,0 +1,219 @@
+---
+title: Which reverb when
+description: Your reverbs placed on a map of reverb types (algorithmic, convolution, room, hall, plate, spring, shimmer and creative), with what each maker says about modulation and CPU, a "which one when" guide, and where the choice matters.
+type: comparison
+whyItMatters: You own more than a dozen reverbs, from the plain FL Studio ones to plate, spring and shimmer plugins. They all make a tail, but they make different tails, and some come with ducking, gating or freeze built in. If you know what each one is for, you can pick the one that suits a sound in seconds, and you can tell when any of them would do.
+category: Reverbs
+plugins:
+  - Fruity Reeverb 2
+  - Fruity Reeverb
+  - Luxeverb
+  - Fruity Convolver
+  - Pro-R 2
+  - ValhallaRoom
+  - ValhallaVintageVerb
+  - ValhallaPlate
+  - ValhallaShimmer
+  - ValhallaFutureVerb
+  - ValhallaSupermassive
+  - Rev PLATE-140
+  - Rev SPRING-636
+  - Rev LX-24
+  - Rev INTENSITY
+  - Crystallizer
+  - Efx FRAGMENTS
+glossary:
+  - algorithmic-reverb
+  - convolution
+  - impulse-response
+  - early-reflections
+  - reverb-tail
+  - rt60
+  - diffusion
+  - damping
+  - pre-delay
+  - plate-reverb
+  - spring-reverb
+  - shimmer-reverb
+  - modulation
+  - tempo-sync
+  - wet-dry-mix
+  - send
+  - ducking
+  - sidechain
+  - latency
+  - loudness-matching
+sources:
+  - title: FL Studio online manual, Fruity Reeverb 2
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Reeverb%202.htm
+  - title: FL Studio online manual, Fruity Reeverb
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Reeverb.htm
+  - title: FL Studio online manual, LuxeVerb
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/LuxeVerb.htm
+  - title: FL Studio online manual, Fruity Convolver (via the Fruity Convolver tool guide on this site)
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Convolver.htm
+  - title: FabFilter Pro-R 2 online help
+    url: https://www.fabfilter.com/help/pro-r
+  - title: FabFilter Pro-R 2 online help, Main controls
+    url: https://www.fabfilter.com/help/pro-r/using/maincontrols
+  - title: Valhalla DSP, ValhallaRoom
+    url: https://valhalladsp.com/shop/reverb/valhalla-room/
+  - title: Valhalla DSP, ValhallaVintageVerb
+    url: https://valhalladsp.com/shop/reverb/valhalla-vintage-verb/
+  - title: Valhalla DSP, ValhallaPlate
+    url: https://valhalladsp.com/shop/reverb/valhalla-plate/
+  - title: Valhalla DSP, ValhallaShimmer
+    url: https://valhalladsp.com/shop/reverb/valhalla-shimmer/
+  - title: Valhalla DSP, ValhallaFutureVerb
+    url: https://valhalladsp.com/shop/reverb/valhallafutureverb/
+  - title: Valhalla DSP, ValhallaSupermassive
+    url: https://valhalladsp.com/shop/reverb/valhalla-supermassive/
+  - title: Arturia, Rev PLATE-140
+    url: https://www.arturia.com/products/software-effects/rev-plate140/overview
+  - title: Arturia, Rev SPRING-636
+    url: https://www.arturia.com/products/software-effects/rev-spring636/overview
+  - title: Arturia, Rev LX-24
+    url: https://www.arturia.com/products/software-effects/rev-lx-24/overview
+  - title: Arturia, Rev INTENSITY
+    url: https://www.arturia.com/products/software-effects/rev-intensity/overview
+  - title: Soundtoys, Crystallizer
+    url: https://www.soundtoys.com/product/crystallizer/
+  - title: Arturia, Efx FRAGMENTS
+    url: https://www.arturia.com/products/software-effects/efx-fragments/overview
+---
+
+import Term from '../../../components/Term.astro';
+
+You have a lot of reverbs. This page lays them out on a **map of reverb types**, says which one to reach for in common situations, and says where the choice makes an audible difference and where it doesn't. For how a convolution reverb works, read the [convolution lesson](/concepts/convolution/). For the controls of the one convolution reverb you own, see the [Fruity Convolver guide](/tool-guides/fruity-convolver/). This page doesn't re-explain either.
+
+:::caution[Owner verification pending]
+Every placement below rests on what the plugin's maker says on its own pages. None of it has been checked by ear in your copy of each plugin in FL Studio 26.1.3. The "which one when" table says for each row whether the reason is **Sourced** (a maker's page), **From the lesson** (generic behaviour taught on this site) or **Suggestion** (our judgement). Treat the suggestions as starting points to audition, not verdicts.
+:::
+
+## What the sources cover
+
+| Maker      | Plugins                                                                | What was read                                                                                                                                                                                                                                                                                |
+| ---------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Image-Line | Fruity Reeverb 2, Fruity Reeverb, Luxeverb, Fruity Convolver           | The FL Studio online manual page for each plugin. The manual pages are not versioned, so they may describe a different build than your FL Studio 26.1.3. For Fruity Convolver, this page relies on the [tool guide](/tool-guides/fruity-convolver/), which was written from the manual page. |
+| FabFilter  | Pro-R 2                                                                | The online help's start page and its Main controls page. The help is not versioned on the page either.                                                                                                                                                                                       |
+| Valhalla   | ValhallaRoom, VintageVerb, Plate, Shimmer, FutureVerb, Supermassive    | The product pages, but only as short summaries returned by a search tool. The site refused direct page fetches. So the Valhalla rows below are **paraphrased and less certain** than the others, and they contain no direct quotes. See "What was not verified".                             |
+| Arturia    | Rev PLATE-140, Rev SPRING-636, Rev LX-24, Rev INTENSITY, Efx FRAGMENTS | The product overview page for each plugin. The PDF user manuals were not read, so the modelling claims come from Arturia's marketing text.                                                                                                                                                   |
+| Soundtoys  | Crystallizer                                                           | The product page.                                                                                                                                                                                                                                                                            |
+
+Plugin names come from your FL Studio plugin list, which may be out of date. A name only tells us the plugin exists. Everything else below comes from the sources above. Where a maker doesn't say something, the page says **unknown** or **not stated**.
+
+## Map of the category
+
+Reverbs differ along four axes.
+
+**Axis 1: how the tail is made.** An <Term id="algorithmic-reverb">algorithmic reverb</Term> calculates the tail from delays, filters and feedback, and you shape it with controls (size, decay, <Term id="diffusion">diffusion</Term>, <Term id="damping">damping</Term>). A convolution reverb applies a recorded <Term id="impulse-response">impulse response</Term> to your sound, so the tail is whatever was recorded ([the lesson](/concepts/convolution/) builds this up from one click). Fruity Convolver is your convolution plugin. Pro-R 2 can import impulse responses too, but its help says they are "analyzed", and how it then renders the tail is not stated in what was read.
+
+**Axis 2: what kind of space.** Rooms, halls and chambers are spaces with <Term id="early-reflections">early reflections</Term> and a <Term id="reverb-tail">tail</Term>. A <Term id="plate-reverb">plate</Term> and a <Term id="spring-reverb">spring</Term> are the two classic mechanical reverbs, with no room reflections at all. A <Term id="shimmer-reverb">shimmer</Term> reverb pitch-shifts its tail. The "creative" group makes washes that no real space makes.
+
+**Axis 3: <Term id="modulation">modulation</Term>.** Many reverbs vary their delay lengths slowly. The makers' stated purpose is to stop the tail ringing at fixed pitches, and at high settings it turns into an audible chorus effect.
+
+**Axis 4: CPU.** This is the axis the makers say least about. See the second table below.
+
+A note on honesty: a type name tells you what the maker's model is based on, not how the plugin sounds in your mix. Names like "plate" or "Lexicon 224-style" are the maker's marketing text about the model.
+
+### Placement by type
+
+| Type                          | Your plugins on it                                                                          | Basis (what the maker says)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **General algorithmic**       | Fruity Reeverb 2; Fruity Reeverb; Luxeverb                                                  | Image-Line: Fruity Reeverb 2 "simulates acoustic spaces" and can make reverbs "of up to 20 seconds duration". Fruity Reeverb is the older version: its page calls it a legacy plugin and recommends Reeverb 2. Luxeverb is called "an advanced algorithmic reverb" that can simulate "realistic acoustic spaces of all sizes" and also make "otherworldly" effects with pitch shifting and automatic control of dynamics. Its Size control sets the spacing of the echo arrivals and does not change the decay time.                                                                                                                                                                                                                                |
+| **Convolution**               | Fruity Convolver                                                                            | It applies an impulse response, so the type of space is the one you load. How it works and how its controls map to the lesson: [convolution lesson](/concepts/convolution/), [Fruity Convolver guide](/tool-guides/fruity-convolver/). Which file types it loads is **unknown** (the manual page, as read, names no format).                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Rooms, halls and chambers** | Pro-R 2; ValhallaRoom; ValhallaVintageVerb; ValhallaFutureVerb; Rev LX-24                   | FabFilter: Pro-R 2 has room models "ranging from small ambiences and rooms to large concert halls and huge cathedrals", and its Space control combines the room model and the decay time. Paraphrased from Valhalla's pages: ValhallaRoom is an algorithmic room and hall reverb with sounds from tight ambiences to vast modulated spaces; VintageVerb imitates classic digital reverbs and lists hall, room and chamber modes; FutureVerb is a clean modern reverb with Room, Chamber, Plate, Hall and Cathedral modes. Arturia: Rev LX-24's eight algorithms include Small Hall A and B, Room A, Large Hall B and Chamber, and it is modelled on the Lexicon 224.                                                                                |
+| **Plate**                     | Rev PLATE-140; ValhallaPlate; Pro-R 2 (Plate style); ValhallaVintageVerb (Plate); Rev LX-24 | Arturia: Rev PLATE-140 is a "circuit-accurate recreation" of the EMT 140 plate reverb and its tube preamp, with three plate models. Valhalla (paraphrased): ValhallaPlate is an algorithmic take on the classic plate sound, based on the EMT 140. FabFilter: Pro-R 2's Plate style "replicates the sound of vintage plate reverbs", beside the Modern and Vintage styles. Rev LX-24's Constant Plate, Vocal Plate and Perc Plate A are plate algorithms inside a digital-reverb model.                                                                                                                                                                                                                                                             |
+| **Spring**                    | Rev SPRING-636                                                                              | Arturia: a physically modelled reverb based on the Grampian 636 spring reverb, with eight swappable spring tanks and a choice of two preamp types, one of them a germanium preamp that can be driven for distortion. No other spring reverb is in your list.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Vintage digital**           | Rev LX-24; ValhallaVintageVerb; Pro-R 2 (Vintage style)                                     | Arturia: Rev LX-24 models the algorithms and converters of the Lexicon 224, with emulated 12-bit and 24-bit converters and a "Modern" mode that restores high frequencies. Valhalla (paraphrased): VintageVerb is built on classic digital reverbs of the 1970s and 80s, with 1970s, 1980s and Now colour settings. FabFilter: Pro-R 2's Vintage style is "Based on the sound and character of the early digital reverbs".                                                                                                                                                                                                                                                                                                                          |
+| **Shimmer and pitch**         | ValhallaShimmer; Luxeverb (Pitch section)                                                   | Valhalla (paraphrased): ValhallaShimmer is a pitch-shifting reverb with the pitch shifting in the feedback loop, made for ambient music. Image-Line: Luxeverb's Pitch section "includes a pitch shifter and additional tools for creating shimmer-style and other pitch-modulated reverb effects". It has a feedback mode (pitch shifting inside the reverb loop) and a feedforward mode (two pitched voices alongside the reverb).                                                                                                                                                                                                                                                                                                                 |
+| **Creative and sound design** | ValhallaSupermassive; Rev INTENSITY; Crystallizer; Efx FRAGMENTS                            | Valhalla (paraphrased): Supermassive is built on feedback delay networks, for large reverbs and delays. Arturia: Rev INTENSITY is "Innovative algorithmic reverb" and "a totally original Arturia design", "Not a copy, not an emulation, not a tribute", with a programmable engine of up to 13 modulation destinations, an envelope follower with side-chain, a function generator, a feedback line and a freeze feature. Soundtoys: Crystallizer combines pitch shifting and reversed echo, based on the Eventide H3000's Reverse Shift algorithm. Arturia: Efx FRAGMENTS is a granular effect that lets you "divide, transform, and rebuild any sound". Crystallizer and Efx FRAGMENTS are echo and granular effects, not conventional reverbs. |
+
+Two patterns are worth noticing.
+
+- **Several of your reverbs carry more than one type.** Pro-R 2 has Modern, Vintage and Plate styles. ValhallaVintageVerb and ValhallaFutureVerb have many modes. Rev LX-24 has hall, room, chamber and plate algorithms. So you can try a plate or a hall without leaving one plugin.
+- **Plate has the most overlap.** Rev PLATE-140 and ValhallaPlate are both described as based on the EMT 140, and Pro-R 2 and VintageVerb have a plate setting. Whether the plates sound different in practice is not something the vendor pages say.
+
+### Placement by modulation and CPU
+
+| Plugin               | Modulation (what the maker says)                                                                                                                                                                           | CPU (what the maker says)                                                                                                                                                     |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fruity Reeverb 2** | MOD and SPEED knobs modulate the reverb time with a sine wave. The manual's stated purpose is to break up metallic ringing, and it says extreme values can sound detuned.                                  | Not stated.                                                                                                                                                                   |
+| **Fruity Reeverb**   | Not mentioned.                                                                                                                                                                                             | Not stated.                                                                                                                                                                   |
+| **Luxeverb**         | Mod Amp and Mod Freq modulate the delay-line lengths, which the manual says adds a chorus-like shimmer to the tail. The Envelope section can also modulate Decay or Wet from the dry input or a sidechain. | The HQ switch keeps highs longer "at the expense of some additional CPU usage". The Pitch section can be switched off to save CPU when you don't need it. No figures given.   |
+| **Fruity Convolver** | Not applicable in the usual sense. The impulse editor has envelopes that shape the impulse (see the guide).                                                                                                | Not stated for any control, except that the guide records it detecting leading silence in the impulse to lower CPU load. The lesson explains why a longer impulse costs more. |
+| **Pro-R 2**          | The Character control: from 50% and up the reverb "begins modulating more and more", up to a chorus-like effect at 100%.                                                                                   | Not stated.                                                                                                                                                                   |
+| **Valhalla reverbs** | VintageVerb has a Chorus Space mode (paraphrased from the vendor's mode descriptions). For the others, not established from what was read.                                                                 | Not established.                                                                                                                                                              |
+| **Rev PLATE-140**    | An integrated chorus that can run before or after the reverb.                                                                                                                                              | Not stated.                                                                                                                                                                   |
+| **Rev SPRING-636**   | Not mentioned.                                                                                                                                                                                             | Not stated.                                                                                                                                                                   |
+| **Rev LX-24**        | "Mode Enhancement" adds "subtle modulation and pitch shifts to the reverb tail", and the Advanced panel has a Pitch Shift.                                                                                 | Not stated.                                                                                                                                                                   |
+| **Rev INTENSITY**    | A programmable engine with up to 13 modulation destinations, plus integrated delay modulation.                                                                                                             | Not stated. The page gives only minimum system requirements, not a load figure.                                                                                               |
+
+The sources give **no CPU figures** for any of these reverbs, so this site can't rank them by cost. The only CPU statements are the two for Luxeverb, the leading-silence note for Fruity Convolver, and the lesson's explanation of why a long impulse response costs more ([section 7](/concepts/convolution/#7-ir-length-cpu-and-latency)).
+
+## Adjacent tools
+
+These are not reverbs in the sense above, but they sit near them in your plugin list.
+
+| Tool                                        | What it is, per its maker                                                               |
+| ------------------------------------------- | --------------------------------------------------------------------------------------- |
+| **Fruity Delay 3, Fruity Delay Bank, etc.** | Delays. They are on the [delay comparison](/comparisons/delays/).                       |
+| **ValhallaSpaceModulator, ValhallaUberMod** | Valhalla modulation effects. Their pages were not read, so no claim is made about them. |
+| **V3Reverb**                                | Part of the legacy VOCALOID 3 plugins. Left out.                                        |
+
+## Which one when
+
+Each row gives a suggestion and its reason. **Sourced** marks a claim that comes from a maker's page. **From the lesson** marks generic behaviour taught on this site. **Suggestion** marks our judgement, which you should confirm by ear.
+
+| Situation                                            | Reach for                                                                    | Why                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A plain reverb on a send for a vocal or a snare      | Fruity Reeverb 2                                                             | **Sourced.** It has low cut, high cut and pre-delay controls (with a tempo switch), and the manual says to set DRY to minimum and WET to maximum on a send track. **From the lesson and the trick card:** a <Term id="send">send</Term> keeps one shared reverb for many tracks, and the [EQ the reverb return](/tricks/eq-the-reverb-return/) card uses Fruity Reeverb 2 that way. **Suggestion:** it is already in FL, so it's a good default.                                                                                                |
+| A realistic room, hall or chamber                    | Pro-R 2, ValhallaRoom, or Luxeverb                                           | **Sourced.** Pro-R 2 has room models from small ambiences to cathedrals and a Distance control for how far away the source sounds. Luxeverb is described as simulating realistic acoustic spaces of all sizes. ValhallaRoom is described (paraphrased) as a room and hall reverb. **Suggestion:** audition at the same decay time.                                                                                                                                                                                                              |
+| A plate on a vocal, snare or other short sound       | Rev PLATE-140, ValhallaPlate, or Pro-R 2 in Plate style                      | **Sourced.** All three describe plate sounds. Arturia names the EMT 140 and a tube preamp for Rev PLATE-140, and lists pre-delay, damping, a pre-filter and a post-EQ. **From the lesson:** a plate has no room reflections, so it adds density rather than a place. **Suggestion:** use a plate when you want the sound thicker, not farther away.                                                                                                                                                                                             |
+| A spring reverb sound                                | Rev SPRING-636                                                               | **Sourced.** It is the only spring reverb in your list. Arturia describes it as physically modelled on the Grampian 636, with eight spring tanks. What to use it on is **not stated** on the page.                                                                                                                                                                                                                                                                                                                                              |
+| A classic 80s digital reverb sound                   | Rev LX-24 or ValhallaVintageVerb (1980s colour)                              | **Sourced.** Arturia models the Lexicon 224's algorithms and converters. Valhalla (paraphrased) describes VintageVerb as built on classic digital reverbs with a 1980s colour setting. Pro-R 2's Vintage style is "Based on the sound and character of the early digital reverbs".                                                                                                                                                                                                                                                              |
+| A big, slowly rising ambient wash                    | ValhallaShimmer; or Luxeverb with its Pitch section; or ValhallaSupermassive | **Sourced.** Valhalla (paraphrased): Shimmer pitch-shifts inside the feedback loop for ambient music, and Supermassive is built for large reverbs and delays. Luxeverb has pitch-shifted reverb tools. **Suggestion:** start with Shimmer for a conventional shimmer, since it is built for exactly that.                                                                                                                                                                                                                                       |
+| A reverb that steps aside while the vocal sings      | Pro-R 2 (Ducking); Luxeverb (Envelope, negative Scale); Rev LX-24 (Ducking)  | **Sourced.** FabFilter says the Ducking knob sets "the range of the integrated, intelligent ducking feature". Image-Line says the Envelope Scale gives gated reverb when positive and "ducking sidechain reverb" when negative. Arturia lists ducking, gate and tremolo for Rev LX-24. **From the lesson:** this is <Term id="ducking">ducking</Term>. **Suggestion:** if your reverb has none of these, duck the return with a compressor, as in the [sidechain card](/tricks/fruity-limiter-sidechain/), which does the same thing to a bass. |
+| A gated or cut-off reverb tail                       | Luxeverb (Envelope, positive Scale); Pro-R 2 (Auto Gate)                     | **Sourced.** The Luxeverb Envelope section produces gated reverb at positive Scale values, and Pro-R 2's Auto Gate "enables and controls the automatic gating feature", with gate time and host sync options listed on the start page.                                                                                                                                                                                                                                                                                                          |
+| A frozen, endless reverb for a transition or a drone | Pro-R 2, Luxeverb, or Rev INTENSITY                                          | **Sourced.** All three list a Freeze feature. FabFilter says Freeze brings the reverb into a state of "eternal" decay. Luxeverb's Freeze mode cuts the input and holds the sound, and its Sustain mode keeps the input open so the sound keeps building.                                                                                                                                                                                                                                                                                        |
+| Use a real room or a strange object as the reverb    | Fruity Convolver                                                             | **From the lesson.** Convolution lets you load any recorded space or object, and the [lesson](/concepts/convolution/) has creative-IR demos. **Sourced:** the manual says you can load your own impulse responses; the [guide](/tool-guides/fruity-convolver/) maps the controls. Pro-R 2 can also import IRs (WAV and AIFF per FabFilter).                                                                                                                                                                                                     |
+| A reverb that is less muddy or harsh                 | Pro-R 2 (Decay Rate EQ); or any reverb with an EQ on the return              | **Sourced.** FabFilter lists a 6-band Decay Rate EQ with shelf, bell and notch filters. **Suggestion:** the [EQ the reverb return](/tricks/eq-the-reverb-return/) card shows the generic fix, which works with every reverb here.                                                                                                                                                                                                                                                                                                               |
+| A metallic ring on a sustained sound                 | Fruity Reeverb 2 (MOD, SPEED); Pro-R 2 (Character above 50%)                 | **Sourced.** The Fruity Reeverb 2 manual says the modulation is to break up the metallic ringing associated with artificial reverb. Pro-R 2's Character modulates the reverb from 50% up.                                                                                                                                                                                                                                                                                                                                                       |
+| Sizzly S sounds in the reverb                        | Any reverb, with a de-esser before the send                                  | **Suggestion.** The [de-essing card](/tricks/band-limited-de-essing/) lists de-essing reverb and delay sends as a variation.                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| A reverb you can tempo-sync the pre-delay of         | Fruity Reeverb 2 (TEMPO switch), Luxeverb (T switch beside P.Delay)          | **Sourced.** Both pages describe a tempo option for pre-delay. See <Term id="tempo-sync">tempo sync</Term> and <Term id="pre-delay">pre-delay</Term>.                                                                                                                                                                                                                                                                                                                                                                                           |
+| Hear what is a reverb and what is just louder        | Any, with a level-matched A/B                                                | **From the lesson.** A louder signal usually sounds better, and reverb adds level. See <Term id="loudness-matching">loudness matching</Term> and the [convolution lesson](/concepts/convolution/)'s level-matched A/B.                                                                                                                                                                                                                                                                                                                          |
+
+## Where the choice matters, and where it doesn't
+
+**It matters for:**
+
+- **The type of reverb.** A plate, a spring, a room and a shimmer wash are different sounds, and one can't stand in for another. A plate thickens a vocal. A room puts it somewhere. A spring has its own splashy character. Pick the type first.
+- **Algorithmic or convolution.** An algorithmic reverb is a set of controls you can change freely. A convolution reverb is as good as the impulse you load and gives you a real space or an odd object, but you shape it less (the Fruity Convolver guide covers what you can change). The [lesson](/concepts/convolution/) shows the cost and latency trade-off.
+- **Extra features.** Ducking, gating, freeze and pitch shifting are present in some of these reverbs and absent from others. If you need one, the choice is made for you: Pro-R 2, Luxeverb, Rev LX-24 and Rev INTENSITY list the dynamic ones in their sources. For the plain FL reverbs, no such feature is mentioned.
+- **Modulation.** Fixed-pitch ringing on sustained notes is the problem modulation is made for, according to Image-Line. A reverb with no modulation setting (Fruity Reeverb, Rev SPRING-636 as far as the pages say) has to be fixed some other way.
+- **Latency and CPU for convolution.** The lesson explains that a longer impulse costs more CPU, and that latency depends on the block size. Neither is stated for any of your algorithmic reverbs, so measure.
+
+**It doesn't matter much for:**
+
+- **A background reverb on a send.** Once the reverb is a few dB under the dry sound, filtering the return and setting the pre-delay change the result more than the badge on the plugin. This is **our judgement**, not a vendor claim. The [EQ the reverb return](/tricks/eq-the-reverb-return/) card works with any of them.
+- **Fruity Reeverb versus Fruity Reeverb 2.** Image-Line itself calls the first one a legacy plugin and recommends the second.
+- **Which plate.** Rev PLATE-140, ValhallaPlate and the Pro-R 2 plate style are all described as plate reverbs. Whether you can hear the difference on your own material is something only your ears can say.
+- **Which "famous hardware" a plugin names.** The vendor naming a unit (EMT 140, Lexicon 224, Grampian 636) is marketing text about the model, not a measurement. It tells you the family.
+
+## How to decide on your own material
+
+1. Put the candidate reverbs in turn on the same send and loop the same bar, with the same decay time.
+2. Match the **level** of the reverb, because a louder tail always sounds better.
+3. Describe each one in plain words (wide, dense, grainy, metallic, far away) before you pick.
+4. If you can't hear a difference once the levels match, use the one that's quickest to set up.
+
+## What was not verified
+
+- **Valhalla.** The Valhalla DSP site refused direct fetches, so the six Valhalla rows rest on summaries of the vendor pages returned by a search tool. They are paraphrased, not quoted, and the details (mode names, whether a plugin modulates, how many modes there are) should be checked on the product pages. CPU and modulation for ValhallaRoom, Plate, Shimmer, FutureVerb and Supermassive are **unknown** here.
+- **Fruity Convolver.** Its row relies on the [tool guide](/tool-guides/fruity-convolver/), whose "What is known and what is not" table lists what is unknown: units, supported file types and CPU cost.
+- **Pro-R 2.** FabFilter's help pages named most controls without describing them, so the Modern style, Space, Thickness and Distance have no description beyond the lines above. The Decay Rate EQ page was not read, and the Impulse Response import page returned 404, so the only statement about importing comes from the start page. How imported impulses are used, and the CPU cost, are **unknown**.
+- **Arturia.** Only the overview pages were read. Latency, CPU and full control lists are **unknown**. The three plate models in Rev PLATE-140 and the eight spring tanks in Rev SPRING-636 are not named on the pages.
+- **Luxeverb.** The manual page has stable and beta variants with slightly different parameter names, and the beta adds a Freeze mode and a Feedback control. The stable page was used. Your FL Studio 26.1.3 may match either.
+- **Crystallizer and Efx FRAGMENTS.** Their pages don't list parameters, so only their general descriptions appear.
+- **ValhallaSpaceModulator and ValhallaUberMod.** Not read, so nothing is claimed.
+- **Your versions.** The plugin list gives names only, and the vendor pages describe the current products.
