@@ -746,7 +746,8 @@
   {
     "id": "ceiling",
     "term": "Ceiling",
-    "short": "The maximum output level a limiter allows. Nothing leaves the limiter above it.",
+    "short": "The maximum output level a limiter is set to allow. Nothing is meant to leave the limiter above it.",
+    "long": "Without true-peak limiting, inter-sample peaks can still go above the ceiling once the signal is converted back to analog.",
     "seeAlso": ["limiter", "true-peak", "dbfs"]
   },
   {
