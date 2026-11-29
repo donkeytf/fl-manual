@@ -167,8 +167,13 @@ export interface MultibandSession {
   /** (Re)starts `req` from the top of the loop. Call directly from a click handler. */
   start(req: MbPlayRequest): Promise<void>;
   stop(id: string): void;
-  /** Applies new settings to the demo if it is the active one (otherwise ignored). */
-  update(id: string, settings: MbSettings): void;
+  /**
+   * Applies new settings to the demo if it is the active one. Settings sent while that
+   * demo's Play is still loading are kept and applied once the chain is installed.
+   * `reset` (presets) restarts the loudness match from 0 dB instead of holding the gain;
+   * a mode switch always does.
+   */
+  update(id: string, settings: MbSettings, opts?: { reset?: boolean }): void;
   setBypass(bypassed: boolean): void;
   setMasterDb(db: number): void;
   readouts(id: string): MbReadouts | null;
@@ -191,6 +196,15 @@ export function createMultibandSession(deps: MbSessionDeps): MultibandSession {
   };
   const listeners = new Set<() => void>();
   const remeasure = createRemeasureScheduler(() => engine);
+  /** Latest settings sent while their demo was loading (applied after install). */
+  let pending: { id: string; settings: MbSettings; reset: boolean } | null =
+    null;
+  // a function, so TypeScript does not narrow `pending` to null across the awaits in start()
+  const takePending = () => {
+    const p = pending;
+    pending = null;
+    return p;
+  };
 
   function set(patch: Partial<MbSnapshot>) {
     snapshot = { ...snapshot, ...patch };
@@ -267,6 +281,7 @@ export function createMultibandSession(deps: MbSessionDeps): MultibandSession {
 
     async start(req) {
       const my = ++seq;
+      pending = null;
       set({ loadingId: req.id, error: null, errorId: null });
       try {
         const eng = (engine ??= deps.createEngine());
@@ -295,6 +310,9 @@ export function createMultibandSession(deps: MbSessionDeps): MultibandSession {
         eng.setMasterVolumeDb(snapshot.masterDb);
         eng.play();
         set({ loadingId: null, activeId: req.id, playing: true });
+        const late = takePending();
+        if (late && late.id === req.id)
+          session.update(req.id, late.settings, { reset: late.reset });
       } catch (err) {
         if (my !== seq) return;
         engine?.stop();
@@ -315,7 +333,15 @@ export function createMultibandSession(deps: MbSessionDeps): MultibandSession {
       set({ playing: false, loadingId: null });
     },
 
-    update(id, settings) {
+    update(id, settings, opts) {
+      if (snapshot.loadingId === id) {
+        pending = {
+          id,
+          settings,
+          reset: Boolean(opts?.reset || pending?.reset),
+        };
+        return;
+      }
       if (!current || current.id !== id || !chain || !engine) return;
       const d = diffSettings(current.settings, settings);
       current = { ...current, settings };
@@ -334,8 +360,14 @@ export function createMultibandSession(deps: MbSessionDeps): MultibandSession {
         // re-enabling resets the match and measures afresh: no remeasure needed
         remeasure.cancel();
         engine.setMatchingEnabled(d.matching);
-      } else if (d.remeasure && effectiveMatching(settings))
-        remeasure.schedule();
+      } else if (d.remeasure && effectiveMatching(settings)) {
+        // large changes (a preset, a mode switch) would leave B far too loud or too
+        // quiet under the old gain: start again from 0 dB; knob drags hold the gain
+        if (opts?.reset || d.mode !== undefined) {
+          remeasure.cancel();
+          engine.remeasure({ reset: true });
+        } else remeasure.schedule();
+      }
     },
 
     setBypass(b) {

@@ -63,6 +63,11 @@ export interface Levels {
   rmsDb: number;
 }
 
+export interface RemeasureOptions {
+  /** Ramp the match gain to 0 dB first instead of holding it (after large changes). */
+  reset?: boolean;
+}
+
 export interface MatchInfo {
   enabled: boolean;
   /** True once the static match gain is applied (and not clamped at +/-24 dB). */
@@ -172,10 +177,14 @@ export interface AudioEngine {
   setBypass(bypassed: boolean): void;
   setMatchingEnabled(enabled: boolean): void;
   /**
-   * Restarts the loudness measurement, holding the current match gain until the new
-   * estimate is ready. Call it (debounced) after changing processor parameters.
+   * Restarts the loudness measurement. By default the current match gain is held until
+   * the new estimate is ready: call it (debounced) after a knob drag, where the loudness
+   * changes a little. With `{ reset: true }` the gain is ramped back to 0 dB over the
+   * crossfade time (cancelling any glide in flight) before measuring afresh: use it after
+   * large changes (a preset, a mode switch, a new source), where the old gain would make
+   * B much too loud or too quiet for the 3 s measurement.
    */
-  remeasure(): void;
+  remeasure(options?: RemeasureOptions): void;
   getMatchState(): MatchInfo;
   setMasterVolumeDb(db: number): void;
   getLevels(point: 'pre' | 'post'): Levels;
@@ -657,8 +666,13 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
       }
     },
 
-    remeasure() {
-      match = remeasureState(match);
+    remeasure(options) {
+      if (!options?.reset) {
+        match = remeasureState(match);
+        return;
+      }
+      match = initialMatchState();
+      if (ctx && graph) rampTo(graph.matchGain.gain, 1, ctx, opts.crossfadeSec);
     },
 
     getMatchState() {

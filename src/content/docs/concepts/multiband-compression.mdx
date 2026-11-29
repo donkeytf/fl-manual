@@ -133,7 +133,7 @@ Play the mix and choose **Tame the lows only**: the low meter moves with the kic
 
 Each band runs the gain computer from the compression lesson (Giannoulis, Massberg and Reiss 2012, eq. (4); see [section 2 of the compression lesson](/concepts/compression/)) on its own level: `GR_k = x_k − f(x_k; T_k, R_k, W)`, with a 6 dB knee `W` here.
 
-Why band levels are lower: if a signal's energy is split evenly between two bands, each band holds half the power, which is 3 dB below the whole. Unevenly split, the weaker band is lower still. In your mix the low band holds the biggest peaks (about −3 dBFS) while the mid and high bands peak around −7 dBFS, which is why the same threshold makes the low band work hardest.
+Why band levels are lower: if a signal's energy is split evenly between two bands, each band holds half the power, which is 3 dB below the whole. Unevenly split, the weaker band is lower still. Measured on your Song A mix over the whole loop, split at the demo's default crossovers (150 Hz and 2.5 kHz), the low band peaks at about −3 dBFS and the mid and high bands at about −5 dBFS (a test checks these figures against the stems). That is part of why the same threshold makes the low band work hardest.
 
 The black line on the plot is `|Σ m_k · 10^((makeup_k + GR_k)/20) · H_k(f)|`, where `H_k` is band `k`'s filter response and `m_k` its solo/mute switch. A per-band <Term id="makeup-gain">makeup gain</Term> moves one band up or down: that is a static EQ move on top of the compression.
 

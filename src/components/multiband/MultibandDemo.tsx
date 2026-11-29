@@ -172,7 +172,7 @@ export function MultibandDemo(props: MultibandDemoProps): JSX.Element {
       if (playing) void session.start({ id, source: p.source, settings: next });
       return;
     }
-    session.update(id, next);
+    session.update(id, next, { reset: true });
   };
 
   const compKeys = COMP_CONTROL_ORDER.filter((k) => controls.includes(k));
@@ -438,7 +438,7 @@ export function MultibandDemo(props: MultibandDemoProps): JSX.Element {
         />
       )}
 
-      <p class="cmp-fixed">
+      <p class="cmp-fixed mb-fixed">
         {controls.length > 0 ? 'Fixed in this demo: ' : 'Settings: '}
         {describeFixed(settings, controls)}.
       </p>

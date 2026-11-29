@@ -225,7 +225,7 @@ export function CompressorDemo(props: CompressorDemoProps): JSX.Element {
       if (playing) void session.start({ id, source: src, settings: next });
       return;
     }
-    void session.update(id, next);
+    void session.update(id, next, { reset: true });
   };
 
   const sourceOptions = config.sources ?? [sourceId(source)];

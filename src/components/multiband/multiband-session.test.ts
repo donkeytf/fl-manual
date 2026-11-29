@@ -236,6 +236,58 @@ describe('multiband session', () => {
     expect(feeders.map((g) => g.gain.value).sort()).toEqual([0, 1]);
   });
 
+  it('a mode switch or a preset resets the match to 0 dB at once; a knob drag holds it', async () => {
+    vi.useFakeTimers();
+    const t = setup();
+    await t.session.start({ id: 'a', source: 'mix', settings });
+    const rm = t.engine.remeasure as unknown as ReturnType<typeof vi.fn>;
+    const single = applyPatch(settings, { mode: 'single' });
+    t.session.update('a', single);
+    expect(rm).toHaveBeenLastCalledWith({ reset: true });
+    const preset = applyPatch(single, { single: { ratio: 10 } });
+    t.session.update('a', preset, { reset: true });
+    expect(rm).toHaveBeenCalledTimes(2);
+    expect(rm).toHaveBeenLastCalledWith({ reset: true });
+    // a knob drag: debounced, and the held gain is kept (no reset option)
+    t.session.update('a', applyPatch(preset, { single: { ratio: 11 } }));
+    expect(rm).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(REMEASURE_DEBOUNCE_MS + 1);
+    expect(rm).toHaveBeenCalledTimes(3);
+    expect(rm.mock.calls[2]).toEqual([]);
+  });
+
+  it('a source change rebuilds the chain, which resets the match (setProcessor)', async () => {
+    const t = setup();
+    await t.session.start({ id: 'a', source: 'mix', settings });
+    await t.session.start({ id: 'a', source: 'bass_140', settings });
+    expect(t.calls.filter((c) => c === 'setProcessor')).toHaveLength(2);
+    expect(t.calls.indexOf('load:bass_140')).toBeLessThan(
+      t.calls.lastIndexOf('setProcessor'),
+    );
+  });
+
+  it('applies settings changed while Play was still loading', async () => {
+    const t = setup();
+    const playing = t.session.start({ id: 'a', source: 'mix', settings });
+    expect(t.session.getSnapshot().loadingId).toBe('a');
+    const late = applyPatch(settings, {
+      mode: 'single',
+      bands: [{ thresholdDb: -40 }, {}, {}],
+    });
+    t.session.update('a', late, { reset: true });
+    await playing;
+    expect(t.comps[0].setParams).toHaveBeenCalledWith(
+      expect.objectContaining({ thresholdDb: -40 }),
+    );
+    const output = t.processor()?.output as MockNode;
+    const feeders = t.ctx.nodes.filter(
+      (n): n is MockGain => n instanceof MockGain && n.outputs.includes(output),
+    );
+    // the single path is now the one you hear
+    expect(feeders.map((g) => g.gain.value).sort()).toEqual([0, 1]);
+    expect(t.engine.remeasure).toHaveBeenCalledWith({ reset: true });
+  });
+
   it('pauses matching while a band is soloed and resumes it after', async () => {
     vi.useFakeTimers();
     const t = setup();

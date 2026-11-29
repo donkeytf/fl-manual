@@ -128,6 +128,7 @@ describe('MultibandDemo', () => {
         mode: 'single',
         single: expect.objectContaining({ ratio: 10 }),
       }),
+      { reset: true }, // a preset restarts the loudness match from 0 dB
     );
     const shown = screen
       .getByTestId('listen-slot')

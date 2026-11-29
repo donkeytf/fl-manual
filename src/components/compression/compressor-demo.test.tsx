@@ -115,6 +115,7 @@ describe('CompressorDemo', () => {
     expect(s.update).toHaveBeenCalledWith(
       'ratio',
       expect.objectContaining({ ratio: 30 }),
+      { reset: true }, // a preset restarts the loudness match from 0 dB
     );
     // the visible note (hidden sizer copies of every note sit in the same slot)
     const shown = screen

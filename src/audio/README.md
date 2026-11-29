@@ -46,7 +46,7 @@ button.addEventListener('click', async () => {
 | `setProcessor(p \| null)`                                                 | Plugs `{ input, output, latencySeconds?, dispose? }` into the processor slot. `null` = passthrough.                       |
 | `setBypass(bool)` / `bypassed`                                            | `true` = hear A (dry), `false` = hear B (processed). 30 ms linear crossfade, no clicks.                                   |
 | `setMatchingEnabled(bool)` / `getMatchState()`                            | Loudness matching (on by default). Returns `{ enabled, matched, measuring, gainDb, targetDb }`.                           |
-| `remeasure()`                                                             | Restarts the loudness measurement, holding the current match gain. Call it (debounced) after a parameter change.          |
+| `remeasure(options?)`                                                     | Restarts the loudness measurement, holding the current match gain. `{ reset: true }` ramps it to 0 dB first (see below).  |
 | `setMasterVolumeDb(db)` / `masterVolumeDb`                                | Default −12 dB, clamped to ≤ 0 dB. `-Infinity` = silent.                                                                  |
 | `getLevels('pre' \| 'post')`                                              | `{ peakDb, rmsDb }` from AnalyserNodes (max of the two channels), floored at −100 dB.                                     |
 | `limiterReductionDb`                                                      | Latest limiter gain reduction posted by the worklet (about every 50 ms).                                                  |
@@ -111,6 +111,11 @@ changes come from the processor.
 - `remeasure()` restarts the integration, holding the current gain until the new estimate is ready. Demos call it
   250 ms after the last parameter change (`createRemeasureScheduler`): compression, EQ, convolution, the vocal-chain
   bench (and the other dev benches), and each new ear-training round, whose answer buttons stay disabled until the round is matched. The synth demos switch matching off (there is no dry signal to match).
+- `remeasure({ reset: true })` is for large changes (a preset, the multiband mode switch): holding a gain measured
+  for very different settings would leave B up to 24 dB too loud or too quiet for the 3 s measurement, with the safety
+  limiter pumping. It cancels any glide in flight, ramps the gain to 0 dB over the crossfade time (30 ms) and measures
+  afresh, so the badge shows "measuring". The compression and multiband demos use it for presets and the mode switch,
+  and keep the holding remeasure for knob drags. A new source rebuilds the chain, and `setProcessor` already resets.
 - `getMatchState()`: `measuring` is true while integrating after a reset; `matched` is true once the static gain is
   applied and not at the ±24 dB clamp. Both are false when matching is off.
 - This is not a calibrated LUFS meter: no relative gate and no exact filter coefficients. It is meant to remove the

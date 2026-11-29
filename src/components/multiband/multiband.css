@@ -110,3 +110,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* room for three lines, so a longer or shorter summary never moves the player below */
+.mb-fixed {
+  min-height: calc(3 * 1.5em);
+}

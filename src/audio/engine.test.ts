@@ -620,6 +620,49 @@ describe('static loudness-match offset (not an AGC)', () => {
     }
   });
 
+  it('remeasure({ reset: true }) cancels the held gain, ramps to 0 dB and measures afresh', async () => {
+    vi.useFakeTimers();
+    try {
+      engine = makeEngine();
+      gesture = true;
+      await engine.start();
+      const c = ctx();
+      let wet = 0.025; // 12 dB quieter than dry: the match gain goes to about +12 dB
+      driveTaps(
+        c,
+        () => 0.1,
+        () => wet,
+      );
+      await advance(c, 4);
+      expect(engine.getMatchState().gainDb).toBeCloseTo(12.04, 1);
+      const mg = findMatchGain(c);
+
+      wet = 0.1; // a preset made B as loud as A: holding +12 dB would blast it
+      engine.remeasure({ reset: true });
+      expect(engine.getMatchState()).toMatchObject({
+        measuring: true,
+        matched: false,
+        gainDb: 0,
+        targetDb: null,
+      });
+      // any glide in flight is cancelled, then a short ramp ends at unity gain
+      endsAt(mg, 1);
+      const ramp = mg.gain.events.at(-1)!;
+      expect(ramp.type).toBe('linear');
+      expect(ramp.time - c.currentTime).toBeCloseTo(0.03, 9);
+      await advance(c, 2.5);
+      expect(engine.getMatchState()).toMatchObject({
+        measuring: true,
+        gainDb: 0,
+      });
+      await advance(c, 1);
+      expect(engine.getMatchState().matched).toBe(true);
+      expect(engine.getMatchState().gainDb).toBeCloseTo(0, 1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('remeasure() before start() is harmless and loading new stems re-measures', async () => {
     engine = makeEngine();
     expect(() => engine.remeasure()).not.toThrow();

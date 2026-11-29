@@ -32,6 +32,7 @@ import {
   defaultSettings,
   sourceStems,
 } from './model';
+import { processBands } from '../../audio/bands-core';
 import { processMultiband, renderMultiband, sumStems } from './safety-render';
 
 const root = resolve(__dirname, '../../..');
@@ -47,6 +48,8 @@ const stemInfo = (id: string) => {
 const songOf = (id: string) => stemInfo(id).song;
 
 const SECONDS = 2;
+/** Length of the real loops decoded for the checks below, s. */
+const REAL_SECONDS = 14; // the whole 8-bar loop (13.7 s)
 
 interface Case {
   name: string;
@@ -194,7 +197,7 @@ function real(id: string): Channels {
         '-i',
         flacPath(id),
         '-t',
-        String(SECONDS * 2),
+        String(REAL_SECONDS),
         '-c:a',
         'pcm_s16le',
         '-f',
@@ -217,9 +220,33 @@ describe.runIf(realAvailable)(
       const r = renderMultiband({
         sampleRate: 44100,
         settings: c.settings,
-        stems: stemsFor(c.effective, real),
+        // the first 4 s keep the preset sweep fast; the level check uses the whole loop
+        stems: stemsFor(c.effective, (id) =>
+          real(id).map((ch) => ch.subarray(0, 4 * 44100)),
+        ),
       });
       expect(r.outputPeak, c.name).toBeLessThanOrEqual(CEILING_LINEAR);
+    });
+  },
+);
+
+describe.runIf(realAvailable)(
+  'band peak levels quoted in the lesson (section 3 deep dive)',
+  () => {
+    it('the mix peaks near −3 dBFS in the low band and near −5 dBFS in the mid and high bands', () => {
+      const mix = sumStems(stemsFor('mix', real));
+      const peaks = [0, 0, 0];
+      for (const ch of mix)
+        processBands([150, 2500], 44100, ch).forEach((b, k) => {
+          for (const v of b) peaks[k] = Math.max(peaks[k], Math.abs(v));
+        });
+      const db = peaks.map((p) => 20 * Math.log10(p));
+      expect(db[0]).toBeGreaterThan(-4);
+      expect(db[0]).toBeLessThan(-2);
+      for (const k of [1, 2]) {
+        expect(db[k], `band ${k}`).toBeGreaterThan(-6.5);
+        expect(db[k], `band ${k}`).toBeLessThan(-4);
+      }
     });
   },
 );

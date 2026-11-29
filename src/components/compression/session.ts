@@ -252,8 +252,16 @@ export interface CompressionSession {
   /** (Re)starts `req` from the top of the loop. Call directly from a click handler. */
   start(req: PlayRequest): Promise<void>;
   stop(id: string): void;
-  /** Applies new settings to the demo if it is the active one (otherwise ignored). */
-  update(id: string, settings: DemoSettings): Promise<void>;
+  /**
+   * Applies new settings to the demo if it is the active one. Settings sent while that
+   * demo's Play is still loading are kept and applied once the chain is installed.
+   * `reset` (presets) restarts the loudness match from 0 dB instead of holding the gain.
+   */
+  update(
+    id: string,
+    settings: DemoSettings,
+    opts?: { reset?: boolean },
+  ): Promise<void>;
   setBypass(bypassed: boolean): void;
   setMasterDb(db: number): void;
   readouts(id: string): LiveReadouts | null;
@@ -284,6 +292,15 @@ export function createCompressionSession(
   // A parameter change alters B's loudness: re-measure the static match offset once the
   // control settles (setProcessor already resets it when the chain is rebuilt).
   const remeasure = createRemeasureScheduler(() => engine);
+  /** Latest settings sent while their demo was loading (applied after install). */
+  let pending: { id: string; settings: DemoSettings; reset: boolean } | null =
+    null;
+  // a function, so TypeScript does not narrow `pending` to null across the awaits in start()
+  const takePending = () => {
+    const p = pending;
+    pending = null;
+    return p;
+  };
 
   function set(patch: Partial<SessionSnapshot>) {
     snapshot = { ...snapshot, ...patch };
@@ -383,6 +400,7 @@ export function createCompressionSession(
 
     async start(req) {
       const my = ++seq;
+      pending = null;
       set({ loadingId: req.id, error: null, errorId: null });
       try {
         const eng = (engine ??= deps.createEngine());
@@ -407,6 +425,9 @@ export function createCompressionSession(
         eng.setMasterVolumeDb(snapshot.masterDb);
         play(eng);
         set({ loadingId: null, activeId: req.id, playing: true });
+        const late = takePending();
+        if (late && late.id === req.id)
+          await session.update(req.id, late.settings, { reset: late.reset });
       } catch (err) {
         if (my !== seq) return;
         halt();
@@ -426,7 +447,15 @@ export function createCompressionSession(
       set({ playing: false, loadingId: null });
     },
 
-    async update(id, settings) {
+    async update(id, settings, opts) {
+      if (snapshot.loadingId === id) {
+        pending = {
+          id,
+          settings,
+          reset: Boolean(opts?.reset || pending?.reset),
+        };
+        return;
+      }
       if (!current || current.id !== id || !chain || !engine) return;
       const prev = current.settings;
       const req = { ...current, settings };
@@ -452,8 +481,14 @@ export function createCompressionSession(
       const diff = changedParams(prev, settings);
       if (Object.keys(diff).length > 0) chain.comp.setParams(diff);
       if (settings.mix !== prev.mix) chain.setMix(settings.mix);
-      if (Object.keys(diff).length > 0 || settings.mix !== prev.mix)
-        remeasure.schedule();
+      if (Object.keys(diff).length > 0 || settings.mix !== prev.mix) {
+        // a preset is a large change: holding the old gain would leave B far too loud
+        // or too quiet while it re-measures, so start again from 0 dB
+        if (opts?.reset && settings.matching) {
+          remeasure.cancel();
+          engine.remeasure({ reset: true });
+        } else remeasure.schedule();
+      }
       if (settings.matching !== prev.matching)
         engine.setMatchingEnabled(settings.matching);
     },

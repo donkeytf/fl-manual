@@ -348,4 +348,44 @@ describe('compression session', () => {
       expect.any(Number),
     );
   });
+
+  it('a preset resets the loudness match to 0 dB at once; a knob change holds it', async () => {
+    vi.useFakeTimers();
+    try {
+      const t = setup();
+      await t.session.start({
+        id: 'a',
+        source: { stem: 'drums_140' },
+        settings,
+      });
+      const rm = t.engine.remeasure as unknown as ReturnType<typeof vi.fn>;
+      await t.session.update('a', applySettings(settings, { ratio: 30 }), {
+        reset: true,
+      });
+      expect(rm).toHaveBeenCalledTimes(1);
+      expect(rm).toHaveBeenLastCalledWith({ reset: true });
+      await t.session.update('a', applySettings(settings, { ratio: 20 }));
+      expect(rm).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(300);
+      expect(rm).toHaveBeenCalledTimes(2);
+      expect(rm.mock.calls[1]).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('applies settings changed while Play was still loading', async () => {
+    const t = setup();
+    const playing = t.session.start({
+      id: 'a',
+      source: { stem: 'drums_140' },
+      settings,
+    });
+    expect(t.session.getSnapshot().loadingId).toBe('a');
+    await t.session.update('a', applySettings(settings, { thresholdDb: -40 }));
+    await playing;
+    expect(t.comps[0].setParams).toHaveBeenCalledWith(
+      expect.objectContaining({ thresholdDb: -40 }),
+    );
+  });
 });
