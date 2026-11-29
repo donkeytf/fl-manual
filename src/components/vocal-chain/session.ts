@@ -82,14 +82,10 @@ export interface UpdateOptions {
  * Resets the loudness match: gain ramps to 0 dB and a fresh measurement starts
  * (`engine.remeasure({ reset: true })`). Every large change goes through here. Does nothing
  * when matching is off: there is no match gain to reset.
- *
- * The option is passed through a loose signature so this file also compiles against an
- * engine without `RemeasureOptions` (that engine ignores it and does a plain remeasure).
  */
 export function resetMatch(engine: AudioEngine, matching: boolean): void {
   if (!matching) return;
-  const remeasure = engine.remeasure as (options?: { reset?: boolean }) => void;
-  remeasure.call(engine, { reset: true });
+  engine.remeasure({ reset: true });
 }
 
 export interface VocalChainSession {
