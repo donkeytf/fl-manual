@@ -214,6 +214,26 @@ export class FmOperatorPair {
   private readonly sFeedback: Smoother;
   private readonly sRatio: Smoother;
   private readonly sLevel: Smoother;
+  // per-sample constants read by `gen` (hoisted so the hot loop allocates no closure)
+  private kDc = 0;
+  private kDm = 0;
+  private kIndex = 0;
+  private kFb = 0;
+  private kGain = 0;
+  /** One high-rate sample of the pair. */
+  private readonly gen = (): number => {
+    const m = Math.sin(
+      2 * Math.PI * this.phaseM + this.kFb * 0.5 * (this.m1 + this.m2),
+    );
+    this.m2 = this.m1;
+    this.m1 = m;
+    const y = Math.sin(2 * Math.PI * this.phaseC + this.kIndex * m);
+    this.phaseC += this.kDc;
+    this.phaseM += this.kDm;
+    if (this.phaseC >= 1) this.phaseC -= Math.floor(this.phaseC);
+    if (this.phaseM >= 1) this.phaseM -= Math.floor(this.phaseM);
+    return this.kGain * y;
+  };
 
   constructor(o: FmOptions) {
     this.sampleRate = o.sampleRate;
@@ -298,21 +318,12 @@ export class FmOperatorPair {
       const fb = this.sFeedback.next();
       const ratio = this.sRatio.next();
       const g = a * this.sLevel.next();
-      const dc = this.hz / (this.sampleRate * L);
-      const dm = dc * ratio;
-      first[i] = this.os.decimate(() => {
-        const m = Math.sin(
-          2 * Math.PI * this.phaseM + fb * 0.5 * (this.m1 + this.m2),
-        );
-        this.m2 = this.m1;
-        this.m1 = m;
-        const y = Math.sin(2 * Math.PI * this.phaseC + index * m);
-        this.phaseC += dc;
-        this.phaseM += dm;
-        if (this.phaseC >= 1) this.phaseC -= Math.floor(this.phaseC);
-        if (this.phaseM >= 1) this.phaseM -= Math.floor(this.phaseM);
-        return g * y;
-      });
+      this.kDc = this.hz / (this.sampleRate * L);
+      this.kDm = this.kDc * ratio;
+      this.kIndex = index;
+      this.kFb = fb;
+      this.kGain = g;
+      first[i] = this.os.decimate(this.gen);
     }
     for (let c = 1; c < out.length; c++) out[c].set(first.subarray(0, n));
   }

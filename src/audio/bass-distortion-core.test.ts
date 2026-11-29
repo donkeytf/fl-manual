@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_DISTORTION_PARAMS,
+  DC_BLOCK_HZ,
   DcBlocker,
   Distorter,
   type DistortionMode,
@@ -176,17 +177,28 @@ describe('transfer functions', () => {
     expect([1, 2, 3].map((v) => thru.process(v, 1))).toEqual([1, 2, 3]);
   });
 
-  it('the DC blocker removes a constant and passes 100 Hz', () => {
+  it('the DC blocker (15 Hz) removes a constant fast and costs ≤ 0.6 dB at E1 (41.2 Hz)', () => {
+    expect(DC_BLOCK_HZ).toBe(15);
     const dc = new DcBlocker(FS);
-    let y = 0;
-    for (let i = 0; i < FS; i++) y = dc.process(0.5);
-    expect(Math.abs(y)).toBeLessThan(1e-3);
-    const b = new DcBlocker(FS);
-    const n = 44100;
-    const out = new Float64Array(n);
-    for (let i = 0; i < n; i++)
-      out[i] = b.process(Math.sin((2 * Math.PI * 100 * i) / FS));
-    expect(toneAmplitude(out.subarray(n / 2), 100, FS)).toBeCloseTo(1, 2);
+    const step: number[] = [];
+    for (let i = 0; i < FS; i++) step.push(dc.process(0.5));
+    // τ = 1/(2π·15) ≈ 10.6 ms: a bias step at note onset has decayed to 1 % within 50 ms
+    expect(Math.abs(step[Math.round(0.05 * FS)])).toBeLessThan(0.005);
+    expect(Math.abs(step[FS - 1])).toBeLessThan(1e-9);
+    for (const [hz, minDb] of [
+      [41.2, -0.6],
+      [55, -0.35],
+      [100, -0.1],
+    ]) {
+      const b = new DcBlocker(FS);
+      const n = 2 * FS;
+      const out = new Float64Array(n);
+      for (let i = 0; i < n; i++)
+        out[i] = b.process(Math.sin((2 * Math.PI * hz * i) / FS));
+      const db = 20 * Math.log10(toneAmplitude(out.subarray(FS), hz, FS));
+      expect(db).toBeGreaterThan(minDb);
+      expect(db).toBeLessThan(0);
+    }
   });
 
   it('sanitize clamps ranges and keeps a valid mode', () => {
@@ -323,10 +335,10 @@ describe('Distorter (the worklet DSP)', () => {
       x,
       1,
     );
-    // runs of 8 equal samples (the DC blocker changes a held value by < 1e-4 per sample)
+    // runs of 8 equal samples (the DC blocker drifts a held value by < 2e-3 per sample)
     let runs = 0;
     for (let i = 1000; i < 3000; i++)
-      if (Math.abs(y[i] - y[i - 1]) > 1e-3) runs++;
+      if (Math.abs(y[i] - y[i - 1]) > 1e-2) runs++;
     expect(runs).toBeGreaterThan(2000 / 8 - 5);
     expect(runs).toBeLessThan(2000 / 8 + 5);
   });

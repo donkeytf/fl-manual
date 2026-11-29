@@ -111,17 +111,34 @@ describe('comb filter maths', () => {
       .forEach((f, i) => expect(Math.abs(f - (i + 0.5) * f0)).toBeLessThan(2));
   });
 
-  it('normalised: the peak gain is exactly 1 (no boost), in both modes, with or without damping', () => {
+  it('normalised: the gain never exceeds 1 (no boost), in both modes, any sign, with or without damping', () => {
     for (const mode of ['feedback', 'feedforward'] as const)
-      for (const damping of [0, 0.5])
-        for (const feedback of [0.3, 0.95, -0.95]) {
-          const p = P({ mode, frequencyHz: 441, feedback, damping, mix: 1 });
-          let peak = 0;
-          for (let f = 1; f < FS / 2; f += 3)
-            peak = Math.max(peak, combMagnitude(p, f, FS));
-          expect(peak).toBeLessThanOrEqual(1 + 1e-9);
-          expect(peak).toBeGreaterThan(0.9);
-        }
+      for (const damping of [0, 0.5, 0.95])
+        for (const feedback of [0.3, 0.95, -0.3, -0.95])
+          for (const frequencyHz of [55, 441, 5000, 15000]) {
+            const p = P({ mode, frequencyHz, feedback, damping, mix: 1 });
+            let peak = 0;
+            for (let f = 0; f < FS / 2; f += 1)
+              peak = Math.max(peak, combMagnitude(p, f, FS));
+            expect(peak).toBeLessThanOrEqual(1 + 1e-9);
+            // g > 0: the DC peak is exactly unity
+            if (feedback > 0)
+              expect(combMagnitude(p, 0, FS)).toBeCloseTo(1, 12);
+          }
+  });
+
+  it('g < 0 with damping at a high f0: the peak is below 1 (the "exactly 1" claim holds for g > 0 only)', () => {
+    const p = P({
+      mode: 'feedback',
+      frequencyHz: 5000,
+      feedback: -0.95,
+      damping: 0.5,
+      mix: 1,
+    });
+    let peak = 0;
+    for (let f = 0; f < FS / 2; f += 1)
+      peak = Math.max(peak, combMagnitude(p, f, FS));
+    expect(peak).toBeLessThan(0.5);
   });
 
   it('damping darkens the upper peaks of the feedback comb', () => {

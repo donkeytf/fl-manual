@@ -5,11 +5,15 @@ import {
   type FormantParams,
   VOWELS,
   VOWEL_FORMANTS,
+  bandpassInto,
+  formantBandAt,
   formantBankResponse,
+  formantCoefficients,
   formantsAt,
   interpolateFormants,
   morphAt,
   sanitizeFormantParams,
+  vowelAt,
   vowelPosition,
 } from './bass-formant-core';
 import { toneAmplitude } from './test-support/spectrum';
@@ -212,5 +216,30 @@ describe('FormantFilter (the worklet DSP)', () => {
     expect(p.morph).toBe(1);
     expect(p.lfoRateHz).toBe(20);
     expect(p.count).toBe(3);
+  });
+});
+
+describe('allocation-free helpers used by the worklet', () => {
+  it('formantBandAt equals vowelAt(position)[k] and writes into the given object', () => {
+    const out = { hz: 0, bandwidthHz: 0, gainDb: 0 };
+    for (const pos of [0, 0.3, 1, 2.5, 3.99, 4])
+      for (let k = 0; k < 3; k++) {
+        const r = formantBandAt(pos, k, out);
+        expect(r).toBe(out);
+        const want = vowelAt(pos)[k];
+        expect(r.hz).toBeCloseTo(want.hz, 9);
+        expect(r.bandwidthHz).toBeCloseTo(want.bandwidthHz, 9);
+        expect(r.gainDb).toBeCloseTo(want.gainDb, 9);
+      }
+  });
+
+  it("bandpassInto equals eq-core's cookbook band-pass", () => {
+    const out = { b0: 0, b1: 0, b2: 0, a1: 0, a2: 0 };
+    for (const f of VOWEL_FORMANTS.o) {
+      const want = formantCoefficients(f, FS);
+      const got = bandpassInto(out, f.hz, f.hz / f.bandwidthHz, FS);
+      for (const key of ['b0', 'b1', 'b2', 'a1', 'a2'] as const)
+        expect(got[key]).toBeCloseTo(want[key], 14);
+    }
   });
 });

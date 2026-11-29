@@ -13,8 +13,10 @@
  * Formant frequencies: Peterson, G. E. & Barney, H. L. (1952), "Control methods used in a study
  * of the vowels", J. Acoust. Soc. Am. 24(2), 175–184, Table II, average F1/F2/F3 of the 33 adult
  * men. a = /ɑ/ ("hod"), e = /ɛ/ ("head"), i = /i/ ("heed"), o = /ɔ/ ("hawed"), u = /u/
- * ("who'd"). The values were transcribed from the widely reproduced table, not re-checked
- * against the paper in this task: treat them as approximate. The bandwidths and band gains are
+ * ("who'd"). The values match the table exactly as reprinted in Cook (ed.), "Music, Cognition,
+ * and Computerized Sound" (MIT Press, 1999), checked against the copy at
+ * https://www.cs.princeton.edu/courses/archive/spr99/cs325/formants.html
+ * during the independent review of task 14.1. The bandwidths and band gains are
  * NOT from that paper (it gives no bandwidths); they are design choices for a clear vowel on a
  * bass: 80/90/120 Hz and 0/−6/−12 dB.
  *
@@ -51,7 +53,7 @@ const bank = (f1: number, f2: number, f3: number): readonly Formant[] =>
     ),
   );
 
-/** F1–F3 from Peterson & Barney (1952), adult male averages (approximate, see the header). */
+/** F1–F3 from Peterson & Barney (1952), adult male averages (see the header). */
 export const VOWEL_FORMANTS: Readonly<Record<Vowel, readonly Formant[]>> =
   Object.freeze({
     a: bank(730, 1090, 2440),
@@ -123,17 +125,11 @@ export function interpolateFormants(
   t: number,
 ): Formant[] {
   const u = Math.min(1, Math.max(0, t));
-  const logLerp = (x: number, y: number) =>
-    u === 0
-      ? x
-      : u === 1
-        ? y
-        : Math.exp(Math.log(x) + u * (Math.log(y) - Math.log(x)));
   return a.map((fa, k) => {
     const fb = b[k];
     return {
-      hz: logLerp(fa.hz, fb.hz),
-      bandwidthHz: logLerp(fa.bandwidthHz, fb.bandwidthHz),
+      hz: logLerp(fa.hz, fb.hz, u),
+      bandwidthHz: logLerp(fa.bandwidthHz, fb.bandwidthHz, u),
       gainDb: fa.gainDb + u * (fb.gainDb - fa.gainDb),
     };
   });
@@ -152,8 +148,17 @@ export function vowelAt(position: number): Formant[] {
 
 /** Morph 0..1 at LFO phase `cycles`: morph + depth·(1 − cos 2πφ)/2, clamped. */
 export function morphAtPhase(p: FormantParams, cycles: number): number {
+  return morphValue(p.morph, p.lfoDepth, cycles);
+}
+
+/** morph + depth·(1 − cos 2πφ)/2, clamped to 0..1 (scalar form, no allocation). */
+export function morphValue(
+  morph: number,
+  depth: number,
+  cycles: number,
+): number {
   const lfo = (1 - Math.cos(2 * Math.PI * cycles)) / 2;
-  return Math.min(1, Math.max(0, p.morph + p.lfoDepth * lfo));
+  return Math.min(1, Math.max(0, morph + depth * lfo));
 }
 
 /** Morph 0..1 at time t (s), the LFO starting at phase 0 at t = 0. */
@@ -178,6 +183,56 @@ export function formantCoefficients(
     { type: 'bandpass', frequency: f.hz, q: f.hz / f.bandwidthHz, gainDb: 0 },
     sampleRate,
   );
+}
+
+/**
+ * Band k of the vowel at `position` (same values as vowelAt(position)[k]), written into `out`.
+ * No allocation: the worklet calls it every FORMANT_CONTROL_BLOCK samples.
+ */
+export function formantBandAt(
+  position: number,
+  k: number,
+  out: Formant,
+): Formant {
+  const p = Math.min(MAX_VOWEL_POSITION, Math.max(0, position));
+  const i = Math.min(MAX_VOWEL_POSITION - 1, Math.floor(p));
+  const u = p - i;
+  const a = VOWEL_FORMANTS[VOWELS[i]][k];
+  const b = VOWEL_FORMANTS[VOWELS[i + 1]][k];
+  out.hz = logLerp(a.hz, b.hz, u);
+  out.bandwidthHz = logLerp(a.bandwidthHz, b.bandwidthHz, u);
+  out.gainDb = a.gainDb + u * (b.gainDb - a.gainDb);
+  return out;
+}
+
+function logLerp(x: number, y: number, u: number): number {
+  return u === 0
+    ? x
+    : u === 1
+      ? y
+      : Math.exp(Math.log(x) + u * (Math.log(y) - Math.log(x)));
+}
+
+/**
+ * The cookbook band-pass (constant 0 dB peak gain) written into `out`, no allocation. Identical
+ * to eq-core's rbjCoefficients for type 'bandpass' (bass-formant-core.test.ts checks this).
+ */
+export function bandpassInto(
+  out: BiquadCoefficients,
+  hz: number,
+  q: number,
+  sampleRate: number,
+): BiquadCoefficients {
+  const w0 = (2 * Math.PI * hz) / sampleRate;
+  const cos = Math.cos(w0);
+  const alpha = Math.sin(w0) / (2 * q);
+  const a0 = 1 + alpha;
+  out.b0 = alpha / a0;
+  out.b1 = 0;
+  out.b2 = -alpha / a0;
+  out.a1 = (-2 * cos) / a0;
+  out.a2 = (1 - alpha) / a0;
+  return out;
 }
 
 /** Complex response of the parallel bank (bands only, no dry mix, no output gain). */
@@ -215,7 +270,14 @@ export class FormantFilter {
   readonly sampleRate: number;
   readonly latencySamples = 0;
   private p: FormantParams;
-  private bands: Band[] = [];
+  /** Preallocated bands (updated in place). */
+  private readonly bands: Band[] = [0, 1, 2].map(() => ({
+    c: { b0: 0, b1: 0, b2: 0, a1: 0, a2: 0 },
+    g: 0,
+  }));
+  private nBands = 0;
+  private readonly fa: Formant = { hz: 0, bandwidthHz: 0, gainDb: 0 };
+  private readonly fb: Formant = { hz: 0, bandwidthHz: 0, gainDb: 0 };
   /** Per channel, per band: [s1, s2] (transposed direct form II). */
   private state: Float64Array[] = [];
   private phase = 0;
@@ -252,16 +314,17 @@ export class FormantFilter {
 
   private updateBands(): void {
     const p = this.p;
-    const m = morphAtPhase({ ...p, morph: this.sMorph.current }, this.phase);
-    const fs = interpolateFormants(
-      vowelAt(this.sVowel.current),
-      vowelAt(this.sVowelB.current),
-      m,
-    ).slice(0, p.count);
-    this.bands = fs.map((f) => ({
-      c: formantCoefficients(f, this.sampleRate),
-      g: dbToGain(f.gainDb),
-    }));
+    const m = morphValue(this.sMorph.current, p.lfoDepth, this.phase);
+    this.nBands = p.count;
+    for (let k = 0; k < p.count; k++) {
+      const a = formantBandAt(this.sVowel.current, k, this.fa);
+      const b = formantBandAt(this.sVowelB.current, k, this.fb);
+      const hz = logLerp(a.hz, b.hz, m);
+      const bw = logLerp(a.bandwidthHz, b.bandwidthHz, m);
+      const band = this.bands[k];
+      bandpassInto(band.c, hz, hz / bw, this.sampleRate);
+      band.g = dbToGain(a.gainDb + m * (b.gainDb - a.gainDb));
+    }
   }
 
   private channelState(c: number): Float64Array {
@@ -297,7 +360,7 @@ export class FormantFilter {
         const x = Number.isFinite(raw) ? raw : 0;
         const s = this.state[c];
         let wet = 0;
-        for (let k = 0; k < this.bands.length; k++) {
+        for (let k = 0; k < this.nBands; k++) {
           const { c: q, g } = this.bands[k];
           const j = 2 * k;
           const y = q.b0 * x + s[j];

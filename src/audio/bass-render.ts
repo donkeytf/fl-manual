@@ -45,6 +45,11 @@ export interface BassRenderResult {
   preLimiterPeakDb: number;
   /** Deepest limiter gain reduction, dB (≤ 0). */
   limiterGrDb: number;
+  /**
+   * Samples reaching the limiter that were NaN or ±∞. The limiter maps them to silence, which
+   * would hide a DSP fault, so the safety test requires 0.
+   */
+  nonFiniteSamples: number;
   /** RMS of the chain output over the held note, dBFS. */
   heldRmsDb: number;
   /** The chain output (mono, before the limiter). */
@@ -82,6 +87,7 @@ export function renderBassChain(input: BassRenderInput): BassRenderResult {
   let prePeak = 0;
   let minGr = 0;
   let heldSq = 0;
+  let nonFinite = 0;
 
   fm.noteOn(input.noteHz);
   let off = false;
@@ -114,6 +120,7 @@ export function renderBassChain(input: BassRenderInput): BassRenderResult {
         v = yv;
       }
       v *= level;
+      if (!Number.isFinite(v)) nonFinite++;
       out[o + i] = v;
       prePeak = Math.max(prePeak, Math.abs(Math.fround(v)));
       if (o + i < offAt) heldSq += v * v;
@@ -132,6 +139,7 @@ export function renderBassChain(input: BassRenderInput): BassRenderResult {
     outputPeakDb: gainToDb(outPeak),
     preLimiterPeakDb: gainToDb(prePeak),
     limiterGrDb: minGr,
+    nonFiniteSamples: nonFinite,
     heldRmsDb: gainToDb(Math.sqrt(heldSq / Math.max(1, offAt))),
     output: out,
   };

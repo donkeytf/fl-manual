@@ -8,7 +8,13 @@
 // MAX_LIMITER_GR_DB: the sound must be the preset, not the safety limiter. Every preset's
 // pre-limiter peak and limiter gain reduction is logged.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_BASS_CHAIN, sanitizeBassChain } from './bass-chain-core';
+import {
+  type BassChainParams,
+  DEFAULT_BASS_CHAIN,
+  sanitizeBassChain,
+} from './bass-chain-core';
+import type { CombMode } from './bass-comb-core';
+import type { DistortionMode } from './bass-distortion-core';
 import { BASS_PRESETS, BASS_PRESET_IDS, bassPreset } from './bass-presets';
 import { renderBassChain } from './bass-render';
 import { SAFETY_CEILING_DB } from './limiter-core';
@@ -78,6 +84,7 @@ describe('bass preset safety: offline render through the limiter', () => {
         tailSeconds: 1,
       });
       expect(r.outputPeakDb).toBeLessThanOrEqual(SAFETY_CEILING_DB + EPS_DB);
+      expect(r.nonFiniteSamples).toBe(0);
       expect(Number.isFinite(r.preLimiterPeakDb)).toBe(true);
       expect(r.preLimiterPeakDb).toBeGreaterThan(-30); // audible, not silent
       expect(-r.limiterGrDb, `${name}: limiter GR`).toBeLessThanOrEqual(
@@ -89,42 +96,85 @@ describe('bass preset safety: offline render through the limiter', () => {
     },
   );
 
-  it('worst case: every block on at its most extreme settings is still capped at −1 dBFS', () => {
-    const r = renderBassChain({
-      sampleRate: FS,
-      chain: sanitizeBassChain({
-        ...DEFAULT_BASS_CHAIN,
-        levelDb: 12,
-        bypass: {
-          fm: false,
-          distortion: false,
-          formant: false,
-          comb: false,
-          filter: false,
-        },
-        fm: { ...DEFAULT_BASS_CHAIN.fm, index: 99, feedback: 99, levelDb: 99 },
-        distortion: {
-          ...DEFAULT_BASS_CHAIN.distortion,
-          mode: 'hard',
-          driveDb: 99,
-          bias: 0.9,
-          outputDb: 99,
-        },
-        formant: {
-          ...DEFAULT_BASS_CHAIN.formant,
-          outputDb: 99,
-          lfoRateHz: 99,
-          lfoDepth: 1,
-        },
-        comb: { ...DEFAULT_BASS_CHAIN.comb, feedback: 1, outputDb: 99 },
-        filter: { cutoffHz: 2000, resonance: 1 },
-      }),
-      noteHz: 55,
-      holdSeconds: 1,
-      tailSeconds: 0.5,
+  // Every block on at its most extreme settings, in several flavours, at 44.1 and 48 kHz.
+  const extreme = (
+    mode: DistortionMode,
+    comb: CombMode,
+    feedback: number,
+  ): BassChainParams =>
+    sanitizeBassChain({
+      ...DEFAULT_BASS_CHAIN,
+      levelDb: 12,
+      bypass: {
+        fm: false,
+        distortion: false,
+        formant: false,
+        comb: false,
+        filter: false,
+      },
+      fm: { ...DEFAULT_BASS_CHAIN.fm, index: 99, feedback: 99, levelDb: 99 },
+      distortion: {
+        ...DEFAULT_BASS_CHAIN.distortion,
+        mode,
+        driveDb: 99,
+        bias: 0.9,
+        folds: 99,
+        bits: 1,
+        downsampleHz: 2000,
+        outputDb: 99,
+      },
+      formant: {
+        ...DEFAULT_BASS_CHAIN.formant,
+        outputDb: 99,
+        lfoRateHz: 99,
+        lfoDepth: 1,
+      },
+      comb: {
+        ...DEFAULT_BASS_CHAIN.comb,
+        mode: comb,
+        feedback,
+        damping: 0,
+        outputDb: 99,
+      },
+      filter: { cutoffHz: 2000, resonance: 1 },
     });
-    expect(r.outputPeakDb).toBeLessThanOrEqual(SAFETY_CEILING_DB + EPS_DB);
-  });
+  const worst = [44100, 48000].flatMap((fs) =>
+    (
+      [
+        ['hard', 'feedback', 1],
+        ['triangleFold', 'feedback', -1],
+        ['sineFold', 'feedforward', 1],
+        ['crush', 'feedforward', -1],
+        ['soft', 'feedback', -1],
+      ] as const
+    ).map(
+      ([mode, comb, g]) =>
+        [
+          `${mode} + ${comb} comb g ${g > 0 ? '+' : '−'} @ ${fs} Hz`,
+          mode,
+          comb,
+          g,
+          fs,
+        ] as const,
+    ),
+  );
+
+  it.each(worst)(
+    'worst case %s: finite before the limiter, capped at −1 dBFS after it',
+    (_name, mode, comb, g, fs) => {
+      const r = renderBassChain({
+        sampleRate: fs,
+        chain: extreme(mode, comb, g),
+        noteHz: 55,
+        holdSeconds: 1,
+        tailSeconds: 0.5,
+      });
+      // the limiter maps NaN/∞ to silence, so check the pre-limiter signal itself
+      expect(r.nonFiniteSamples).toBe(0);
+      expect(Number.isFinite(r.preLimiterPeakDb)).toBe(true);
+      expect(r.outputPeakDb).toBeLessThanOrEqual(SAFETY_CEILING_DB + EPS_DB);
+    },
+  );
 
   it('logs every preset', () => {
     console.log(`bass presets (offline render):\n${rows.join('\n')}`);

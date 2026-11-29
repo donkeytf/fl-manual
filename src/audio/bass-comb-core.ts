@@ -12,9 +12,12 @@
  * - Feedback is clamped to |g| ≤ MAX_COMB_FEEDBACK = 0.95 < 1, so the loop always decays.
  * - Damping is a one-pole low-pass in the delayed path, LP(z) = (1 − d) / (1 − d·z⁻¹): unity at
  *   DC, so the upper peaks get darker and decay faster, as in a real string or tube.
- * - Normalised: the input scale (1 − |g|), or 1/(1 + |g|) feed-forward, makes the largest gain
- *   exactly 1 (|LP| ≤ 1 and |interpolated delay| ≤ 1), so the comb never boosts. A feedback comb
- *   at 0.95 would otherwise peak at +26 dB.
+ * - Normalised: the input scale (1 − |g|), or 1/(1 + |g|) feed-forward, keeps the gain at or
+ *   below 1 everywhere (|LP| ≤ 1 and |interpolated delay| ≤ 1), so the comb never boosts. For
+ *   g > 0 the peak at DC is exactly 1 (LP and the delay are unity there). For g < 0 the peaks sit
+ *   at (k + ½)·f0, where damping and the interpolation are below unity, so the peak is below 1
+ *   (much lower for a high f0 with heavy damping). A feedback comb at 0.95 would otherwise peak at
+ *   +26 dB.
  * - The delay length is smoothed (10 ms), so sweeping the frequency glides instead of clicking.
  */
 

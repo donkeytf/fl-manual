@@ -18,7 +18,7 @@
  * - Fold count: the folders' pre-gain 1 + 2·folds makes a full-scale input reflect exactly
  *   `folds` times off the rails (u = 1 + 2n lands on ±1). More folds, more upper harmonics.
  * - Bias makes the curve asymmetric around the operating point, which adds even harmonics. With
- *   bias 0 every curve is odd, so only odd harmonics appear. A 5 Hz DC blocker follows.
+ *   bias 0 every curve is odd, so only odd harmonics appear. A 15 Hz DC blocker follows.
  * - Oversampling: the four curve modes run at 4× (default) through bass-oversample.ts, so the
  *   harmonics above Nyquist are filtered instead of folding back (latency 32 samples). Largest
  *   off-harmonic component below 20 kHz, re the strongest harmonic, at 1× -> 4×: 1234 Hz sine,
@@ -56,7 +56,13 @@ export const MAX_BIAS = 0.9;
 export const MAX_FOLDS = 8;
 export const MIN_DOWNSAMPLE_HZ = 50;
 export const MAX_DOWNSAMPLE_HZ = 96000;
-export const DC_BLOCK_HZ = 5;
+/**
+ * DC blocker corner. A biased curve's output mean depends on the signal, so each note onset is a
+ * DC step that the blocker turns into a decaying offset (a thump) with τ = 1/(2π·fc). 15 Hz makes
+ * it 10.6 ms (5 Hz: 32 ms) and still costs only about 0.5 dB at E1 (41.2 Hz), the lowest bass
+ * note the demos play (−0.2 dB at A1).
+ */
+export const DC_BLOCK_HZ = 15;
 
 export interface DistortionParams {
   mode: DistortionMode;
@@ -254,6 +260,13 @@ export class Distorter {
   private gains = new Float64Array(128);
   private biases = new Float64Array(128);
   private outs = new Float64Array(128);
+  // per-sample constants read by `shape` (hoisted so the hot loop allocates no closure)
+  private kF: (u: number) => number = softClip;
+  private kG = 1;
+  private kB = 0;
+  private kFb = 0;
+  private readonly shape = (u: number): number =>
+    this.kF(this.kG * u + this.kB) - this.kFb;
 
   constructor(o: DistorterOptions) {
     this.sampleRate = o.sampleRate;
@@ -308,6 +321,7 @@ export class Distorter {
     }
     const p = this.p;
     const f = curveOf(p);
+    this.kF = f;
     const crush = p.mode === 'crush';
     const ratio = p.downsampleHz > 0 ? p.downsampleHz / this.sampleRate : 1;
     for (let c = 0; c < output.length; c++) {
@@ -324,7 +338,10 @@ export class Distorter {
         if (crush) {
           y = st.delay.process(st.sh.process(f(g * x + b) - fb, ratio));
         } else {
-          y = st.os.run(x, (u) => f(g * u + b) - fb);
+          this.kG = g;
+          this.kB = b;
+          this.kFb = fb;
+          y = st.os.run(x, this.shape);
         }
         out[i] = st.dc.process(y) * this.outs[i];
       }
