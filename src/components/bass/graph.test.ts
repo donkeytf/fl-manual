@@ -18,7 +18,7 @@ import { CROSSOVER_Q_DB } from './render';
 
 function fakeChain(ctx: SynthMockContext) {
   const output = new MockGain(ctx);
-  const stage = () => ({ remeasure: vi.fn() });
+  const stage = () => ({ remeasure: vi.fn(), setMatchedBypass: vi.fn() });
   const chain = {
     input: new MockGain(ctx),
     output,
@@ -115,6 +115,7 @@ describe('growl rig graph', () => {
 
   it('presets go through applyPreset (which resets the stage trims) and reset the split match', async () => {
     const { chain, rig } = await setup();
+    rig.setMatchTarget('sub', true);
     rig.update(PRESETS.walkTalk.settings, true);
     expect(chain.applyPreset).toHaveBeenCalledWith(
       PRESETS.walkTalk.settings.chain,
@@ -133,13 +134,28 @@ describe('growl rig graph', () => {
     expect(Object.keys(patch)).toEqual(['comb']);
   });
 
-  it('matched bypass on/off reaches every chain stage and the split', async () => {
+  it('matches only the compared block: the others are plain unity bypasses', async () => {
     const { chain, rig } = await setup();
-    rig.setMatchedBypass(false);
-    expect(chain.setMatchedBypass).toHaveBeenCalledWith(false);
+    rig.setMatchTarget('formant', true);
+    expect(chain.setMatchedBypass).toHaveBeenLastCalledWith(false);
+    expect(chain.stages.formant.setMatchedBypass).toHaveBeenLastCalledWith(
+      true,
+    );
+    expect(chain.stages.formant.remeasure).toHaveBeenCalledWith({
+      reset: true,
+    });
+    for (const id of ['distortion', 'comb', 'filter'] as const)
+      expect(chain.stages[id].setMatchedBypass).not.toHaveBeenCalled();
     expect(rig.subMatchState().enabled).toBe(false);
-    rig.setMatchedBypass(true);
-    expect(rig.subMatchState().enabled).toBe(true);
+    rig.setMatchTarget('sub', true);
+    expect(rig.subMatchState()).toMatchObject({
+      enabled: true,
+      measuring: true,
+    });
+    rig.setMatchTarget(null, true);
+    expect(rig.subMatchState().enabled).toBe(false);
+    rig.setMatchTarget('formant', false);
+    expect(chain.stages.formant.setMatchedBypass).toHaveBeenCalledTimes(1);
   });
 
   it('notes reach the chain and re-pitch the sine sub', async () => {

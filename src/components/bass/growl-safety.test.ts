@@ -5,28 +5,25 @@
 // away), is rendered OFFLINE through the real cores in the order the graph plays them
 // (render.ts): FM -> distortion -> formant -> comb -> low-pass -> level -> FM trim -> sub split
 // -> BrickwallLimiter, over two bars of the riff and over held notes from E1 to E2 (the play
-// buttons' range). Matched bypass is included: each bypassed chain stage plays at the trim the
-// graph would settle on (bass-render.ts's measureStageTrimDb), a bypassed FM source at its
-// offline trim and a bypassed sub split at its estimated trim.
+// buttons' range). Matched bypass is included for the compared block only (every other bypass is
+// unity): a bypassed chain stage at the trim the graph would settle on (bass-render.ts's
+// measureStageTrimDb), a bypassed FM source at its offline trim, a bypassed sub split at its
+// estimated trim.
 //
 // The output sample peak must be <= −1 dBFS, no sample may be NaN or infinite, and no preset may
 // lean on the limiter by more than MAX_LIMITER_GR_DB: what you hear must be the preset, not the
 // safety limiter. Every preset's pre-limiter peak and limiter gain reduction is logged. The
 // resampling demo's loops are checked the same way.
 import { describe, expect, it } from 'vitest';
-import {
-  type BassEffectStageId,
-  measureStageTrimDb,
-} from '../../audio/bass-render';
+import { measureStageTrimDb } from '../../audio/bass-render';
 import { SAFETY_CEILING_DB } from '../../audio/limiter-core';
 import { midiToHz } from '../../audio/synth-core';
 import { DEMO_CONFIGS, type DemoId, demoPresets } from './demos';
 import { computeFmTrim, estimateSubTrim } from './match';
 import {
+  BLOCK_IDS,
   type BlockId,
-  DEFAULT_SUB,
   type GrowlSettings,
-  STAGING_TOLERANCE_DB,
   applySettings,
   bypassPatch,
   isBypassed,
@@ -43,51 +40,56 @@ import {
 import { barSeconds, heldNote, riffTimeline } from './riff';
 
 const FS = 44100;
-/** A sub split left at its default level was not staged (only "Distortion on the full range"). */
-const DEFAULT_SUB_DB = DEFAULT_SUB.subLevelDb;
 const MAX_LIMITER_GR_DB = 6;
 const EPS_DB = 1e-6;
 const HELD = [28, 33, 40].map((m) => midiToHz(m));
-const EFFECTS: readonly BassEffectStageId[] = [
-  'distortion',
-  'formant',
-  'comb',
-  'filter',
-];
 
 interface Case {
   name: string;
   settings: GrowlSettings;
-  /** The preset as loaded (not flipped): its bypassed blocks are gain-staged. */
-  asLoaded: boolean;
 }
 
+/**
+ * Every preset of every demo as loaded, and with the compared block flipped (one click away).
+ * In the playground any block you toggle becomes the compared one, so there every block is
+ * flipped in turn.
+ */
 const CASES: Case[] = (Object.keys(DEMO_CONFIGS) as DemoId[]).flatMap(
   (demo) => {
-    const compare: BlockId = DEMO_CONFIGS[demo].compare;
+    const cfg = DEMO_CONFIGS[demo];
+    const targets: readonly BlockId[] = cfg.advanced
+      ? BLOCK_IDS
+      : [cfg.compare];
     return demoPresets(demo).flatMap((p) => [
-      { name: `${demo} / ${p.id}`, settings: p.settings, asLoaded: true },
       {
-        name: `${demo} / ${p.id} (${compare} flipped)`,
-        asLoaded: false,
-        settings: applySettings(
-          p.settings,
-          bypassPatch(compare, !isBypassed(p.settings, compare)),
-        ),
+        name: `${demo} / ${p.id}`,
+        settings: { ...p.settings, compare: cfg.advanced ? null : cfg.compare },
       },
+      ...targets.map((t) => ({
+        name: `${demo} / ${p.id} (${t} flipped)`,
+        settings: applySettings(
+          { ...p.settings, compare: t },
+          bypassPatch(t, !isBypassed(p.settings, t)),
+        ),
+      })),
     ]);
   },
 );
 
-/** The matched-bypass trims the live graph would apply to these settings. */
+/**
+ * The matched-bypass trim the live graph would apply: only the compared block is matched (every
+ * other bypass is unity), and only while it is bypassed.
+ */
 function trims(
   s: GrowlSettings,
 ): Pick<GrowlRenderInput, 'bypassTrimsDb' | 'fmTrimDb' | 'subTrimDb'> {
-  if (!s.matching) return {};
-  const bypassTrimsDb: Partial<Record<BassEffectStageId, number>> = {};
-  for (const id of EFFECTS)
-    if (s.chain.bypass[id])
-      bypassTrimsDb[id] =
+  const t = s.compare;
+  if (!t || !s.matching || !isBypassed(s, t)) return {};
+  if (t === 'fm') return { fmTrimDb: computeFmTrim(s, FS).trimDb };
+  if (t === 'sub') return { subTrimDb: estimateSubTrim(s, FS).trimDb };
+  return {
+    bypassTrimsDb: {
+      [t]:
         measureStageTrimDb(
           {
             sampleRate: FS,
@@ -96,44 +98,30 @@ function trims(
             holdSeconds: 3,
             tailSeconds: 0,
           },
-          id,
-        ) ?? 0;
-  return {
-    bypassTrimsDb,
-    fmTrimDb: s.chain.bypass.fm ? computeFmTrim(s, FS).trimDb : 0,
-    subTrimDb: s.sub.bypass ? estimateSubTrim(s, FS).trimDb : 0,
+          t,
+        ) ?? 0,
+    },
   };
 }
 
 describe('growl builder safety: offline render through the limiter', () => {
   const rows: string[] = [];
 
-  it('covers every demo preset, each with its A/B block flipped', () => {
-    const presets = (Object.keys(DEMO_CONFIGS) as DemoId[]).flatMap(
-      demoPresets,
+  it('covers every demo preset, each with its compared block flipped', () => {
+    const n = (Object.keys(DEMO_CONFIGS) as DemoId[]).reduce(
+      (sum, d) =>
+        sum +
+        demoPresets(d).length *
+          (1 + (DEMO_CONFIGS[d].advanced ? BLOCK_IDS.length : 1)),
+      0,
     );
-    expect(CASES.length).toBe(presets.length * 2);
+    expect(CASES.length).toBe(n);
   });
 
   it.each(CASES.map((c) => [c.name, c] as const))(
     '%s stays at or under −1 dBFS, limiter GR ≤ 6 dB',
     (name, c) => {
       const t = trims(c.settings);
-      if (c.asLoaded) {
-        // gain staging: no bypassed block moves the preset's level by more than the tolerance
-        for (const [id, db] of Object.entries(t.bypassTrimsDb ?? {}))
-          expect(Math.abs(db), `${name}: ${id} trim`).toBeLessThanOrEqual(
-            STAGING_TOLERANCE_DB,
-          );
-        if (
-          c.settings.sub.bypass &&
-          c.settings.sub.subLevelDb !== DEFAULT_SUB_DB
-        )
-          expect(
-            Math.abs(t.subTrimDb ?? 0),
-            `${name}: sub trim`,
-          ).toBeLessThanOrEqual(STAGING_TOLERANCE_DB);
-      }
       const renders = [
         renderGrowl({
           sampleRate: FS,

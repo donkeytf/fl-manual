@@ -11,8 +11,7 @@ import {
   BLOCK_IDS,
   CONTROLS,
   PRESETS,
-  STAGING,
-  UNUSED,
+  NATURAL,
   applySettings,
   bypassPatch,
   controlsFor,
@@ -112,20 +111,23 @@ describe('growl builder presets', () => {
     expect(walk[4].lfo).toBe('1/4');
   });
 
-  it('blocks a preset does not use are gentle, unless kept for the next step', () => {
+  it('blocks a preset does not use have natural, audible settings', () => {
     for (const p of ALL_PRESETS) {
       const c = p.settings.chain;
       if (c.bypass.distortion && p.id !== 'walk-fm')
-        expect(c.distortion.driveDb, p.id).toBe(UNUSED.distortion.driveDb);
+        expect(c.distortion.driveDb, p.id).toBe(NATURAL.distortion.driveDb);
       if (c.bypass.formant && !['walk-fm', 'walk-drive'].includes(p.id))
-        expect(c.formant.mix, p.id).toBe(UNUSED.formant.mix);
-      if (c.bypass.comb) expect(c.comb.mix, p.id).toBe(UNUSED.comb.mix);
+        expect(c.formant.mix, p.id).toBe(1);
+      if (c.bypass.comb) expect(c.comb.mix, p.id).toBe(NATURAL.comb.mix);
     }
   });
 
-  it('the staging table only names presets that exist', () => {
-    for (const id of Object.keys(STAGING))
-      expect(presetById(id), id).toBeDefined();
+  it('presets compare nothing by default (each demo chooses its block)', () => {
+    for (const p of ALL_PRESETS) expect(p.settings.compare, p.id).toBeNull();
+    const s = applySettings(PRESETS.walkSine.settings, { compare: 'comb' });
+    expect(s.compare).toBe('comb');
+    expect(applySettings(s, { compare: null }).compare).toBeNull();
+    expect(applySettings(s, {}).compare).toBe('comb');
   });
 
   it('every demo starts on one of its own presets and compares a block it opens', () => {

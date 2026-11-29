@@ -7,7 +7,12 @@ import {
   MockWorkletNode,
 } from '../../audio/test-support/mock-audio-context';
 import { REMEASURE_DEBOUNCE_MS } from '../../audio/remeasure';
-import { PRESETS, applySettings, bypassPatch } from './model';
+import {
+  type GrowlSettings,
+  PRESETS,
+  applySettings,
+  bypassPatch,
+} from './model';
 import type { RiffClock } from './riff';
 import { createGrowlSession } from './session';
 
@@ -19,7 +24,7 @@ const STAGE_INFO = {
 };
 
 function fakeChain(ctx: SynthMockContext) {
-  const stage = () => ({ remeasure: vi.fn() });
+  const stage = () => ({ remeasure: vi.fn(), setMatchedBypass: vi.fn() });
   return {
     input: new MockGain(ctx),
     output: new MockGain(ctx),
@@ -97,24 +102,27 @@ function setup() {
   return { ctx, chain, engine, session, computeFmTrim, advance };
 }
 
+const FM_LOW: GrowlSettings = { ...PRESETS.fmLow.settings, compare: 'fm' };
+
 describe('growl session', () => {
   it('claims from a gesture: starts the engine, attaches the rig (A/B on B, engine matching off), sends the preset', async () => {
     const { session, engine, chain } = setup();
     expect(session.getSnapshot().status).toBe('off');
-    expect(await session.claim('fm', PRESETS.fmLow.settings)).toBe(true);
+    expect(await session.claim('fm', FM_LOW)).toBe(true);
     expect(engine.state).toBe('running');
     expect(engine.bypassed).toBe(false);
     expect(engine.getMatchState().enabled).toBe(false);
     expect(chain.applyPreset).toHaveBeenCalledWith(
       PRESETS.fmLow.settings.chain,
     );
-    expect(chain.setMatchedBypass).toHaveBeenLastCalledWith(true);
+    // only the compared block (FM here, matched offline) is matched; the stages are unity
+    expect(chain.setMatchedBypass).toHaveBeenLastCalledWith(false);
     expect(session.getSnapshot()).toMatchObject({ status: 'on', owner: 'fm' });
   });
 
   it('measures the FM trim at once after a preset, and debounced after a knob drag', async () => {
     const { session, computeFmTrim, advance } = setup();
-    await session.claim('fm', PRESETS.fmLow.settings);
+    await session.claim('fm', FM_LOW);
     expect(session.readouts('fm')!.blocks.fm.measuring).toBe(true);
     advance(0);
     expect(computeFmTrim).toHaveBeenCalledTimes(1);
@@ -126,9 +134,9 @@ describe('growl session', () => {
       trimDb: 4,
     });
     expect(r.blocks.formant).toEqual(STAGE_INFO);
-    expect(r.blocks.sub.measuring).toBe(true);
+    expect(r.blocks.sub.enabled).toBe(false);
 
-    let s = PRESETS.fmLow.settings;
+    let s = FM_LOW;
     for (const index of [2, 3, 4]) {
       s = applySettings(s, { chain: { fm: { index } } });
       session.update('fm', s);
@@ -142,15 +150,22 @@ describe('growl session', () => {
 
   it("a mode switch resets that stage's match; matching off reaches every block", async () => {
     const { session, chain } = setup();
-    const s = PRESETS.distSoft.settings;
+    const s = { ...PRESETS.distSoft.settings, compare: 'distortion' as const };
     await session.claim('d', s);
+    expect(chain.stages.distortion.setMatchedBypass).toHaveBeenLastCalledWith(
+      true,
+    );
     const t = applySettings(s, { chain: { distortion: { mode: 'hard' } } });
     session.update('d', t);
     expect(chain.stages.distortion.remeasure).toHaveBeenCalledWith({
       reset: true,
     });
+    const calls = chain.stages.distortion.setMatchedBypass.mock.calls.length;
     session.update('d', applySettings(t, { matching: false }));
     expect(chain.setMatchedBypass).toHaveBeenLastCalledWith(false);
+    expect(chain.stages.distortion.setMatchedBypass.mock.calls.length).toBe(
+      calls,
+    );
     expect(session.readouts('d')!.blocks.fm.enabled).toBe(false);
   });
 
@@ -185,7 +200,7 @@ describe('growl session', () => {
 
   it('a block toggle is a large change for the FM trim', async () => {
     const { session, computeFmTrim, advance } = setup();
-    const s = PRESETS.walkTalk.settings;
+    const s = { ...PRESETS.walkTalk.settings, compare: 'fm' as const };
     await session.claim('p', s);
     advance(0);
     session.update('p', applySettings(s, bypassPatch('comb', false)));

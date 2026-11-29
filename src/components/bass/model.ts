@@ -45,6 +45,12 @@ export interface GrowlSettings {
   sub: SubSplit;
   lfo: LfoDivision;
   matching: boolean;
+  /**
+   * The block whose bypass is loudness matched (the one being compared), or null for none.
+   * Every other bypassed block is a plain, unity bypass, so blocks you are not comparing never
+   * move the level.
+   */
+  compare: BlockId | null;
 }
 
 export interface SettingsPatch {
@@ -52,6 +58,7 @@ export interface SettingsPatch {
   sub?: Partial<SubSplit>;
   lfo?: LfoDivision;
   matching?: boolean;
+  compare?: BlockId | null;
 }
 
 export const MIN_CROSSOVER_HZ = 50;
@@ -88,6 +95,7 @@ export function makeSettings(p: {
   sub?: Partial<SubSplit>;
   lfo?: LfoDivision;
   matching?: boolean;
+  compare?: BlockId | null;
 }): GrowlSettings {
   const lfo = isLfoDivision(p.lfo) ? p.lfo : 'off';
   const chain = sanitizeBassChain(p.chain);
@@ -99,6 +107,7 @@ export function makeSettings(p: {
     sub: sanitizeSub(p.sub),
     lfo,
     matching: p.matching ?? true,
+    compare: p.compare ?? null,
   };
 }
 
@@ -116,6 +125,7 @@ export function applySettings(
     sub: sanitizeSub({ ...s.sub, ...patch.sub }),
     lfo,
     matching: patch.matching ?? s.matching,
+    compare: patch.compare !== undefined ? patch.compare : s.compare,
   };
 }
 
@@ -175,6 +185,16 @@ export const BLOCK_INFO: Readonly<Record<BlockId, BlockInfo>> = Object.freeze({
     listenFor:
       'With the split on, the lowest octave stays steady and round while the growl moves above it.',
   },
+});
+
+/** Short names, for the A/B button and the match badge. */
+export const BLOCK_SHORT: Readonly<Record<BlockId, string>> = Object.freeze({
+  fm: 'FM',
+  distortion: 'distortion',
+  formant: 'vowel filter',
+  comb: 'comb',
+  filter: 'low-pass',
+  sub: 'sub split',
 });
 
 export function blockName(id: BlockId): string {
@@ -620,87 +640,31 @@ const base = {
 };
 
 /**
- * Settings for a block a preset does not use (it starts bypassed). With the chain's matched
- * bypass a bypassed block plays at the trim that matches it to its own "on" level, so an unused
- * block with strong settings would move the whole preset's level (a vowel filter on a sine would
- * pull it down by 24 dB) and keep moving it whenever the source changes. So unused blocks are
- * gentle: no drive, an open low-pass, a quarter-wet vowel filter and a 30%-wet comb. Switched on,
- * they are a subtle start you can push from there.
+ * Settings for a block a preset does not use (it starts bypassed): ordinary, audible values, so
+ * switching it on sounds like the block. A bypassed block that is not being compared is a plain
+ * unity bypass, so these never change a preset's level.
  */
-export const UNUSED = Object.freeze({
-  distortion: { mode: 'soft', driveDb: 0, bias: 0, outputDb: 0 },
+export const NATURAL = Object.freeze({
+  distortion: { mode: 'soft', driveDb: 12, bias: 0, folds: 1, outputDb: -4 },
   formant: {
     vowel: 4,
     vowelB: 0,
-    morph: 0,
+    morph: 0.5,
     lfoDepth: 0,
     count: 3,
-    mix: 0.25,
-    outputDb: 0,
+    mix: 1,
+    outputDb: 6,
   },
   comb: {
-    mode: 'feedforward',
+    mode: 'feedback',
     frequencyHz: 220,
-    feedback: 0.5,
+    feedback: 0.7,
     damping: 0.2,
-    mix: 0.3,
-    outputDb: 0,
+    mix: 0.6,
+    outputDb: 3,
   },
-  filter: { cutoffHz: 20000, resonance: 0 },
+  filter: { cutoffHz: 2500, resonance: 0.2 },
 } as const);
-
-type StagedKey = 'distortion' | 'formant' | 'comb' | 'subLevelDb';
-
-/**
- * Gain staging of what a preset leaves bypassed, so its matched-bypass trim is near 0 dB and it
- * does not move the preset's level: the output trims (outputDb) of the bypassed stages and the
- * sine sub's level of a bypassed sub split. Measured the graph's way (measureStageTrimDb, A1 held
- * 3 s; the sub split with estimateSubTrim); growl-safety.test.ts checks every bypassed block's
- * trim stays within ±STAGING_TOLERANCE_DB.
- */
-export const STAGING: Readonly<
-  Record<string, Partial<Record<StagedKey, number>>>
-> = {
-  'walk-sine': { distortion: 1.3, formant: 2.5, comb: 0.9, subLevelDb: -2.9 },
-  'walk-fm': { distortion: -7.8, formant: 4.1, comb: 0.9, subLevelDb: -15.5 },
-  'walk-drive': { formant: 4.1, comb: 0.9, subLevelDb: -8.1 },
-  'walk-vowel': { comb: 0.9, subLevelDb: -29.9 },
-  'walk-talk': { comb: 0.9, subLevelDb: -23.5 },
-  'saw-open': { distortion: 1, formant: 2.4, comb: 1, subLevelDb: -5.1 },
-  'saw-closed': { distortion: 1, formant: 2.4, comb: 1, subLevelDb: -4.8 },
-  'saw-reso': { distortion: 1, formant: 2.4, comb: 1, subLevelDb: -5 },
-  'fm-low': { distortion: 1, formant: 2.5, comb: 1.1, subLevelDb: -6.1 },
-  'fm-high': { distortion: 0.9, formant: 1.9, comb: 0.9, subLevelDb: -7.5 },
-  'fm-odd': { distortion: 0.7, formant: 0.8, comb: 0.9, subLevelDb: -14.2 },
-  'fm-metal': { distortion: 0.9, formant: 2, comb: 1, subLevelDb: -7.1 },
-  'fm-feedback': { distortion: 0.7, formant: 2.1, comb: 1, subLevelDb: -12.3 },
-  'fm-bark': { formant: 2.3, comb: 0.9, subLevelDb: -6 },
-  'dist-soft': { formant: 2.4, comb: 0.9, subLevelDb: -2.4 },
-  'dist-hard': { formant: 2.4, comb: 0.9, subLevelDb: -2.3 },
-  'dist-sinefold': { formant: 1.7, comb: 0.9, subLevelDb: -7.6 },
-  'dist-trifold': { formant: 1.8, comb: 0.9, subLevelDb: -16.6 },
-  'dist-bias': { formant: 1.7, comb: 0.8, subLevelDb: -7.5 },
-  'dist-crush': { formant: 2.5, comb: 0.9, subLevelDb: -7.8 },
-  'vowel-a': { comb: 0.9, subLevelDb: -36 },
-  'vowel-i': { comb: 0.9, subLevelDb: -15.6 },
-  'vowel-u': { comb: 0.9, subLevelDb: -17.6 },
-  'vowel-talk': { comb: 0.9, subLevelDb: -23.5 },
-  'comb-metal': { formant: 2.4, subLevelDb: -12.4 },
-  'comb-ff': { formant: 2.4, subLevelDb: -12.8 },
-  'comb-neg': { formant: 2.4, subLevelDb: -10.8 },
-  'comb-talk': { subLevelDb: -24.9 },
-  'wob-4': { comb: 0.9, subLevelDb: -23.5 },
-  'wob-8': { comb: 0.9, subLevelDb: -23.7 },
-  'wob-16': { comb: 0.9, subLevelDb: -23.4 },
-  'wob-4t': { comb: 0.9, subLevelDb: -23.4 },
-  'wob-8t': { comb: 0.9, subLevelDb: -23.4 },
-  'wob-16t': { comb: 0.9, subLevelDb: -23.4 },
-  'sub-full': { comb: 0.9 },
-  'sub-split': { comb: 0.9 },
-  'sub-only': { comb: 0.9 },
-  'sub-low-split': { comb: 0.9 },
-};
-export const STAGING_TOLERANCE_DB = 1.5;
 
 const ALL_OFF = {
   fm: true,
@@ -719,23 +683,15 @@ function preset(
   keep: readonly BassStageId[] = [],
 ): GrowlPreset {
   const raw = sanitizeBassChain(p.chain);
-  const staged = STAGING[id] ?? {};
   const chain: BassChainParams = { ...raw };
   for (const st of ['distortion', 'formant', 'comb', 'filter'] as const)
     if (raw.bypass[st] && !keep.includes(st))
-      chain[st] = { ...raw[st], ...UNUSED[st] } as never;
-  for (const st of ['distortion', 'formant', 'comb'] as const)
-    if (staged[st] !== undefined)
-      chain[st] = { ...chain[st], outputDb: staged[st] } as never;
-  const sub =
-    staged.subLevelDb !== undefined
-      ? { ...p.sub, subLevelDb: staged.subLevelDb }
-      : p.sub;
+      chain[st] = { ...raw[st], ...NATURAL[st] } as never;
   return Object.freeze({
     id,
     label,
     listenFor,
-    settings: makeSettings({ ...p, chain, sub }),
+    settings: makeSettings({ ...p, chain }),
   });
 }
 

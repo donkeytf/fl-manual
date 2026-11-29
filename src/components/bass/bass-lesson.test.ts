@@ -127,6 +127,9 @@ describe('bass sound design lesson structure', () => {
       'MONO BASS',
       'Resample to',
       'Direct',
+      'WT POS',
+      'UNISON',
+      'DETUNE',
     ])
       expect(boxes, name).toContain(name);
   });
@@ -203,6 +206,14 @@ describe('bass sound design lesson structure', () => {
       expect(frontmatter).toContain(url);
       expect(secs[6].text).toContain(url);
     }
+  });
+
+  it('resampling: a Serum wavetable loses the movement; Sample mode or an FL bounce keeps it; multiband after', () => {
+    const box = serumBox(secs[6].text)!;
+    expect(box).toMatch(/pitch information is effectively removed/);
+    expect(box).toMatch(/Sample mode[^\n]*p\. 291/);
+    expect(secs[6].text).toMatch(/MULTIBAND[^\n]*p\. 163/);
+    expect(secs[6].text).toContain('](/concepts/multiband-compression/)');
   });
 
   it('never quotes a local manual path', () => {

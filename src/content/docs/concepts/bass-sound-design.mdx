@@ -47,6 +47,9 @@ glossary:
   - crossover
   - fundamental
   - modulation
+  - unison
+  - detune
+  - multiband-compression
 plugins:
   - Serum 2
   - Edison
@@ -79,7 +82,7 @@ Every section ends with an **In Serum 2** box: the exact controls that do the sa
 
 **How the demos work.** Nothing plays until you press **Play riff** or hold one of the note buttons. Every demo is the same growl builder: an FM source, then distortion, a vowel filter, a comb filter and a low-pass, then a clean sub split. The strip at the top lists every block in signal order, each with an **On / Bypassed** button. All sound is synthesised live in your browser: the riff is one bar at 140 bpm, the tempo of Song A, and no song stems play on this page. Only one demo plays at a time. Everything goes through a safety <Term id="limiter">limiter</Term> (ceiling −1 <Term id="dbfs">dBFS</Term>) and a master volume that starts at −12 dB. This is a teaching chain built for this page, not an emulation of Serum 2.
 
-**Every bypass is loudness matched.** Switching a block on often makes the sound louder, and louder sounds better, which would make every block seem like an improvement. So the bypass is <Term id="loudness-matching">loudness matched</Term>: a block that is on sets the level, and when you bypass it, the sound without it is turned up or down to the same loudness. Turning a block on or off changes the tone, not the loudness. Each block's badge shows that trim ("Matched −7.9 dB" means the bypassed sound plays 7.9 dB quieter). The blocks measure it while they play: after a preset or a big change the badges say "Measuring…" for about two seconds of sound, so let the riff play. The FM source's trim is worked out in your browser instead, by rendering one bar of the riff with the FM on and off. The **Hearing: A / B** button flips the section's main block. Blocks a preset doesn't use start gentle (no drive, a quarter-wet vowel filter, a 30%-wet comb, an open low-pass), so that switching one on is a subtle start rather than a jump.
+**The A/B is loudness matched.** Switching a block on often makes the sound louder, and louder sounds better, which would make every block seem like an improvement. So the block you are comparing is <Term id="loudness-matching">loudness matched</Term>: with it on, the sound sets the level, and when you bypass it, the sound without it is turned up or down to the same loudness, so flipping it changes the tone, not the loudness. In each section that is the section's block, flipped with **Hearing: A / B**; in the playground it is the block you toggled last. The badge on the A/B row says what is matched ("Matched: vowel filter on vs off"), and that block's row shows the trim ("Matched −7.9 dB" means the bypassed sound plays 7.9 dB quieter). Every other bypassed block is a plain bypass at unity, so blocks you are not comparing, and their knobs, never change the level. The chain's blocks measure their trim while they play: after a preset or a big change the badge says "Measuring…" for about two seconds of sound, so let the riff play. The FM source's trim is worked out in your browser instead, by rendering one bar of the riff with the FM on and off.
 
 ## 1. Why plain subtractive isn't enough
 
@@ -212,7 +215,7 @@ Each band is a band-pass biquad; the three run in parallel and are summed. A mor
 
 **Why this matters:** a <Term id="comb-filter">comb filter</Term> adds a robotic, metallic ring that a normal filter can't make. It is a quick way to turn a growl into something that sounds like it is played through a pipe or a robot's throat.
 
-A comb mixes the sound with a copy delayed by a few milliseconds. The delay's pitch (one over the delay time) sets a row of evenly spaced peaks at every multiple of that pitch, with notches in between: the teeth of a comb. With <Term id="feedback">feedback</Term> the delayed copy is fed back in, the peaks get tall and narrow, and the filter rings at its own pitch. That ring stays at the comb's pitch whatever note you play (unless the comb's pitch follows the notes, which is <Term id="keytracking">keytracking</Term>), and that fixed ring is what makes it sound metallic. Negative feedback moves the peaks half a step, so the ring drops an octave and turns hollow.
+A comb mixes the sound with a copy delayed by a few milliseconds. The delay's pitch (one over the delay time) sets a row of evenly spaced peaks at every multiple of that pitch, with notches in between: the teeth of a comb. With <Term id="feedback">feedback</Term> the delayed copy is fed back in, the peaks get tall and narrow, and the filter rings at its own pitch. In this demo that ring stays at the comb's pitch whatever note you play (a comb whose pitch followed the notes would need <Term id="keytracking">keytracking</Term>), and that fixed ring is what makes it sound metallic. Negative feedback moves every peak by half the peak spacing, so the peaks sit at the odd multiples of half the comb pitch: the ring drops an octave and turns hollow.
 
 <GrowlBuilder client:visible demo="comb" />
 
@@ -223,7 +226,7 @@ Play the riff with **Feedback comb, 330 Hz** and listen to the fixed ring over t
 :::note[In Serum 2]
 
 - **Comb filter types:** in the filter menu's Flanges category, Cmb L, Cmb H and Cmb HL are combs with a low-pass, a high-pass or both inside the feedback loop; the guide recommends the MIX knob at 50% for best results (Serum 2 User Guide v2.0.18, p. 136). The Misc category has Combs/Allpasses/Reverb with a DAMP knob (p. 137) and Dist.Comb 1/2 LP/BP, where version 1 is a positive feedback comb, version 2 a negative feedback comb, and COMBFRQ sets the comb's frequency (p. 138). The New category adds Comb 2 (p. 139).
-- **Fixed or following the note:** the filter's keytrack switch makes the cutoff follow the notes, with "one octave of MIDI" matching "precisely one octave of filter frequency control" for most types (p. 141). Off, a comb rings at one fixed pitch like the demo; on, its pitch follows the riff.
+- **Fixed or following the note:** the guide documents the keytrack switch for the filter's cutoff, with "one octave of MIDI" matching "precisely one octave of filter frequency control" for most types (p. 141); a comb's own pitch is set with CUTOFF or, for the Dist.Comb types, COMBFRQ (p. 138). That keytrack also makes a comb's pitch follow the notes is our inference: the manual does not say it for the comb types (not in manual).
 - **A moving comb:** the FLANGER module in the FX rack, with RATE, DEPTH, FEEDBACK and PHASE (p. 172–173).
 
 :::
@@ -243,10 +246,15 @@ With <Term id="tempo-sync">tempo sync</Term> an LFO cycle lasts a note length in
 
 In this demo the LFO's <Term id="modulation">modulation</Term> moves the vowel filter (A = "oo", B = "ah"). The rates are the radio buttons in the vowel filter panel.
 
+The same synced LFO can move other things, and growls usually move two or three at once:
+
+- **Wavetable position.** A <Term id="wavetable">wavetable</Term> of growl frames (often a resampled growl, section 7) swept by an LFO or an envelope moves the timbre itself, frame by frame. The demo's vowel morph is the same idea with a filter instead of frames.
+- **Unison and detune.** Several detuned copies of the oscillator (<Term id="unison">unison</Term>, <Term id="detune">detune</Term>) drift against each other, so even a static patch shimmers and sounds wide. In growls it is usually kept moderate and away from the sub (section 8), and an LFO on DETUNE or on the unison spread of WT POS or WARP makes the motion rhythmic. The demo has no unison (it is mono); the [synthesis lesson](/concepts/synthesis/) has a unison demo.
+
 <GrowlBuilder client:visible demo="wobble" />
 
 :::tip[Try this]
-Play the riff and step through **1/4**, **1/8** and **1/16**: slow and heavy, the classic wobble, then a fast chatter. Then try the triplets, **1/8 triplet** especially: the wobble gallops across the beat. Lower **LFO depth** to make the movement subtler. A typical dubstep drop switches between two or three of these every bar or half-bar.
+Play the riff and step through **1/4**, **1/8** and **1/16**: slow and heavy, the classic wobble, then a fast chatter. Then try the triplets, **1/8 triplet** especially: the wobble gallops across the beat. Lower **LFO depth** to make the movement subtler. A typical dubstep drop switches between two or three of these every bar or half-bar. **Try this in Serum 2:** put a synced LFO on both the formant filter's CUTOFF and the oscillator's WT POS at the same rate, then set UNISON to 3 with a little DETUNE and listen to the growl widen without losing its rhythm.
 :::
 
 :::note[In Serum 2]
@@ -255,6 +263,8 @@ Play the riff and step through **1/4**, **1/8** and **1/16**: slow and heavy, th
 - **Rate and sync:** BPM/HZ switches the RATE between note lengths and hertz; TRIP and DOT set triplet and dotted values (p. 192).
 - **Lining up with the beat:** MODE sets what happens at a new note: FREE ("The LFO follows the host clock and ignores note timing."), RETRIG ("Retriggers the LFO, causing the LFO to start with a new note."), or ENVELOPE, which plays one cycle (p. 191). HOST anchors the phase to the song position, and PHASE sets the start point (p. 192–193).
 - **Rhythmic shapes:** draw the LFO with the drawing tools and grid, and Shift-click to draw steps at the grid size (p. 189–190, 192).
+- **Wavetable position:** the WT POS knob selects the frame you hear ("Use the WT POS knob to set the position within the wavetable.", p. 45); drag an LFO or ENV tab onto it (p. 187, 194).
+- **Unison motion:** UNISON sets the number of voices ("Serum allows you to stack up to 16 voices in unison", p. 45) and DETUNE their spread (p. 48). The unison settings add MODE, WIDTH and RANGE, plus WT POS, WARP 1 and WARP 2, which spread those values across the voices (p. 46–48). An LFO on DETUNE moves it in time (p. 194). HYPER (in HYPER/DIMENSION) is a lighter alternative: "To conserve CPU, consider using the HYPER effect as an alternative to high unison settings." (p. 173).
 - **The modulation matrix:** the MATRIX tab lists every modulation as a row with SOURCE, CRV, AMOUNT, DESTINATION and AUX SOURCE (p. 209–211): a <Term id="modulation-matrix">modulation matrix</Term>.
 
 :::
@@ -284,16 +294,19 @@ Pick **Talking growl** as pass 1 and **Fold the bounce** as pass 2, press **Play
 
 - **Resampling inside Serum 2:** the main menu's Rendering section has **Resample to**, which the guide describes as "Play a note of the preset for one bar and capture (render and import) the result as a wavetable in the selected oscillator (or OSC A and OSC B)" (Serum 2 User Guide v2.0.18, p. 324). **Render OSC Warp** turns the current frame into 256 frames spanning 0 to 100% of the WARP knob (p. 324), which bakes a warp sweep into a <Term id="wavetable">wavetable</Term>.
 - **Out to the DAW:** "You can quickly export the last played note or chord (in WAV format) to your DAW." Hover to the left of the Serum logo and drag the wave icon to an audio track (p. 22); the file is also kept in the Serum Presets > Renders folder (p. 23).
+- **A wavetable keeps the timbre, not the movement:** Resample to (and any wavetable import) slices the audio into single cycles: "Because these single cycles become the basis of the oscillator, pitch information is effectively removed", and the guide warns that wavetables "do not behave like samples in a sampler" (p. 291). A rendered wobble or vowel movement becomes a row of frames (up to 256, p. 299) that you scan with WT POS, not a sound that moves in time on its own. To keep the movement as it was played, load the audio in Sample mode, which the guide recommends "to work directly with source samples" (p. 291; Sample mode, p. 68–69), or bounce it to audio in FL Studio (below).
 - **Back in:** drag a WAV onto the oscillator's waveform display and drop it on an import option: DYNAMIC PITCH (ZERO SNAP or FOLLOW), FREQUENCY ESTIMATION, Constant framesize (PITCH AVERAGE), FFT 256 to 2048, or switch the oscillator to Sample, Granular or Spectral mode (p. 291–294). The guide also gives a step-by-step for rendering at 2048 samples per cycle for a clean import (p. 299).
 
 :::
 
-**In FL Studio**, use it when you want the bounce as audio in your project, to edit or process outside Serum 2:
+**In FL Studio**, bouncing to audio is the main way to keep the movement exactly as it was played, and to edit or process it outside Serum 2:
 
 - **Edison** records from wherever you put it: "Edison loads into an effect slot (in any mixer track) and will then record or play audio from that position" ([Edison](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm)). Select the mixer track with the bass and press Shift+E; the manual says Edison then loads ready to record with "Slave playback to host" and Record "On play" enabled ([Edison](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm)). The recording modes are Now, On input, Input and On play ([Edison recording options](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_2.htm)).
 - **Back to the playlist:** Edison's Send to Playlist as audio clip (Shift+C) "Dumps the selection to the Playlist as an Audio Clip" ([Edison menu buttons](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm)). An audio clip then sits in the playlist "where they can be sliced and arranged as required" ([Audio Clips](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/playlist_audioclip.htm)).
 - **Without Edison:** the Patterns menu's Render as audio clip "Renders the selected Pattern/s to an Audio Clip (.WAV only) allowing you to set Render Settings" ([Patterns menu](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/menu_patterns.htm)).
 - Then put the audio clip through more effects, or drag the file into Serum 2 (above) for the next pass.
+
+**Multiband processing after resampling.** A bounce is a finished sound, so it is the moment to treat its bands separately: compress or distort only the mids so the growl stays dense while the sub stays clean, or tame a harsh top band. That is <Term id="multiband-compression">multiband compression</Term>, explained in the [multiband compression lesson](/concepts/multiband-compression/). In Serum 2, the COMPRESSOR module's MULTIBAND mode splits at X-LOW and X-HIGH with separate L, M and H band gains, and the guide notes it "is useful for side-chaining just the low end out of the way of a kick or bass" (Serum 2 User Guide v2.0.18, p. 163–164); the SPLITTER L/M/H module gives each band its own FX rack (p. 179–180).
 
 <details>
 <summary>Deep dive: how the demo makes seamless loops</summary>
@@ -330,7 +343,7 @@ Play the riff on **Distortion on the full range** and listen to the very bottom:
 <details>
 <summary>Deep dive: how the demo's split lines up</summary>
 
-The growl goes through two Butterworth high-passes in series at the crossover (24 dB per octave). The sine sub is a native oscillator re-pitched at every note, with a linear envelope that uses the FM source's attack and release, and it is delayed by the chain's latency (48 samples, about 1.1 ms at 44.1 kHz) so it lines up with the growl. Everything here is mono, so mono compatibility is never a problem in the demo; in a real track, width effects and stereo unison on the sub are what break it. The sub split has its own matched bypass, measured the same way as the chain's blocks: two K-weighted taps, before and after the split, and the bypassed full-range growl plays at the trim that matches the split.
+The growl goes through two Butterworth high-passes in series at the crossover (24 dB per octave). The sine sub is a native oscillator re-pitched at every note, with a linear envelope that uses the FM source's attack and release, and it is delayed by the chain's latency (48 samples, about 1.1 ms at 44.1 kHz) so it lines up with the growl. Everything here is mono, so mono compatibility is never a problem in the demo; in a real track, width effects and stereo unison on the sub are what break it. When the sub split is the compared block, its bypass is matched the same way as the chain's blocks: two K-weighted taps, before and after the split, and the bypassed full-range growl plays at the trim that matches the split.
 
 </details>
 
@@ -338,7 +351,7 @@ The growl goes through two Butterworth high-passes in series at the crossover (2
 
 **Why this matters:** each move makes sense on its own; a growl is the combination. Here every block and control is open, so you can build a bass from a sine and keep only the moves you can hear.
 
-The first row of presets walks from a sine to a talking growl, one move per step: **FM** adds harmonics, **drive** thickens them, a **vowel** shapes them, and the **LFO** makes them talk. The **More** row has one preset from each section. You can also switch off <Term id="loudness-matching">loudness matching</Term> to hear how much each bypass changes the level, and set the growl's own level.
+The first row of presets walks from a sine to a talking growl, one move per step: **FM** adds harmonics, **drive** thickens them, a **vowel** shapes them, and the **LFO** makes them talk. The **More** row has one preset from each section. Here the block you toggle becomes the compared one: its bypass is <Term id="loudness-matching">loudness matched</Term> and the A/B button flips it; a preset clears the comparison until you toggle a block again. You can also switch matching off to hear how much a bypass changes the level, and set the growl's own level.
 
 <GrowlBuilder client:visible demo="playground" />
 
@@ -361,9 +374,9 @@ Click through **1. Sine** to **5. Talking growl** with the riff playing and name
 1. The FM pair (4× oversampled) plays the note.
 2. Distortion (4× oversampled), the vowel filter, the comb and the low-pass follow in that fixed order. Each sits in a slot with a 20 ms wet/dry crossfade for its bypass button; the bypassed distortion's dry path is delayed by its latency, so toggling never shifts the timing.
 3. The growl level, then the clean sub split (high-passed growl plus the delayed sine sub).
-4. Matched bypass: each bypassed block plays at its trim (the chain's blocks and the sub split measure theirs live, about two seconds of sound after a reset, and then hold it; the FM source's trim is rendered offline). Trims are clamped to ±24 dB; at the clamp the badge says so.
+4. Matched bypass for the compared block only: bypassed, it plays at its trim (a chain block or the sub split measures it live, about two seconds of sound after a reset, then holds it; the FM source's trim is rendered offline). Every other bypassed block is at unity. Trims are clamped to ±24 dB; at the clamp the badge says so.
 5. Outside the builder: the −1 dBFS safety limiter and the master volume.
 
-Every preset on this page, as loaded and with its section's A/B block flipped, is rendered offline in the lesson's tests through this same path, with the trims the blocks would settle on, and the real limiter, over the riff and over held notes from E1 to E2. The resampling loops are checked too. Each stays at or under −1 dBFS, and none needs more than 6 dB of limiter gain reduction, so what you hear is the preset, not the limiter. The tests also check that no block a preset leaves bypassed moves its level by more than 1.5 dB.
+Every preset on this page, as loaded and with its compared block flipped (in the playground, each block in turn), is rendered offline in the lesson's tests through this same path, with the trims the blocks would settle on, and the real limiter, over the riff and over held notes from E1 to E2. The resampling loops are checked too. Each stays at or under −1 dBFS, and none needs more than 6 dB of limiter gain reduction, so what you hear is the preset, not the limiter.
 
 </details>

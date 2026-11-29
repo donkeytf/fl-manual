@@ -27,15 +27,16 @@ import { StableText } from '../ui/StableText';
 import { DEMO_CONFIGS, type DemoId, initialSettings } from './demos';
 import {
   BLOCK_BADGE_SIZERS,
-  TOTAL_BADGE,
+  BLOCK_BADGE,
   TOTAL_BADGE_SIZERS,
   badgeState,
   blockBadge,
-  totalState,
+  totalBadge,
 } from './match';
 import {
   BLOCK_IDS,
   BLOCK_INFO,
+  BLOCK_SHORT,
   type BlockId,
   COMB_MODE_LABELS,
   DISTORTION_MODE_LABELS,
@@ -69,21 +70,18 @@ const STATE_SIZERS = ['On', 'Bypassed'] as const;
 const RIFF_SIZERS = ['Starting…', 'Stop riff', 'Play riff (140 bpm)'] as const;
 const SOURCE_LABEL = 'Synthesised live, 140 bpm (no song stems)';
 
-/** Short names for the A/B button. */
-const SHORT: Readonly<Record<BlockId, string>> = {
-  fm: 'FM',
-  distortion: 'distortion',
-  formant: 'vowel filter',
-  comb: 'comb',
-  filter: 'low-pass',
-  sub: 'sub split',
-};
-
 export function abText(block: BlockId, on: boolean): string {
   return on
-    ? `Hearing: B (with ${SHORT[block]})`
-    : `Hearing: A (${SHORT[block]} bypassed)`;
+    ? `Hearing: B (with ${BLOCK_SHORT[block]})`
+    : `Hearing: A (${BLOCK_SHORT[block]} bypassed)`;
 }
+
+const AB_NONE = 'A/B: toggle a block first';
+/** Every A/B text, so the button keeps one width when the compared block changes. */
+const AB_SIZERS = [
+  AB_NONE,
+  ...BLOCK_IDS.flatMap((b) => [abText(b, true), abText(b, false)]),
+];
 
 function useSnapshot(session: GrowlSession): SessionSnapshot {
   const [snap, setSnap] = useState(session.getSnapshot());
@@ -110,7 +108,14 @@ export function GrowlBuilder(props: GrowlBuilderProps): JSX.Element {
     () => props.session ?? getGrowlSession(),
     [props.session],
   );
-  const initial = useMemo(() => initialSettings(id), [id]);
+  const initial = useMemo(
+    () => ({
+      ...initialSettings(id),
+      // the playground compares the block you toggle; nothing until then
+      compare: config.advanced ? null : config.compare,
+    }),
+    [id, config.compare, config.advanced],
+  );
   const [settings, setSettings] = useState<GrowlSettings>(initial);
   const [presetId, setPresetId] = useState<string | null>(config.initial);
   const [lastPresetId, setLastPresetId] = useState<string>(config.initial);
@@ -146,15 +151,30 @@ export function GrowlBuilder(props: GrowlBuilderProps): JSX.Element {
     commit(applySettings(settings, patch), reset, null);
   const choosePreset = (p: GrowlPreset) => {
     setLastPresetId(p.id);
-    commit(p.settings, true, p.id);
+    // a section keeps comparing its block; the playground compares nothing until you toggle one
+    commit(
+      { ...p.settings, compare: config.advanced ? null : settings.compare },
+      true,
+      p.id,
+    );
   };
+  // In the playground the block you toggle becomes the compared (matched) one; in a section
+  // demo it is always the section's block.
   const toggle = (b: BlockId) =>
-    apply(bypassPatch(b, !isBypassed(settings, b)));
+    apply({
+      ...bypassPatch(b, !isBypassed(settings, b)),
+      ...(config.advanced ? { compare: b } : {}),
+    });
+  const target = settings.compare;
 
-  // matched-bypass badges: each block's own state, and a summary on the A/B row
+  // matched-bypass badges: only the compared block is matched; the others are plain bypasses
   const blockMatch = (b: BlockId) => (mine && live ? live.blocks[b] : null);
   const stateOf = (b: BlockId) => badgeState(blockMatch(b), settings.matching);
-  const total = totalState(BLOCK_IDS.map(stateOf));
+  const total = target ? stateOf(target) : 'idle';
+  const rowBadge = (b: BlockId) =>
+    b !== target && settings.matching
+      ? BLOCK_BADGE.plain
+      : blockBadge(stateOf(b), blockMatch(b)?.trimDb ?? 0);
   const limiting = mine && live !== null && live.limiterDb < -0.1;
 
   const renderSlider = (c: NumericControl) => (
@@ -231,7 +251,7 @@ export function GrowlBuilder(props: GrowlBuilderProps): JSX.Element {
   };
 
   const nameId = (b: BlockId) => `gb-${id}-${b}-name`;
-  const compareOn = !isBypassed(settings, config.compare);
+  const compareOn = target ? !isBypassed(settings, target) : false;
 
   const press = (midi: number) => {
     setHeld(midi);
@@ -271,13 +291,10 @@ export function GrowlBuilder(props: GrowlBuilderProps): JSX.Element {
               </span>
               <span
                 class="gb-badge"
-                data-state={stateOf(b)}
+                data-state={b === target ? stateOf(b) : 'plain'}
                 data-testid={`match-${b}`}
               >
-                <StableText
-                  text={blockBadge(stateOf(b), blockMatch(b)?.trimDb ?? 0)}
-                  sizers={BLOCK_BADGE_SIZERS}
-                />
+                <StableText text={rowBadge(b)} sizers={BLOCK_BADGE_SIZERS} />
               </span>
               <button
                 type="button"
@@ -416,14 +433,12 @@ export function GrowlBuilder(props: GrowlBuilderProps): JSX.Element {
             class="gb-ab"
             aria-pressed={compareOn}
             data-testid="ab"
-            onClick={() => toggle(config.compare)}
+            disabled={!target}
+            onClick={() => target && toggle(target)}
           >
             <StableText
-              text={abText(config.compare, compareOn)}
-              sizers={[
-                abText(config.compare, true),
-                abText(config.compare, false),
-              ]}
+              text={target ? abText(target, compareOn) : AB_NONE}
+              sizers={AB_SIZERS}
             />
           </button>
           <span
@@ -432,7 +447,10 @@ export function GrowlBuilder(props: GrowlBuilderProps): JSX.Element {
             role="status"
             data-testid="matched"
           >
-            <StableText text={TOTAL_BADGE[total]} sizers={TOTAL_BADGE_SIZERS} />
+            <StableText
+              text={totalBadge(total, target)}
+              sizers={TOTAL_BADGE_SIZERS}
+            />
           </span>
         </div>
         <div class="gb-line">

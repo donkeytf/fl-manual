@@ -11,7 +11,9 @@ import {
   blockBadge,
   computeFmTrim,
   estimateSubTrim,
-  totalState,
+  NO_COMPARE,
+  TOTAL_BADGE_SIZERS,
+  totalBadge,
 } from './match';
 import { PRESETS, applySettings, bypassPatch, makeSettings } from './model';
 import {
@@ -196,10 +198,15 @@ describe('match badges', () => {
         expect(blockBadge(st, db).length).toBeLessThanOrEqual(longest);
   });
 
-  it('the summary shows the most important state', () => {
-    expect(totalState(['matched', 'measuring', 'matched'])).toBe('measuring');
-    expect(totalState(['matched', 'off'])).toBe('off');
-    expect(totalState(['matched', 'limited'])).toBe('limited');
-    expect(totalState(['matched', 'matched'])).toBe('matched');
+  it('the A/B badge says what is matched', () => {
+    expect(totalBadge('matched', 'formant')).toBe(
+      'Matched: vowel filter on vs off',
+    );
+    expect(totalBadge('measuring', 'sub')).toBe(
+      'Measuring: sub split on vs off…',
+    );
+    expect(totalBadge('off', 'fm')).toBe('Matching off: louder wins');
+    expect(totalBadge('idle', null)).toBe(NO_COMPARE);
+    expect(TOTAL_BADGE_SIZERS).toContain(totalBadge('limited', 'comb'));
   });
 });

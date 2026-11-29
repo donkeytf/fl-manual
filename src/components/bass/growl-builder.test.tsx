@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { DEMO_CONFIGS, demoPresets } from './demos';
-import { BLOCK_BADGE_SIZERS, TOTAL_BADGE } from './match';
+import { BLOCK_BADGE_SIZERS, NO_COMPARE, totalBadge } from './match';
 import { BLOCK_IDS, BLOCK_INFO, type GrowlSettings, isBypassed } from './model';
 import type { GrowlSession, Readouts, SessionSnapshot } from './session';
 
@@ -67,7 +67,8 @@ describe('GrowlBuilder', () => {
         (n) => n.textContent,
       );
       expect(sizers).toEqual([...BLOCK_BADGE_SIZERS]);
-      expect(badge.textContent).toContain('Matched bypass');
+      // the playground compares nothing until you toggle a block
+      expect(badge.textContent).toContain('Plain bypass');
     }
   });
 
@@ -90,7 +91,7 @@ describe('GrowlBuilder', () => {
     expect(sizers).toHaveLength(demoPresets('wobble').length);
     const p = demoPresets('wobble')[2];
     fireEvent.click(screen.getByRole('button', { name: p.label }));
-    expect(lastUpdate(s)[1]).toBe(p.settings);
+    expect(lastUpdate(s)[1]).toEqual({ ...p.settings, compare: 'formant' });
     expect(lastUpdate(s)[2]).toEqual({ reset: true });
     expect(slot.textContent).toContain(p.listenFor);
   });
@@ -102,7 +103,8 @@ describe('GrowlBuilder', () => {
     expect(ab.textContent).toContain(abText('sub', false));
     fireEvent.click(ab);
     expect(isBypassed(lastUpdate(s)[1], 'sub')).toBe(false);
-    expect(ab.querySelectorAll('.fl-stable-sizer')).toHaveLength(2);
+    // one width for every A/B text it can show
+    expect(ab.querySelectorAll('.fl-stable-sizer')).toHaveLength(13);
   });
 
   it('the vowel LFO offers the synced rates, and a rate change re-syncs the chain', () => {
@@ -158,27 +160,41 @@ describe('GrowlBuilder', () => {
       });
     render(
       <GrowlBuilder
-        demo="playground"
-        session={fakeSession({ status: 'on', owner: 'playground' }, readouts)}
+        demo="formant"
+        session={fakeSession({ status: 'on', owner: 'formant' }, readouts)}
       />,
     );
     raf.mockRestore();
-    expect(
-      screen.getByTestId('match-fm').querySelector('.fl-stable-text')!
-        .textContent,
-    ).toBe('Matched +3.2 dB');
-    expect(
-      screen.getByTestId('match-distortion').querySelector('.fl-stable-text')!
-        .textContent,
-    ).toBe('Matched −7.9 dB');
-    expect(
-      screen.getByTestId('match-formant').querySelector('.fl-stable-text')!
-        .textContent,
-    ).toBe('Measuring…');
-    expect(
-      screen.getByTestId('matched').querySelector('.fl-stable-text')!
-        .textContent,
-    ).toBe(TOTAL_BADGE.measuring);
+    const text = (id: string) =>
+      screen.getByTestId(id).querySelector('.fl-stable-text')!.textContent;
+    // only the compared block (the vowel filter here) is matched; the others are plain bypasses
+    expect(text('match-formant')).toBe('Measuring…');
+    expect(text('match-fm')).toBe('Plain bypass');
+    expect(text('match-distortion')).toBe('Plain bypass');
+    expect(text('matched')).toBe(totalBadge('measuring', 'formant'));
+  });
+
+  it('in the playground the block you toggle becomes the compared one; a preset clears it', () => {
+    const s = fakeSession();
+    render(<GrowlBuilder demo="playground" session={s} />);
+    const ab = screen.getByTestId('ab') as HTMLButtonElement;
+    expect(ab.disabled).toBe(true);
+    expect(screen.getByTestId('matched').textContent).toContain(NO_COMPARE);
+    fireEvent.click(screen.getByTestId('toggle-comb'));
+    expect(lastUpdate(s)[1].compare).toBe('comb');
+    expect(ab.disabled).toBe(false);
+    expect(screen.getByTestId('match-comb').textContent).toContain(
+      'Matched bypass',
+    );
+    fireEvent.click(screen.getByRole('button', { name: '1. Sine' }));
+    expect(lastUpdate(s)[1].compare).toBeNull();
+  });
+
+  it('a section always compares its own block', () => {
+    const s = fakeSession();
+    render(<GrowlBuilder demo="comb" session={s} />);
+    fireEvent.click(screen.getByTestId('toggle-fm'));
+    expect(lastUpdate(s)[1].compare).toBe('comb');
   });
 
   it('only the playground shows the matching switch and the growl level', () => {

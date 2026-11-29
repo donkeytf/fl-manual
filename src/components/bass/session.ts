@@ -5,7 +5,8 @@
  * - Audio starts only from a gesture: claim() calls engine.start() before its first await.
  * - The rig (graph.ts) goes into the engine's processor slot, so everything passes through the
  *   −1 dBFS safety limiter and the master volume.
- * - Matched bypass (match.ts): the chain stages and the sub split measure their own trims live
+ * - Matched bypass (match.ts) applies to the compared block only (settings.compare); every
+ *   other bypass is plain unity. The chain stages and the sub split measure their trims live
  *   (graph.ts, src/audio/bass-graph.ts). A preset resets every trim (applyPreset and
  *   remeasure({ reset: true })), a mode switch resets that stage's, and knob drags re-measure
  *   debounced. The FM source's trim is measured offline here: at once after a large change, and
@@ -163,11 +164,14 @@ export function createGrowlSession(deps: GrowlSessionDeps): GrowlSession {
 
   const scheduleMatch = (s: GrowlSettings, reset: boolean) => {
     cancelMeasure();
-    rig?.setMatchedBypass(s.matching);
+    // only the compared block is matched; every other bypass is plain unity
+    rig?.setMatchTarget(s.compare, s.matching);
+    const fmCompared = s.matching && s.compare === 'fm';
     // the held trim follows the FM's bypass state at once; the new one replaces it after measuring
-    rig?.setFmTrimDb(s.matching ? fmTrim.trimDb : 0);
-    if (!s.matching) {
+    rig?.setFmTrimDb(fmCompared ? fmTrim.trimDb : 0);
+    if (!fmCompared) {
       fmMeasuring = false;
+      fmTrim = { trimDb: 0, limited: false };
       return;
     }
     fmMeasuring = true;
@@ -261,6 +265,7 @@ export function createGrowlSession(deps: GrowlSessionDeps): GrowlSession {
       const reset =
         Boolean(opts.reset) ||
         prev.matching !== s.matching ||
+        prev.compare !== s.compare ||
         BLOCK_IDS.some(
           (id) =>
             (id === 'sub' ? prev.sub.bypass : prev.chain.bypass[id]) !==
@@ -415,7 +420,7 @@ export function createGrowlSession(deps: GrowlSessionDeps): GrowlSession {
       if (!rig || mode !== 'rig')
         return { limiterDb: engine.limiterReductionDb, blocks: idleBlocks() };
       const stages = rig.chain.getMatchStates();
-      const on = settings?.matching ?? true;
+      const on = (settings?.matching ?? true) && settings?.compare === 'fm';
       return {
         limiterDb: engine.limiterReductionDb,
         blocks: {

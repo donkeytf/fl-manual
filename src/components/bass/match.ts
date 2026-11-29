@@ -3,7 +3,9 @@
  *
  * The rule is the bass chain's own (src/audio/bass-graph.ts, "matched bypass"): a block that is
  * on is the reference, and its bypassed path gets a static trim so that on and off sit at the
- * same loudness. Switching a block off changes the tone, not the level.
+ * same loudness. It applies to ONE block at a time, the one being compared (the section's A/B
+ * block, or in the playground the block you toggled last): every other bypassed block is a plain
+ * unity bypass, so blocks you are not comparing, and their knobs, never move the level.
  *
  * - Distortion, formant, comb, low-pass: the chain stages' own matched bypass, measured live
  *   (stage.getMatchState()).
@@ -12,13 +14,14 @@
  * - FM source: the chain cannot measure it (its "off", a sine, does not exist while it is on),
  *   so this module measures it offline: one bar of the riff rendered with the FM on and off
  *   (render.ts, real cores), K-weighted, and the trim is the difference. It is applied after the
- *   chain, only while the FM is bypassed.
+ *   chain, only while the FM is bypassed. Because every other bypassed block is at unity, the
+ *   offline render matches the live downstream state exactly.
  *
  * Trims are clamped to ±24 dB like the chain's; at the clamp a block does not count as matched.
  */
 
 import { MINUS } from '../ui/mapping';
-import type { GrowlSettings } from './model';
+import { BLOCK_SHORT, type BlockId, type GrowlSettings } from './model';
 import { kWeightedMeanSquare, renderGrowl } from './render';
 import { barSeconds, riffTimeline } from './riff';
 
@@ -130,6 +133,7 @@ function gainText(db: number): string {
 
 export const BLOCK_BADGE = {
   idle: 'Matched bypass',
+  plain: 'Plain bypass',
   off: 'Not matched',
   measuring: 'Measuring…',
   limited: 'At the 24 dB limit',
@@ -138,6 +142,7 @@ export const BLOCK_BADGE = {
 
 export const BLOCK_BADGE_SIZERS: readonly string[] = [
   BLOCK_BADGE.idle,
+  BLOCK_BADGE.plain,
   BLOCK_BADGE.off,
   BLOCK_BADGE.measuring,
   BLOCK_BADGE.limited,
@@ -151,19 +156,25 @@ export function blockBadge(state: BadgeState, trimDb: number): string {
   return BLOCK_BADGE[state];
 }
 
-export const TOTAL_BADGE = {
-  idle: 'Bypass is loudness matched',
-  off: 'Matching off: louder wins',
-  measuring: 'Measuring loudness…',
-  matched: 'Every bypass matched',
-  limited: 'A block is at the 24 dB limit',
-} as const;
+/** The A/B row's badge: what is matched, and its state. */
+export const NO_COMPARE = 'Toggle a block to compare it, matched';
 
-export const TOTAL_BADGE_SIZERS: readonly string[] = Object.values(TOTAL_BADGE);
-
-/** Summary for the A/B row: the most important state among the blocks. */
-export function totalState(states: readonly BadgeState[]): BadgeState {
-  for (const s of ['off', 'measuring', 'limited', 'idle'] as const)
-    if (states.includes(s)) return s;
-  return 'matched';
+export function totalBadge(state: BadgeState, block: BlockId | null): string {
+  if (state === 'off') return 'Matching off: louder wins';
+  if (!block) return NO_COMPARE;
+  const name = BLOCK_SHORT[block];
+  if (state === 'measuring') return `Measuring: ${name} on vs off…`;
+  if (state === 'limited') return `${name}: match at the 24 dB limit`;
+  return `Matched: ${name} on vs off`;
 }
+
+export const TOTAL_BADGE_SIZERS: readonly string[] = [
+  NO_COMPARE,
+  ...(
+    ['fm', 'distortion', 'formant', 'comb', 'filter', 'sub'] as const
+  ).flatMap((b) =>
+    (['off', 'measuring', 'limited', 'matched'] as const).map((st) =>
+      totalBadge(st, b),
+    ),
+  ),
+];

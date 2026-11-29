@@ -8,9 +8,12 @@
  *   sine osc -> env -> sub level -> delay (chain latency) ------+
  *   taps: pre -> K-weighting -> analyser,   split -> K-weighting -> analyser
  *
- * - FM trim: the offline match of a bypassed FM source (match.ts), set by the session; 0 dB
- *   while the FM is on.
- * - Sub split: a bypassable slot with the chain stages' matched bypass. The split's output is
+ * - Matching follows one block at a time (setMatchTarget): the block being compared gets a
+ *   loudness-matched bypass, every other block a plain unity bypass, so the blocks you are not
+ *   comparing never move the level (spec §5 asks for the A/B to be matched).
+ * - FM trim: the offline match of a bypassed FM source (match.ts), set by the session while the
+ *   FM is the compared block; 0 dB otherwise.
+ * - Sub split: a bypassable slot with the chain stages' matched bypass (when it is compared). The split's output is
  *   the reference; while bypassed, the unsplit growl plays at a static trim measured from the
  *   two K-weighted taps with bass-match-core's stageMatchStep (2 s of gated audio, then held;
  *   re-measured 250 ms after a change, reset by presets), exactly the stages' method.
@@ -43,7 +46,7 @@ import { createKWeighting } from '../../audio/k-weighting';
 import { meanSquare } from '../../audio/loudness';
 import { createRemeasureScheduler } from '../../audio/remeasure';
 import { rampTo, safeDisconnect, smoothTo } from '../../audio/vocal-graph-util';
-import type { GrowlSettings, SubSplit } from './model';
+import type { BlockId, GrowlSettings, SubSplit } from './model';
 import { CROSSOVER_Q_DB } from './render';
 
 /** Sub split crossfade, s (the same as the chain's bypass fade). */
@@ -99,8 +102,11 @@ export interface GrowlRig {
   update(next: GrowlSettings, full: boolean): void;
   /** Trim of the bypassed FM source, dB (applied only while the FM is bypassed). */
   setFmTrimDb(db: number): void;
-  /** Matched bypass on or off, for every chain stage and the sub split. */
-  setMatchedBypass(on: boolean): void;
+  /**
+   * Loudness-matched bypass for `target` only (when `on`); every other chain stage and the sub
+   * split get a plain unity bypass. A new target starts its measurement afresh.
+   */
+  setMatchTarget(target: BlockId | null, on: boolean): void;
   /** The sub split's matched-bypass state, for its badge. */
   subMatchState(): StageMatchInfo;
   /** Restarts the sub split's measurement (`reset` drops its trim to 0 dB). */
@@ -172,7 +178,8 @@ export async function createGrowlRig(
   osc.start();
 
   // ---- the sub split's matched bypass (the chain stages' method)
-  let matched = true;
+  let matched = false;
+  let target: { block: BlockId | null; on: boolean } | null = null;
   let m: StageMatchState = stageMatchReset();
   let timer: unknown = null;
   let last = 0;
@@ -287,11 +294,20 @@ export async function createGrowlRig(
       const g = s.chain.bypass.fm ? dbToGain(db) : 1;
       rampTo(fmTrim.gain, g, ctx.currentTime, SPLIT_FADE_SECONDS);
     },
-    setMatchedBypass(on) {
-      chain.setMatchedBypass(on);
-      matched = on;
-      if (on) start();
-      else stop();
+    setMatchTarget(block, on) {
+      const changed = !target || target.block !== block || target.on !== on;
+      target = { block, on };
+      chain.setMatchedBypass(false);
+      if (on && block && block !== 'fm' && block !== 'sub') {
+        const st = chain.stages[block];
+        st.setMatchedBypass(true);
+        if (changed) st.remeasure({ reset: true });
+      }
+      matched = on && block === 'sub';
+      if (matched) {
+        if (changed) remeasureSub({ reset: true });
+        else start();
+      } else stop();
       applyDry();
     },
     subMatchState: () => stageMatchInfo(m, matched),
