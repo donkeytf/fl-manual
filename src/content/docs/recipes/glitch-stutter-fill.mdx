@@ -1,0 +1,140 @@
+---
+title: Glitch stutter fill
+description: Build a one-bar stutter-roll fill in Serum 2 with stepped LFOs for the gate, a rising pitch and a growing crush, then bounce it in FL Studio and edit it as audio with a reverse, a chop and a tape-stop. Every Serum 2 control is cited to the User Guide.
+type: sound-recipe
+whyItMatters: A fill is the glitch you use most, and it only works if it lands on the grid and ends cleanly into the next section. Serum 2 can build the whole stutter itself with tempo-synced LFOs, and FL Studio then turns it into editable audio you can reverse, slice and stop, which Serum 2 cannot do to audio that is already playing.
+concepts:
+  - glitch-ear-candy
+  - bass-sound-design
+plugins:
+  - Serum 2
+  - Edison
+  - Gross Beat
+sources:
+  - title: Serum 2 User Guide v2.0.18 (PDF, owner-supplied copy; manual version 1.0.3, April 27, 2025)
+    url: https://www.xferrecords.com/
+  - title: 'FL Studio online manual: Patterns menu'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/menu_patterns.htm
+  - title: 'FL Studio online manual: Edison'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm
+  - title: 'FL Studio online manual: Edison menu buttons'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm
+  - title: 'FL Studio online manual: Audio Clips'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/playlist_audioclip.htm
+  - title: 'FL Studio online manual: Gross Beat'
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Gross%20Beat.htm
+verifiedInFL: false
+glossary:
+  - stutter
+  - tape-stop
+  - gate
+  - step-sequencer
+  - tempo-sync
+  - slice
+  - sample-rate-reduction
+  - bit-reduction
+  - ear-candy
+  - lfo
+  - resampling
+sidebar:
+  order: 6
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[Draft: not yet checked in FL Studio]
+Serum 2 control names and page numbers come from the Serum 2 User Guide v2.0.18; the FL Studio steps come from the Image-Line manual pages in the sources. Nothing here has been checked in FL Studio yet (`verifiedInFL: false`). **Starting values are rules of thumb**, not manual values: tune them by ear. Where a manual is silent, the recipe says "not in manual".
+:::
+
+## Target sound
+
+A one-bar fill at the end of a phrase: the sound repeats in time like a skipping CD, the repeats speed up from 1/8 to 1/16 to 1/32 to 1/64 and rise in pitch, it gets crunchier as it goes, and it stops dead (or tape-stops) just before the next downbeat. It is the <Term id="stutter">stutter</Term> roll from the [glitch lesson](/concepts/glitch-ear-candy/#2-stutter-and-retrigger), made as a note you can drop anywhere. It works at 140 or 150 bpm because everything is tempo-synced.
+
+## Concepts used
+
+- The stutter itself and why it speeds up: [Stutter and retrigger](/concepts/glitch-ear-candy/#2-stutter-and-retrigger).
+- The ending: [Reverse and tape stop](/concepts/glitch-ear-candy/#3-reverse-and-tape-stop).
+- Editing the bounce: [Slice shuffle and micro-edits](/concepts/glitch-ear-candy/#4-slice-shuffle-and-micro-edits).
+- The crush: [Bit and sample-rate reduction](/concepts/glitch-ear-candy/#7-bit-and-sample-rate-reduction).
+- Which step gets which effect: [Sequencing glitches with a 16-step pattern](/concepts/glitch-ear-candy/#8-sequencing-glitches-with-a-16-step-pattern).
+- Level, width and call-and-response: [Placing ear candy in a mix](/concepts/glitch-ear-candy/#9-placing-ear-candy-in-a-mix).
+- Bouncing: [Resampling as a workflow](/concepts/bass-sound-design/#7-resampling-as-a-workflow).
+
+Tool guides: [Serum 2](/tool-guides/serum-2/), [Edison resampling](/tool-guides/edison-resampling/) (the bounce) and [Gross Beat](/tool-guides/gross-beat/) (the tape-stop).
+
+## Patch steps in Serum 2
+
+The fill is one held note, one bar long. Three LFOs in ENVELOPE mode play one cycle each when the note starts: one gates the level, one steps the pitch, one raises the crush.
+
+1. **Start clean.** Main menu > Initialization > Init Preset (Serum 2 User Guide v2.0.18, p. 324).
+2. **A rich source.** Any sustained, harmonically rich sound works. The quickest is the FM part of the [talking growl](/recipes/talking-growl/) (OSC B as a ratio modulator at a low LEVEL, OSC A WARP 1 on **FM (B)**; Serum 2 User Guide v2.0.18, p. 30, p. 49, p. 54, p. 57). Or use a bounced growl: switch OSC A to **Sample** and load the WAV (Serum 2 User Guide v2.0.18, p. 69, p. 70).
+3. **A steady amplifier.** ENV 1 controls the output volume of each voice (Serum 2 User Guide v2.0.18, p. 185). Set a fast ATK, full SUS and a short REL, so the stutter comes only from the LFOs (Serum 2 User Guide v2.0.18, p. 186).
+4. **Mono.** Switch **MONO** on (Serum 2 User Guide v2.0.18, p. 216).
+5. **Which LFO does what.** LFO 1 gates the level, LFO 2 steps the pitch, LFO 3 raises the crush amount. Set all three to MODE **ENVELOPE**, BPM on and RATE 1 bar, so each LFO's graph spans one bar and plays once per note (Serum 2 User Guide v2.0.18, p. 191, p. 192). MODE ENVELOPE is "Similar to RETRIG however the LFO plays through a single cycle before stopping." (Serum 2 User Guide v2.0.18, p. 191).
+
+## Modulation
+
+1. **LFO 1: the gate (the stutter).** Drag **LFO 1** onto OSC A's **LEVEL** knob (Serum 2 User Guide v2.0.18, p. 57, p. 194). Draw the gate in the LFO graph by Shift-clicking ("Draw steps at the grid size (step sequencer).") (Serum 2 User Guide v2.0.18, p. 190). Double-click the horizontal GRID box and type a number to set the step size (Serum 2 User Guide v2.0.18, p. 192). A starting plan for one bar (rule of thumb, from the lesson's roll):
+
+   | Part of the bar       | Step size | GRID (steps per bar) |
+   | --------------------- | --------- | -------------------- |
+   | Beats 1 and 2         | 1/8       | 8                    |
+   | Beat 3                | 1/16      | 16                   |
+   | First half of beat 4  | 1/32      | 32                   |
+   | Second half of beat 4 | 1/64      | 64                   |
+
+   Draw alternating high (on) and low (off) steps, changing GRID between parts. Whether you can change the grid size between drawing steps is not stated as a step in the manual: the guide describes the grid as helpful when Shift-clicking to draw step segments (Serum 2 User Guide v2.0.18, p. 192); try it and, if it does not work, draw the finest steps on the finest grid. The point where the segment shape for Shift-click is set is the context menu on the graph (Serum 2 User Guide v2.0.18, p. 190). Leave the last 1/16 of the bar low (silent) if you want a clean break before the next section.
+
+2. **LFO 2: the rising pitch.** Drag **LFO 2** onto OSC A's **CRS** knob, which the guide calls "most useful as a modulation destination or automation parameter for wide sweeps" (Serum 2 User Guide v2.0.18, p. 29, p. 194). Use the Ramp Up tool (or step heights rising across the bar) and set a moderate depth with the halo (Serum 2 User Guide v2.0.18, p. 189, p. 195). If you use OSC B as a modulator in Ratio mode, use the MATRIX tab instead: a row with SOURCE LFO 2 and DESTINATION **Global > Main Tuning**, so "all oscillators follow a coarse pitch change" (Serum 2 User Guide v2.0.18, p. 30, p. 210, p. 211). Keep SMOOTH low so steps stay steps (Serum 2 User Guide v2.0.18, p. 193).
+3. **LFO 3: the crush rises.** Drag **LFO 3** onto the DRIVE knob of the DISTORTION module in the FX rack (below), with a Ramp Up shape across the bar (Serum 2 User Guide v2.0.18, p. 159, p. 189, p. 194). The guide says per-voice sources modulating FX parameters are retriggered by each new note, which is what an ENVELOPE-mode LFO wants here (Serum 2 User Guide v2.0.18, p. 159).
+4. **Add a stepped extra (optional).** A fourth LFO of TYPE **S&H** on OSC A's WT POS or on a filter's CUTOFF at 1/16 for random timbre changes between the repeats (Serum 2 User Guide v2.0.18, p. 45, p. 191, p. 192).
+5. **Check it in one place.** The MATRIX tab lists all rows (Serum 2 User Guide v2.0.18, p. 209, p. 210, p. 211).
+
+## FX chain
+
+The rack runs top to bottom (Serum 2 User Guide v2.0.18, p. 155).
+
+1. **DISTORTION: the crush.** Choose the Downsample type: "With Downsample filter type, the DRIVE knob controls the sample rate reduction amount." (Serum 2 User Guide v2.0.18, p. 168). Set MIX to about half and LEVEL to match (rule of thumb); LFO 3 drives DRIVE up over the bar. A control for the number of bits is not in manual.
+2. **FILTER (optional).** A band-pass or low-pass on the whole output to keep the 1/64 buzz from getting painful (Serum 2 User Guide v2.0.18, p. 170, p. 171).
+3. **EQUALIZER.** Left band **High Pass** at about 200 to 400 Hz (rule of thumb), so the fill does not add low end under the bass and kick (Serum 2 User Guide v2.0.18, p. 169, p. 170).
+4. **DELAY (optional).** BPM on, a short synced time and a little FEEDBACK for a tail after the last repeat (Serum 2 User Guide v2.0.18, p. 166).
+5. **UTILITY.** LEVEL to set how loud it sits, and WIDTH (units not in manual) (Serum 2 User Guide v2.0.18, p. 182). The lesson places ear candy well under the main part: start low (its first preset puts the layer 14 dB under the synths, a rule of thumb) ([Placing ear candy in a mix](/concepts/glitch-ear-candy/#9-placing-ear-candy-in-a-mix)).
+
+## Resampling
+
+Serum 2 built the stutter. FL Studio is used here only for what Serum 2 cannot do to audio that already exists: turn the pass into a plain audio clip you can reverse, cut and stop on a track.
+
+**The caveat that matters.** Do not use Serum 2's **Resample to** for this. It will "Play a note of the preset for one bar and capture (render and import) the result as a wavetable in the selected oscillator (or OSC A and OSC B)" (Serum 2 User Guide v2.0.18, p. 324), and "wavetables do not behave like samples in a sampler" and "pitch information is effectively removed" (Serum 2 User Guide v2.0.18, p. 291). The gate, the pitch rise and the crush ramp are all movement in time: they would be flattened into a row of frames (the guide mentions 256 wave cycles, Serum 2 User Guide v2.0.18, p. 299), and the stutter would be gone. Bounce to audio instead.
+
+**1. Get the audio.**
+
+- **Render the pattern.** Put the note (one bar long) in a Serum 2 pattern and use the Patterns menu **Render as audio clip**: "Renders the selected Pattern/s to an Audio Clip (.WAV only) allowing you to set Render Settings." ([Patterns menu](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/menu_patterns.htm)). Quick render as audio clip does the same "using the current Render Settings" ([Patterns menu](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/menu_patterns.htm)).
+- **Or record it with Edison**, which "loads into an effect slot (in any mixer track) and will then record or play audio from that position" ([Edison](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison.htm)); Send to Playlist as audio clip "Dumps the selection to the Playlist as an Audio Clip." ([Edison menu buttons](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm)). The [Edison resampling guide](/tool-guides/edison-resampling/) lists what to watch for with Render Settings and automation.
+- **Or drag one note out of Serum 2**: hover left of the Serum logo and drag the wave icon to an audio track (Serum 2 User Guide v2.0.18, p. 22, p. 23). The guide says Serum plays the note "using the corresponding pitch, velocity, and duration" (Serum 2 User Guide v2.0.18, p. 23); whether the exported audio contains the LFO movement is not stated, so check it by ear.
+
+**2. Edit the audio clip in the Playlist.** An audio clip "can be sliced and arranged as required" ([Audio Clips](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/playlist_audioclip.htm)).
+
+- **Reverse a copy** for a swell into the fill: Clip Properties includes Reverse, "Reverse the individual instance." ([Audio Clips](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/playlist_audioclip.htm)). Or in Edison, Reverse "Reverses the entire wave or selection." ([Edison menu buttons](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm)).
+- **Chop it** for extra repeats: from the clip menu, "select Chop > Dull / Medium or /Sharp to auto-detect beats" ([Audio Clips](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/playlist_audioclip.htm)). Rearrange or delete the slices on the grid.
+- **Trim to exactly one bar** in Edison: Trim "Deletes the region outside the selection." ([Edison menu buttons](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Edison_3.htm)). The [Edison resampling guide](/tool-guides/edison-resampling/) lists the fades for removing clicks at the cut.
+
+**3. Tape-stop the end with Gross Beat.** Serum 2 can bend pitch on a note it is playing; for audio already on a mixer track use Gross Beat, a "real-time, audio-stream playback, pitch, position and volume manipulation effect" ([Gross Beat](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Gross%20Beat.htm)). It "stores audio in a 2-bar rolling buffer controlled by 36 time and 36 volume mapping envelopes" ([Gross Beat](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Gross%20Beat.htm)). In the Time envelope "slopes downward from left to right play slower (lower in pitch)", so a downward slope across the last 1/8 is a tape-stop; set the slot to One-shot, where "The slot will play once and then Gross Beat will jump back to Slot 1." ([Gross Beat](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Gross%20Beat.htm)). How to place Gross Beat in the mixer, and the exact shape, are in the [Gross Beat guide](/tool-guides/gross-beat/), which marks them as not in manual where the page is silent.
+
+## Variations and mistakes
+
+**Variations**
+
+- **Tape-stop inside Serum 2.** LFO 2 on CRS with a downward ramp instead of a rising one, again in ENVELOPE mode (Serum 2 User Guide v2.0.18, p. 29, p. 189, p. 191).
+- **A different roll.** Keep 1/16 throughout and let the pitch rise do the work, or reverse the plan (1/64 first, then slowing) for a slowing roll.
+- **A random fill.** Put an S&H LFO on the gate's step heights instead of drawing them (Serum 2 User Guide v2.0.18, p. 191).
+- **More of them.** Slice a bounce with Slice Auto in a Serum 2 Sample oscillator and send the slices to the clip sequencer (Serum 2 User Guide v2.0.18, p. 74, p. 76), as in the [slice shuffle section](/concepts/glitch-ear-candy/#4-slice-shuffle-and-micro-edits).
+- **A bass version.** Run the fill through the [neuro bass](/recipes/neuro-bass/) source, or put the [granular texture](/recipes/granular-ear-candy-texture/) on the beat before it.
+
+**Mistakes**
+
+- **LFOs not in ENVELOPE mode.** In FREE mode the LFO follows the host clock and ignores note timing (Serum 2 User Guide v2.0.18, p. 191), so the steps will not line up with the bar.
+- **Wrong RATE.** The RATE sets the time the graph spans (Serum 2 User Guide v2.0.18, p. 192). If it is not 1 bar, every step is the wrong length.
+- **Clicks at the steps.** Hard gates click. A tiny SMOOTH on the gate LFO or a short REL on ENV 1 helps (Serum 2 User Guide v2.0.18, p. 186, p. 193).
+- **A fill on every bar.** A glitch on every step stops being heard. Leave the other bars alone so the fill is an event.
+- **Too loud and full range.** Keep it under the main part, high-passed, as in the lesson.
+- **Resample to for the fill.** It flattens the rhythm into a wavetable (see above).
