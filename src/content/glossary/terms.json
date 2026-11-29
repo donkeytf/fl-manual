@@ -1006,5 +1006,21 @@
     "short": "How spread out a sound is between the left and right speakers, from mono (both sides the same, in the middle) to wide (the sides differ). Widening background parts leaves the centre free for the main elements.",
     "seeAlso": ["masking", "ear-candy"],
     "lesson": "/concepts/glitch-ear-candy/"
+  },
+  {
+    "id": "reese-bass",
+    "term": "Reese bass",
+    "short": "A bass built from two or more saw-type oscillators tuned slightly apart, so they beat against each other and the tone pulses and rumbles. It is usually played one note at a time through a low-pass filter.",
+    "long": "Native Instruments' blog describes it as \"a legato synth bass tone that pulsates and rumbles in a sinister fashion\" that you can make \"with any synth with two sawtooth oscillators and a low-pass filter\" (blog.native-instruments.com, Reese bass). Many recipes add distortion, a slow phaser or filter movement on top.",
+    "seeAlso": ["detune", "unison", "low-pass-filter", "growl"],
+    "lesson": "/recipes/reese-bass/"
+  },
+  {
+    "id": "neuro-bass",
+    "term": "Neuro bass",
+    "short": "A heavily processed bass whose midrange tone keeps changing, associated with neurofunk drum and bass. It is typically made by stacking modulation, FM or wavetable movement, filters, distortion and resampling.",
+    "long": "Wikipedia's neurofunk article says later production \"emphasizes bass sounds with complex, changing timbres\" and lists wavetable synthesis, frequency modulation synthesis, filtering, distortion and resampling as techniques (citing Computer Music). Published definitions of the term itself are mostly production tutorials and differ, so this handbook uses it loosely for that style of bass.",
+    "seeAlso": ["growl", "resampling", "formant", "comb-filter"],
+    "lesson": "/recipes/neuro-bass/"
   }
 ]
