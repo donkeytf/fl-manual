@@ -1,0 +1,293 @@
+---
+title: Maximus
+description: Maps the compression, multiband and EQ lessons onto every control in the Image-Line Maximus manual, with the manual's own names. Not yet checked in FL Studio.
+type: tool-guide
+whyItMatters: Maximus is FL Studio's multiband maximizer, a three-band compressor, limiter and saturator plus a master stage, and its controls do not look like a normal compressor. There is no threshold knob, the curve is drawn, and the master attack also sets latency. This guide says which Maximus control does the job of each idea in the lessons, and where the manual has no control with the lesson's name, so you can use it on purpose instead of by guessing.
+pluginName: Maximus
+pluginVersion: FL 26.1.3
+sources:
+  - title: Image-Line FL Studio online manual, Maximus Multiband Maximizer
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Maximus.htm
+  - title: Image-Line FL Studio online manual, Maximus Controls
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Maximus_Controls.htm
+  - title: Image-Line FL Studio online manual, Maximus Tutorials
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Maximus_Tutorials.htm
+  - title: Image-Line FL Studio online manual, Maximus Credits
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Maximus_Credits.htm
+  - title: Image-Line FL Studio online manual, Envelope tools, Scale Level
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/envelopetools_scalelevel.htm
+  - title: Image-Line FL Studio online manual, Envelope tools, Filter
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/envelopetools_filter.htm
+  - title: Image-Line FL Studio online manual, Envelope tools, Smooth Up
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/envelopetools_smoothup.htm
+  - title: Image-Line FL Studio online manual, Envelope tools, Sequencer
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/envelopetools_sequencer.htm
+verifiedInFL: false
+concepts:
+  - compression
+  - multiband-compression
+  - eq
+glossary:
+  - multiband-compression
+  - threshold
+  - ratio
+  - knee
+  - attack
+  - release
+  - makeup-gain
+  - rms
+  - peak
+  - lookahead
+  - latency
+  - limiter
+  - crossover
+  - filter-slope
+  - phase-shift
+  - high-pass-filter
+  - saturation
+  - oversampling
+  - true-peak
+  - sidechain
+  - ducking
+  - gate
+  - expander
+  - de-esser
+  - parallel-compression
+  - gain-reduction
+  - envelope
+  - dbfs
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[Wording paraphrased from the manual]
+Everything below comes from the Image-Line manual pages listed in the sources: the Maximus page, its Controls page, its Tutorials page, its Credits page, and the four envelope-tool pages the Controls page links to. They were read as text only, through a tool that normalises and summarises each page, so the screenshots were not seen and nothing here has been checked in FL Studio. **Text in quotation marks is the wording that tool returned for the page; it was not compared character by character with the live page.** Every other description is paraphrased from the manual. Where the manual says nothing, the row says "not in manual". The manual pages show no version number; this guide's `pluginVersion` is the owner's FL Studio version.
+:::
+
+## What this guide is for
+
+The [compression lesson](/concepts/compression/) explains the ideas of one compressor: <Term id="threshold">threshold</Term>, <Term id="ratio">ratio</Term>, <Term id="attack">attack</Term> and <Term id="release">release</Term>, <Term id="knee">knee</Term>, <Term id="makeup-gain">makeup gain</Term>, peak versus <Term id="rms">RMS</Term> detection, <Term id="lookahead">lookahead</Term>, <Term id="sidechain">sidechain</Term>, <Term id="parallel-compression">parallel compression</Term> and <Term id="limiter">limiting</Term>. The [multiband compression lesson](/concepts/multiband-compression/) adds the band split: <Term id="crossover">crossovers</Term>, per-band compression and per-band timing. The [EQ lesson](/concepts/eq/) covers filters and slopes. This guide points from each idea to the Maximus control that does it, without re-explaining the idea. For where Maximus sits among your other compressors and limiters, see the [compressor comparison](/comparisons/compressors/) and the [limiter comparison](/comparisons/limiters/).
+
+**What the manual says Maximus is.** It describes "3 independent user-definable High Mid Low (HML) frequency bands" and "4 limiter/compressors: One per HML band plus a Master wide band limiter/compressor". Per the Controls page, the input goes through a variable high-pass filter, is split into three bands, each band can be processed with saturation, compression, limiting or band level, and the bands are then recombined and sent to the Master compressor. The manual's own list says it also works as a noise gate, expander, ducker and de-esser. It is listed as included in FL Studio Producer Edition and up. Whether the owner's edition includes it is assumed, not confirmed (the project spec lists Maximus as "assumed bundled").
+
+## Where the manual's names differ from the lessons'
+
+- **There is no threshold knob and no ratio knob.** The manual says the compression threshold and curve are set by a user-definable envelope: "the compression threshold and curve are set by a user-definable envelope". The curve is a graph of input level (horizontal) against output level (vertical), compared with a straight 1:1 line, and compression begins where the curve leaves that line. So threshold is where you bend the line, and what a lesson calls ratio is the slope of the part after the bend. That last step is this guide's reading of the graph, not a manual sentence: the page lists no ratio control and gives no ratio numbers for the curve.
+- **There is no "knee" control.** Knee shape comes from how you draw the curve and which curve type you pick. The manual's tutorials mention a Soft Knee curve and the Controls page links the words Soft Knee to a Wikipedia article. See the [knee section of the compression lesson](/concepts/compression/#6-knee-how-suddenly-it-starts).
+- **Makeup gain is called POST**, and its mirror image **PRE** raises the level going into the compressor so the signal reaches the curve's active region.
+- **The three bands are called LOW, MID and HIGH**, and the fourth stage is **MASTER**. They are not "band 1, 2, 3". Colours: LOW red, MID orange, HIGH yellow, MASTER green.
+- **Crossovers are the LOW and HIGH frequency controls.** LOW sets the low band's cutoff frequency and HIGH sets the high band's. The manual does not call them crossovers, and does not say what filter family the IIR option is.
+- **Release has two knobs**, REL and REL2, with different curve shapes, and a CURVE control that shapes attack and the second release together.
+- **Ceiling here means the saturator's ceiling (CEIL)**, not a limiter output ceiling. The manual pages read do not describe a separate output-ceiling control for the master band. See the [true-peak ceiling trick](/tricks/true-peak-ceiling/) for what a ceiling does on a limiter that has one.
+
+## Concept to control
+
+The main map. Each row is an idea from the lessons, the Maximus control that does it, and where it is in the manual's own sections. Locations are the manual's section names, because the screenshots were not seen.
+
+| Idea (lesson)                                                                                                                                                                | Maximus control                             | What the manual says                                                                                                                                                                                                                          | Wording                                       | Location, per manual                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ---------------------------------------- |
+| <Term id="threshold">Threshold</Term> and <Term id="ratio">ratio</Term>, [compression](/concepts/compression/#2-threshold-where-compression-starts)                          | Compression envelope (the curve)            | "the compression threshold and curve are set by a user-definable envelope". No separate threshold or ratio control is listed                                                                                                                  | Quoted; the rest is paraphrased               | Compression Envelopes                    |
+| <Term id="knee">Knee</Term>, [compression](/concepts/compression/#6-knee-how-suddenly-it-starts)                                                                             | Curve type on a control point               | Per-point curve types: Single Curve (the default), Double Curve (smooth S-curves), Hold (a single abrupt step), Stairs and Smooth stairs. A knee setting in dB is **not in manual**                                                           | Paraphrased                                   | Compression Envelopes                    |
+| Per-band threshold and ratio, [multiband](/concepts/multiband-compression/#3-per-band-threshold-and-ratio)                                                                   | One compression envelope per band           | Four independent envelopes: LOW, MID, HIGH and MASTER. Pick a band with the target band setting, then edit its curve                                                                                                                          | Paraphrased                                   | Compression Envelopes; Band Process      |
+| Input gain into the compressor                                                                                                                                               | PRE (purple)                                | Pre-compression gain, used to raise a band into the compression region                                                                                                                                                                        | Paraphrased                                   | Band Process Controls                    |
+| <Term id="makeup-gain">Makeup gain</Term>, [compression](/concepts/compression/#7-makeup-gain-and-the-loudness-trap)                                                         | POST (blue)                                 | Post-compression make-up gain                                                                                                                                                                                                                 | Paraphrased                                   | Band Process Controls                    |
+| <Term id="attack">Attack</Term>, [compression](/concepts/compression/#5-attack-and-release-how-fast-it-reacts-and-lets-go)                                                   | ATT                                         | Attack time in milliseconds. Units are stated; a range is **not in manual**                                                                                                                                                                   | Paraphrased                                   | Band Process Controls                    |
+| <Term id="release">Release</Term>, same section                                                                                                                              | REL, REL2, CURVE                            | REL is release in ms with an accelerating curve; REL2 is a second release in ms with a decelerating curve; CURVE picks the attack and release 2 curve shape from 1 (steep) to 8 (low slope)                                                   | Paraphrased                                   | Band Process Controls                    |
+| Per-band timing, [multiband](/concepts/multiband-compression/#4-per-band-timing-slow-lows-fast-highs)                                                                        | ATT, REL, REL2, CURVE, SUSTAIN on each band | These are in the band process panel for whichever band is selected, so each band has its own timing                                                                                                                                           | Paraphrased                                   | Band Process Controls                    |
+| Peak detection, [compression](/concepts/compression/#8-detection-peak-or-rms)                                                                                                | PEAK                                        | Peak detection, described as best for limiting and fastest in transient response                                                                                                                                                              | Paraphrased                                   | Band Process Controls                    |
+| <Term id="rms">RMS</Term> detection, same section                                                                                                                            | RMS and SUSTAIN                             | Average-level detection, better for instruments and vocals, lets transients pass. SUSTAIN sets the averaging duration, 0 to 1000 ms, which stops the envelope releasing too early                                                             | Paraphrased                                   | Band Process Controls                    |
+| Which detector for the master                                                                                                                                                | PEAK on MASTER                              | "For the master band, a limiter (PEAK mode) is normally used."                                                                                                                                                                                | Quoted                                        | Band Process Controls (PEAK vs RMS note) |
+| <Term id="lookahead">Lookahead</Term>, [compression](/concepts/compression/#9-lookahead-reacting-before-the-sound-arrives)                                                   | ATT on MASTER; LMH DEL                      | The master attack time also sets the look-ahead time for the Master channel and so affects Maximus's latency. LMH DEL is a look-ahead delay for the LMH band compressors                                                                      | Paraphrased                                   | Band Process; Band Frequency             |
+| <Term id="limiter">Limiting</Term>, [compression](/concepts/compression/#12-limiting-compression-taken-to-the-extreme)                                                       | MASTER band with a hard-limit curve, PEAK   | The Tutorials page builds a limiter on MASTER with a 0 dB hard-limit curve, PRE raised so peaks occasionally pass 0 dB, and the attack acting as look-ahead (default 2.0 ms)                                                                  | Paraphrased                                   | Tutorials, Limiting                      |
+| <Term id="crossover">Crossover frequencies</Term>, [multiband](/concepts/multiband-compression/#2-crossovers-splitting-the-sound-into-bands)                                 | LOW and HIGH                                | LOW sets the low band cutoff, HIGH sets the high band cutoff. Both can also be dragged in BANDS view                                                                                                                                          | Paraphrased                                   | Band Frequency Controls                  |
+| <Term id="filter-slope">Crossover slope</Term>, same section, and the [EQ lesson](/concepts/eq/#4-filter-types-high-pass-low-pass-shelf-bell-notch)                          | Low Band Slope, High Band Slope             | Each switches its cutoff between 12 and 24 dB/octave                                                                                                                                                                                          | Paraphrased                                   | Band Frequency Controls                  |
+| <Term id="phase-shift">Phase</Term> of the split                                                                                                                             | LIN; Linear-phase filters (legacy mode)     | The default band-split filters are IIR. Linear-phase keeps phase relationships at the cost of more CPU and about 2 ms more plugin delay relative to IIR. How LIN and the menu item relate is **not in manual**                                | Paraphrased                                   | Band Frequency; General Options          |
+| <Term id="high-pass-filter">High-pass filter</Term> on the input                                                                                                             | LOW CUT                                     | A high-pass filter on the plugin's input, default 20 Hz, to improve headroom without affecting the audible bass                                                                                                                               | Paraphrased                                   | Band Frequency Controls                  |
+| Solo or mute a band to hear it                                                                                                                                               | SOLO, MUTED, OFF, ON, COMP OFF              | Per-band mode buttons. COMP OFF turns off only that band's compression envelope                                                                                                                                                               | Paraphrased                                   | Band Process Controls                    |
+| Band level (a gain-only "EQ")                                                                                                                                                | PRE and POST with COMP OFF                  | The manual says each band can be processed with band level (EQ). That this means PRE and POST with COMP OFF is this guide's reading; the manual does not say which controls it means                                                          | Paraphrased; the link is this guide's reading | Introduction                             |
+| <Term id="parallel-compression">Parallel compression</Term>, [compression](/concepts/compression/#11-parallel-compression-blend-instead-of-squash)                           | LMH MIX                                     | Blends the plugin's dry input with the LOW, MID and HIGH output: fully left passes dry input to the MASTER, fully right passes 100% LMH. The manual calls the use "NY compression"                                                            | Paraphrased                                   | Band Frequency Controls; Tutorials       |
+| <Term id="sidechain">Sidechain</Term> and <Term id="ducking">ducking</Term>, [compression](/concepts/compression/#10-sidechain-and-ducking-let-another-sound-do-the-pushing) | Master Mid mode; the ducking patch          | Master Mid mode uses the MID band to drive the MASTER compression envelope. The Tutorials page uses it for a kick-keyed sidechain, and a MASTER-only patch for ducking music behind a voice. An external sidechain input is **not in manual** | Paraphrased                                   | General Options; Tutorials               |
+| <Term id="gate">Noise gate</Term>, <Term id="expander">expander</Term>                                                                                                       | MASTER envelope shaped as a step            | The Tutorials page gates by turning SNAP off and giving a bottom point the Hold curve type to make a step. A separate expander control is **not in manual**                                                                                   | Paraphrased                                   | Tutorials, Noise Gating                  |
+| <Term id="de-esser">De-esser</Term>                                                                                                                                          | MID band narrowed to the sibilance range    | The Tutorials page sets the MID band's low frequency to the bottom of the sibilance range, with a heavy curve, and balances PRE against POST. Compare the [band-limited de-essing trick](/tricks/band-limited-de-essing/)                     | Paraphrased                                   | Tutorials, De-essing                     |
+| <Term id="saturation">Saturation</Term>                                                                                                                                      | THRES and CEIL                              | THRES picks type A (turn left) or type B (turn right) and sets the threshold by how far it is turned. CEIL is the soft saturation ceiling; lower values make harsher saturation                                                               | Paraphrased                                   | Band Process Controls                    |
+| <Term id="oversampling">Oversampling</Term>                                                                                                                                  | Oversample (Options menu)                   | Oversamples the internal processing for higher quality, and the compressor stages then respond to inter-sample peaks. It uses more CPU                                                                                                        | Paraphrased                                   | General Options                          |
+| Stereo width of a band                                                                                                                                                       | Stereo Separation                           | Turn left to increase separation, right to decrease; centred means disabled; no effect on a mono signal                                                                                                                                       | Paraphrased                                   | Band Process Controls                    |
+| Headroom against 0 dB                                                                                                                                                        | 0.2 dB compressor safety                    | Adds -0.2 dB of headroom to the compressor section to help avoid peaks over 0 dB                                                                                                                                                              | Paraphrased                                   | General Options                          |
+
+## Compression envelope editor: concept to control
+
+The curve is edited like an envelope in other FL plugins. These controls change the drawn threshold and curve.
+
+| Maximus control                    | What the manual says                                                                                              | Wording     |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------- |
+| Control points                     | Drag to move. Shift locks vertical movement and Ctrl locks horizontal. Points snap to the grid unless SNAP is off | Paraphrased |
+| Curve tension handles              | Drag up or down to reshape the curve. Ctrl gives fine adjustment. Right-click resets the tension                  | Paraphrased |
+| Single Curve (right-click a point) | The default: linear or ease-in/ease-out curves                                                                    | Paraphrased |
+| Double Curve                       | Smooth S-curves                                                                                                   | Paraphrased |
+| Hold                               | A single step between points, for abrupt changes                                                                  | Paraphrased |
+| Stairs                             | Multiple steps. Drag the tension handle to change step frequency                                                  | Paraphrased |
+| Smooth stairs                      | Multiple smooth steps. Drag the tension handle to change step frequency                                           | Paraphrased |
+| Add control point                  | Right-click where the point should go                                                                             | Paraphrased |
+| Delete control point               | Right-click the point and choose Delete, or hold Alt and left-click                                               | Paraphrased |
+
+**How the envelope interacts with timing.** Per the manual, the compression envelope works closely with PRE, POST, ATT and REL. If ATT, REL and SUSTAIN are shorter than the waveform's cycle, the envelope acts like a waveshaper (the manual links its Fruity WaveShaper page here); if they are longer, you get volume-envelope compression. What "cycle" means in practice, and which settings put you on either side of it, is **not in manual**.
+
+### Envelope options (bottom of the graph)
+
+| Maximus control           | What the manual says                                                                                  | Wording     |
+| ------------------------- | ----------------------------------------------------------------------------------------------------- | ----------- |
+| Open / Save state file    | Opens or saves envelope states                                                                        | Paraphrased |
+| Copy / Paste state        | Copies and pastes envelopes between instances                                                         | Paraphrased |
+| Undo                      | Undoes the last envelope edit                                                                         | Paraphrased |
+| Undo history / Last reset | Shows the editing history since the last reset                                                        | Paraphrased |
+| Flip vertically           | Inverts the envelope                                                                                  | Paraphrased |
+| Scale levels              | Opens the Scale Level tool (below)                                                                    | Paraphrased |
+| Normalize levels          | Scales the envelope so its highest and/or lowest levels reach plus or minus 100%                      | Paraphrased |
+| Decimate points           | Changes the number of control points                                                                  | Paraphrased |
+| Filter                    | Opens the Envelope Filter tool (below)                                                                | Paraphrased |
+| Smooth up                 | Opens the Smooth Up tool (below) to smooth the envelope shape                                         | Paraphrased |
+| Smooth up abrupt changes  | Quickly removes spiky or sudden changes                                                               | Paraphrased |
+| Turn all points smooth    | Quickly filters the envelope                                                                          | Paraphrased |
+| Create sequence           | Opens the Envelope Sequencer tool (below)                                                             | Paraphrased |
+| Analyze audio file        | Analyses an audio file's volume envelope and replicates it. Files can also be dragged onto the editor | Paraphrased |
+| FREEZE                    | Prevents envelope edits                                                                               | Paraphrased |
+| SNAP                      | Snaps envelope points to a grid                                                                       | Paraphrased |
+
+### The four envelope tools the manual links to
+
+Each opens from the options above and ends with **Reset** (back to the tool's defaults) and **Accept** (apply and close). The pages say accepted changes can be undone with Ctrl+Z or through the project history.
+
+| Tool (opened from)                   | Controls, per its manual page                                                                                                                                                                      | Wording     |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Scale Level (Scale levels)           | Center (moves the center point), Multiply (scales point amplitudes from -200% to 200%; negative values invert), Offset (shifts up or down), Tension (changes the curvature of the slopes)          | Paraphrased |
+| Envelope Filter (Filter)             | Width (smoothing window size), Offset (shifts horizontally), Decimation (how many points the filtered envelope has), Impulse (the curve swept across the envelope to blend its values)             | Paraphrased |
+| Smooth Up (Smooth up)                | Attack and Attack Slope, Release and Release Slope, Link (ties attack and release together), Offset, Decimation. Made for multi-point envelopes such as those from audio analysis                  | Paraphrased |
+| Envelope Sequencer (Create sequence) | A step grid, target levels (attack level, release slope, decay slope, sustain level), Mode (Normal or Ping-pong), Time multiplier, Swing, Attack, Decay, Sustain and Gate settings, plus Randomize | Paraphrased |
+
+None of these tools has a Maximus-specific effect described. What a sequenced or randomised compression envelope sounds like is **not in manual**.
+
+## Band process controls: concept to control
+
+These apply to whichever band is selected in the target band setting.
+
+| Maximus control      | What the manual says                                                                                                                                                                                                             | Wording     |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Target band settings | LOW (red), MID (orange), HIGH (yellow) and MASTER (green). Selects which band the panel controls                                                                                                                                 | Paraphrased |
+| ON                   | Turns the selected band on                                                                                                                                                                                                       | Paraphrased |
+| COMP OFF             | Turns off the band's compression envelope, leaving other processing active                                                                                                                                                       | Paraphrased |
+| MUTED                | Mutes the selected band                                                                                                                                                                                                          | Paraphrased |
+| OFF                  | Turns the selected band off                                                                                                                                                                                                      | Paraphrased |
+| SOLO                 | Solos the selected band                                                                                                                                                                                                          | Paraphrased |
+| Stereo Separation    | Increases separation when turned left, decreases it when turned right. Centred means disabled. No effect on mono                                                                                                                 | Paraphrased |
+| PRE (purple)         | Pre-compression gain                                                                                                                                                                                                             | Paraphrased |
+| POST (blue)          | Post-compression make-up gain                                                                                                                                                                                                    | Paraphrased |
+| THRES                | Saturation threshold. Turning left selects type A, right selects type B. The manual says to choose the type by ear and that switching type A while audio plays can click (a lookup table is recalculated), which it calls normal | Paraphrased |
+| CEIL                 | Soft saturation ceiling, the maximum amplitude the simulated analog device can carry. Lower values give harsher saturation                                                                                                       | Paraphrased |
+| ATT                  | Attack time in ms. On MASTER it also sets look-ahead and so the plugin's latency; on LOW, MID and HIGH it does not affect look-ahead                                                                                             | Paraphrased |
+| CURVE                | Picks the attack and release 2 curve shape, from 1 (steep) to 8 (low slope). It interacts strongly with REL and REL2                                                                                                             | Paraphrased |
+| REL                  | Release time in ms, accelerating curve. Set REL2 to 0 to use REL alone                                                                                                                                                           | Paraphrased |
+| REL2                 | Release 2 time in ms, decelerating curve. Set REL to 0 to use REL2 alone. Used together, they make blended release shapes                                                                                                        | Paraphrased |
+| SUSTAIN              | Sets the RMS averaging duration, 0 to 1000 ms, and prevents the envelope from releasing too early                                                                                                                                | Paraphrased |
+| PEAK                 | Peak detection. Best for limiting, fastest transient response, and suited to high ratios                                                                                                                                         | Paraphrased |
+| RMS                  | Average-level detection. Better for instruments and vocals, lets transients pass, so it should not be the only final level control                                                                                               | Paraphrased |
+
+On PEAK and RMS, see the [detection section of the compression lesson](/concepts/compression/#8-detection-peak-or-rms). The manual also notes that analog compressors usually work in RMS, but that peak mode generally gives better results on complete mixes.
+
+## Band frequency controls: concept to control
+
+| Maximus control | What the manual says                                                                                                                              | Wording     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| LMH DEL         | Look-ahead delay for the LMH band compressors. Adds latency and may need plugin delay compensation (the manual links its delay compensation page) | Paraphrased |
+| LMH MIX         | Blends dry input with the LMH output. Fully left passes dry only; fully right passes 100% LMH                                                     | Paraphrased |
+| LOW             | The low band cutoff frequency. Can also be dragged in BANDS view                                                                                  | Paraphrased |
+| Low Band Slope  | Switches the low cutoff between 12 and 24 dB/octave                                                                                               | Paraphrased |
+| LIN             | Enables linear-phase mode for the Low and High filters, which adds latency                                                                        | Paraphrased |
+| HIGH            | The high band cutoff frequency. Can also be dragged in BANDS view                                                                                 | Paraphrased |
+| High Band Slope | Switches the high cutoff between 12 and 24 dB/octave                                                                                              | Paraphrased |
+| LOW CUT         | High-pass filter on the input, default 20 Hz, to improve headroom                                                                                 | Paraphrased |
+
+The MID band has no frequency control of its own in this list: it is the range between LOW and HIGH. That is how the controls read; the manual does not state it in so many words. The Tutorials page also speaks of the MID band's low frequency and LOW/HIGH cut controls for the sidechain and de-esser setups, which fits that reading.
+
+## Analysis display: what you can watch
+
+These show what the compressors are doing; they do not change the sound. The two modes are **MONITOR** and **BANDS**. Per the manual, adjusting band values in MONITOR mode briefly switches to BANDS, and clicking the display pauses it.
+
+| Maximus control             | What the manual says                                                                                                                                              | Wording     |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| MONITOR / BANDS tabs        | Switch display modes (see above)                                                                                                                                  | Paraphrased |
+| Show main input peaks       | Displays the main input level graph                                                                                                                               | Paraphrased |
+| Show band input peaks       | Displays input level graphs for the selected band                                                                                                                 | Paraphrased |
+| Show band output peaks      | Displays output level graphs for the selected band                                                                                                                | Paraphrased |
+| Show band analysis envelope | Displays the level analysis envelope for the selected band                                                                                                        | Paraphrased |
+| Show band gain envelope     | Displays the gain envelope applied to the selected band. This is the nearest thing to a <Term id="gain-reduction">gain reduction</Term> view the manual describes | Paraphrased |
+| Show all gain envelopes     | All gain envelopes, colour-coded: red Low, orange Mid, yellow High, green Master                                                                                  | Paraphrased |
+| Show band level markers     | Pre (purple) and Post (blue) levels for the selected band                                                                                                         | Paraphrased |
+| Show output spectrogram     | Output frequency analysis. Available in BAND mode only                                                                                                            | Paraphrased |
+| SPEED                       | Scrolling speed slider                                                                                                                                            | Paraphrased |
+
+Whether the display has a numeric gain-reduction readout in dB is **not in manual**.
+
+## General options (Options menu)
+
+| Maximus control                    | What the manual says                                                                                                                                                                                     | Wording     |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Lock spare state                   | Prevents the spare patch settings from being overwritten                                                                                                                                                 | Paraphrased |
+| Oversample                         | Oversamples internal processing for higher quality; the compressors also respond to inter-sample peaks. Uses more CPU                                                                                    | Paraphrased |
+| Master Mid mode                    | Uses the MID band to drive the MASTER compression envelope, with the LOW and HIGH envelopes off                                                                                                          | Paraphrased |
+| Linear-phase filters (legacy mode) | Switches the band-split filters from the default IIR to linear-phase: phase preserved, at the cost of CPU and about 2 ms more delay                                                                      | Paraphrased |
+| 0.2 dB compressor safety           | Adds -0.2 dB of headroom to help avoid peaks over 0 dB                                                                                                                                                   | Paraphrased |
+| Histogram Enabled                  | Shows a frequency histogram on the background (20 Hz to 20 kHz)                                                                                                                                          | Paraphrased |
+| Range                              | Sets the lowest metered level: -60, -90 or -120 dB                                                                                                                                                       | Paraphrased |
+| Pivot slope                        | Sets the spectrum pivot slope to 1.5, 3, 4.5 or 6 dB/octave, around 1 kHz                                                                                                                                | Paraphrased |
+| Frequency precision                | Sets the number of bands in the spectrum. Higher values add visual display latency                                                                                                                       | Paraphrased |
+| Time smoothing                     | Peak fall-off when Average mode is off, or averaging window length when it is on                                                                                                                         | Paraphrased |
+| Average mode (RMS)                 | Shows average peak level instead of instantaneous peak level                                                                                                                                             | Paraphrased |
+| Heatmap Enabled                    | Shows frequency intensity as vertical line intensity, a top-down view of the histogram                                                                                                                   | Paraphrased |
+| High precision                     | Shows more precise vertical lines. Off uses an alternative algorithm that blurs low bands                                                                                                                | Paraphrased |
+| Enhanced frequency                 | Uses thinner lines to represent frequency                                                                                                                                                                | Paraphrased |
+| Heatmap position                   | Places the heatmap Top, Bottom or Full over the histogram                                                                                                                                                | Paraphrased |
+| About                              | Shows credits and software information. The linked Credits page lists the developers and thanks the people behind the saturation algorithm and the filters, and says nothing about how to use the plugin | Paraphrased |
+
+The meter and spectrum options (Histogram through Heatmap position) change what you see, not what you hear, per their descriptions.
+
+## Comparison bank (A/B)
+
+| Maximus control                     | What the manual says                                            | Wording     |
+| ----------------------------------- | --------------------------------------------------------------- | ----------- |
+| Store in spare state (down arrow)   | Saves the current settings to the spare state                   | Paraphrased |
+| Flip with spare state (A/B compare) | Switches between the stored and current settings for comparison | Paraphrased |
+
+Compare like for like: Maximus can raise the level, and a louder version tends to win an A/B for that reason alone. The [compression lesson](/concepts/compression/#7-makeup-gain-and-the-loudness-trap) explains the trap. The manual does not say that Maximus matches loudness between the two states, and the A/B flip here is a settings comparison, not a loudness-matched one, so match the level by hand with POST.
+
+## Starting points from the manual's tutorials
+
+The Tutorials page walks through eight setups. These are paraphrased, and each starts from a factory patch whose settings were not read. Treat the numbers as the manual's example values, not as recommendations for your material, and **start with your monitor volume low**: raising PRE is meant to make the signal louder.
+
+- **Compression.** From the Default patch, turn COMP OFF on LOW, MID and HIGH so only MASTER compresses, shape the curve, raise PRE until the input reaches the compression zone, then set POST so peaks sit near 0 dB. If the effect is hard to hear, the page suggests raising release to around 500 ms.
+- **Limiting.** On the master mixer track, MASTER only, a 0 dB hard-limit curve, PRE raised so peaks only occasionally pass 0 dB. The attack look-ahead defaults to 2.0 ms. The page warns that heavy limiting squashes dynamics, and advises against it if someone else will master the track. See the [true-peak ceiling trick](/tricks/true-peak-ceiling/) for the last-step check.
+- **Parallel / NY compression.** LOW and HIGH off, a heavy soft-knee curve on MID, attack 2 to 10 ms and release 100 to 300 ms, MID PRE raised until the input fills the curve, then LMH MIX to blend. The page says to turn LMH MIX fully left for the uncompressed signal only. A good use of this is the [parallel compression section](/concepts/compression/#11-parallel-compression-blend-instead-of-squash) of the compression lesson.
+- **Sidechain.** Enable Master Mid mode, narrow the MID band around the kick's frequency range, draw a heavy curve with its last point dragged to 0 dB, and raise MID PRE so the band input peaks around +9 dB. The page suggests about 2 ms attack and about 300 ms release, tuned to the tempo. For the standard FL routing with a real sidechain input, see the [Fruity Limiter sidechain trick](/tricks/fruity-limiter-sidechain/); this Maximus setup is keyed from the signal's own MID band instead.
+- **Noise gating.** The Gate patch, SNAP off, delete the point near -12 dB and use the Hold curve type on the bottom point to make a step. A longer release helps stop premature gating.
+- **Ducking.** The Ducking music behind voice patch on MASTER only, fast attack, slow release, PRE set so the loudest music peaks just below 0 dB, and the compressor driven to about +6 to +9 dB when the voice enters.
+- **De-essing.** The De-esser Split Band patch: MID active with its low frequency set to the bottom of the sibilance range, LOW on COMP OFF, HIGH and MASTER off, raise PRE so sibilance reaches the compression zone and lower POST by the same amount. The page says to apply only as much de-essing as required.
+- **Decibels.** The page says to use your ears for levels, and: "don't exceed 0 dB on the MASTER band if the output will be rendered to wave format."
+
+## What is known and what is not
+
+| Maximus fact                                                            | Status                            | Source                                                                                     |
+| ----------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------ |
+| Maximus is bundled with FL Studio 26.1.3                                | Assumed, not confirmed            | The project spec lists it as "assumed bundled"                                             |
+| Included in FL Studio Producer Edition and up                           | From the manual page, paraphrased | Image-Line manual, Maximus page                                                            |
+| Owner's FL Studio version                                               | 26.1.3.5570                       | FLP header                                                                                 |
+| Control names and what they do                                          | From the manual, as above         | Image-Line manual; not yet checked in FL                                                   |
+| Ranges of ATT, REL, REL2, LOW, HIGH, PRE, POST, THRES and CEIL          | **Unknown**                       | Not in the pages read, except SUSTAIN, CURVE, the slopes, LOW CUT and the spectrum options |
+| A numeric ratio or knee value                                           | **Unknown**                       | Not in manual; the curve sets both                                                         |
+| An output ceiling control and true-peak limiting on MASTER              | **Unknown**                       | Not described on the pages read                                                            |
+| An external sidechain input                                             | **Unknown**                       | Not described; the manual's sidechain tutorial uses Master Mid mode                        |
+| An expander control                                                     | **Unknown**                       | The intro lists expanding as a use; no control for it is described                         |
+| Whether LIN and the Options-menu linear-phase item are the same setting | **Unknown**                       | Both are described; the relation is not stated                                             |
+| What kind of filter the IIR band split is                               | **Unknown**                       | The manual does not say                                                                    |
+| Factory patch contents (Default, Gate, De-esser Split Band, and so on)  | **Unknown**                       | Named in the tutorials, settings not read                                                  |
+| How much latency the plugin reports in total                            | **Unknown**                       | Only the 2 ms linear-phase increment and the master attack are described                   |
+
+Unknown means unknown: nothing on this page should be read as describing what the plugin does beyond the manual's own text, until the owner has checked it in FL Studio 26.1.3 and set `verifiedInFL: true`.

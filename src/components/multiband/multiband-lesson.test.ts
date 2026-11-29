@@ -138,12 +138,12 @@ describe('multiband lesson structure', () => {
     }
   });
 
-  it('mentions the FL tool guides as "coming soon" text, not links', () => {
+  it('links the Maximus tool guide and keeps Fruity Multiband Compressor as "coming soon" text', () => {
     expect(body).toMatch(
       /Fruity Multiband Compressor\*\* \(guide coming soon\)/,
     );
-    expect(body).toMatch(/Maximus\*\* \(guide coming soon\)/);
-    expect(body).not.toMatch(/\]\(\/tool-guides\//);
+    expect(body).toMatch(/\[Maximus\]\(\/tool-guides\/maximus\/\)/);
+    expect(body).not.toMatch(/\]\(\/tool-guides\/(?!maximus\/)/);
   });
 
   it('plays Song A only', () => {

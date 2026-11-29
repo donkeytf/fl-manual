@@ -15,3 +15,4 @@ Guides that map the concept lessons onto one plugin's controls, with sources and
 - [Melodyne Studio 5](/tool-guides/melodyne-studio-5/)
 - [Serum 2](/tool-guides/serum-2/)
 - [Vital](/tool-guides/vital/)
+- [Maximus](/tool-guides/maximus/)
