@@ -1,0 +1,137 @@
+---
+title: FabFilter Pro-L 2
+description: Maps the limiting part of the compression lesson onto the controls of FabFilter Pro-L 2, with its true-peak and loudness metering, using FabFilter's official help pages as the only source. Not yet checked in FL Studio.
+type: tool-guide
+whyItMatters: Pro-L 2 is the limiter you will put last on the master, the plugin that decides how loud the final mix can get and whether it clips after export. This guide says which control does which job from the compression lesson, what the true-peak and loudness meters are for, and where the help is silent, so the last plugin in the chain is set on purpose instead of by pushing a slider until it sounds loud.
+pluginName: FabFilter Pro-L 2
+pluginVersion: 'Pro-L 2 (the version in the plugin name; owner build number unconfirmed)'
+sources:
+  - title: FabFilter Pro-L 2 help, About FabFilter Pro-L 2 (the help's main page and table of contents)
+    url: https://www.fabfilter.com/help/pro-l
+  - title: FabFilter Pro-L 2 help, Overview
+    url: https://www.fabfilter.com/help/pro-l/using/overview
+  - title: FabFilter Pro-L 2 help, Knobs and gain slider
+    url: https://www.fabfilter.com/help/pro-l/using/knobs
+  - title: FabFilter Pro-L 2 help, Recommended workflow
+    url: https://www.fabfilter.com/help/pro-l/using/recommendedworkflow
+  - title: FabFilter Pro-L 2 help, Advanced settings
+    url: https://www.fabfilter.com/help/pro-l/using/advancedsettings
+  - title: FabFilter Pro-L 2 help, True peak limiting
+    url: https://www.fabfilter.com/help/pro-l/using/truepeaklimiting
+  - title: FabFilter Pro-L 2 help, Metering
+    url: https://www.fabfilter.com/help/pro-l/using/metering
+  - title: FabFilter Pro-L 2 help, Loudness metering
+    url: https://www.fabfilter.com/help/pro-l/using/loudnessmetering
+  - title: FabFilter Pro-L 2 help, Oversampling
+    url: https://www.fabfilter.com/help/pro-l/using/oversampling
+  - title: FabFilter Pro-L 2 help, Input and output options
+    url: https://www.fabfilter.com/help/pro-l/using/outputoptions
+verifiedInFL: false
+concepts:
+  - compression
+glossary:
+  - limiter
+  - true-peak
+  - oversampling
+  - lookahead
+  - ceiling
+  - lufs
+  - dbfs
+  - threshold
+  - attack
+  - release
+  - gain-reduction
+  - makeup-gain
+  - loudness-matching
+  - aliasing
+  - latency
+  - clipping
+---
+
+import Term from '../../../components/Term.astro';
+
+:::caution[Wording paraphrased from the help]
+Everything below comes from FabFilter's Pro-L 2 help pages (linked in the sources). They were read as text only, through a tool that normalises and summarises each page, so **descriptions are paraphrased, not quoted**, and the screenshots were not seen. Nothing here has been checked in FL Studio. Where a page does not say something, this guide says "not in manual". The help's main page is for Pro-L 2, which matches the version in the plugin name. The owner's exact build number is not recorded.
+:::
+
+## What this guide is for
+
+A <Term id="limiter">limiter</Term> is a compressor pushed to the limit, as [section 12 of the compression lesson](/concepts/compression/#12-limiting-compression-taken-to-the-extreme) explains: a very high ratio, a very fast attack and some <Term id="lookahead">lookahead</Term>, with the threshold acting as a <Term id="ceiling">ceiling</Term>. This guide points from those ideas to the Pro-L 2 controls without re-explaining them. It also covers what the lesson does not: <Term id="true-peak">true peak</Term> limiting, <Term id="oversampling">oversampling</Term> and the loudness meter.
+
+The [true-peak ceiling trick card](/tricks/true-peak-ceiling/) is the short recipe for the one setting most people need on this plugin. This guide is the map around it.
+
+## Where the help's names differ from the lesson's
+
+- **There is no threshold control.** The **Gain** slider moves the limiting threshold and the output gain together, per the Knobs page. That does the job of the lesson's <Term id="threshold">threshold</Term> and <Term id="makeup-gain">makeup gain</Term> at once.
+- **The ceiling is called Output Level.** The Input and output options page describes it as the desired maximum output level. It reads in dBTP when True Peak Limiting is on.
+- **There is no ratio or knee.** The help does not describe either (not in manual). Limiting behaviour comes from the **Style** and the Advanced settings.
+- **Attack here is not the compressor attack.** The Advanced settings page says Attack controls how quickly the slower release stage sets in. The lesson's <Term id="attack">attack</Term> is how fast gain reduction begins. The names match, but the jobs differ, so read the page before you apply section 5 of the lesson directly.
+
+## Main controls: concept to control
+
+| Pro-L 2 control                            | Where                                                  | What it does, per the help                                                                                                                                                                                                                                                                                            | Lesson section it maps to                                                                                                                                                                             |
+| ------------------------------------------ | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gain slider                                | Left side of the interface                             | Raises the limiting threshold and the output gain together, so the audio gets louder up to the Output Level. It is reverse-linked to Output Level, and holding Alt while raising it lowers Output Level by the same amount, to test the limiting without a change in apparent volume. Range and units: not in manual. | [Section 2, threshold](/concepts/compression/#2-threshold-where-compression-starts) and [section 7, makeup gain and the loudness trap](/concepts/compression/#7-makeup-gain-and-the-loudness-trap)    |
+| Output Level                               | Bottom bar, a button that opens a panel with a knob    | Sets the maximum output level of the limiter. Dragging the button vertically or double-clicking it changes the value. Range: not in manual.                                                                                                                                                                           | The ceiling in [section 12](/concepts/compression/#12-limiting-compression-taken-to-the-extreme)                                                                                                      |
+| True Peak Limiting                         | Bottom bar                                             | Detects and reduces true peaks in the input, and smooths overshoot caused by the limiting itself, so the final true peak stays under the Output Level. Adds about 5 ms of latency according to the help.                                                                                                              | <Term id="true-peak">True peak</Term>, [section 12](/concepts/compression/#12-limiting-compression-taken-to-the-extreme) and the [true-peak ceiling trick](/tricks/true-peak-ceiling/)                |
+| Oversampling                               | Not stated                                             | Runs the limiting at a multiple of the host sample rate. The page names 4x, 8x, 16x and 32x and recommends 4x or possibly 8x for normal use. It costs CPU, and 16x and 32x are suggested for offline rendering. The exact location is not in manual.                                                                  | <Term id="oversampling">Oversampling</Term>, [section 12](/concepts/compression/#12-limiting-compression-taken-to-the-extreme). No dedicated lesson section yet                                       |
+| Advanced button                            | Under the Gain slider                                  | Opens a panel with Style, Lookahead, Attack, Release and Channel Linking.                                                                                                                                                                                                                                             | See the Advanced panel table below                                                                                                                                                                    |
+| Unity Gain                                 | Bottom bar, option buttons under the Output Level knob | Sets Output Level to the inverse of the current Gain, so you can hear the limiting at the input's loudness. It is temporary, and the meters turn yellow.                                                                                                                                                              | <Term id="loudness-matching">Loudness matching</Term>, [section 7](/concepts/compression/#7-makeup-gain-and-the-loudness-trap)                                                                        |
+| Audition Limiting                          | Bottom bar, option buttons                             | Outputs the difference between the input and the processed signal, which is the gain reduction being applied.                                                                                                                                                                                                         | <Term id="gain-reduction">Gain reduction</Term>. No lesson section yet                                                                                                                                |
+| Global bypass                              | Bottom bar, left of the Output Level button            | Bypasses the whole plug-in. The help says it compensates for the latency and bypasses softly to avoid clicks.                                                                                                                                                                                                         | A/B listening, [section 7](/concepts/compression/#7-makeup-gain-and-the-loudness-trap). The help does not say the bypass is loudness matched (not in manual), so use Unity Gain for a fair comparison |
+| Lock Output                                | Next to the presets button                             | Keeps Gain, Output Level and other output settings when you load a preset.                                                                                                                                                                                                                                            | No lesson section                                                                                                                                                                                     |
+| Filter DC Offset and Side Chain Triggering | Bottom bar, option buttons                             | The first removes DC bias gently so limiting stays symmetrical. The second routes the external side chain to the detection path, which the help suggests for stem mastering.                                                                                                                                          | <Term id="sidechain">Sidechain</Term>, [section 10](/concepts/compression/#10-sidechain-and-ducking-let-another-sound-do-the-pushing)                                                                 |
+| Dithering and noise shaping                | Overview names them; location not stated               | Control whether and how the output is dithered. Options: not in manual as read, since the separate Dithering page was not read.                                                                                                                                                                                       | No lesson section yet                                                                                                                                                                                 |
+
+## Advanced panel: concept to control
+
+The panel slides out with the **Advanced** button under the Gain slider. The help does not give ranges or units for most of its controls.
+
+| Pro-L 2 control                         | What it does, per the help                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Lesson section it maps to                                                                                                                                                |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Style                                   | Chooses one of eight limiting algorithms: Transparent, Punchy, Dynamic, Allround, Aggressive, Modern (the default), Bus and Safe. The page describes Transparent as keeping the original sound, Punchy as the most audible and fairly safe for single tracks, Dynamic as enhancing transients before limiting, Allround as balancing loudness and transparency, Aggressive as near-clipping, Modern as transparent all-purpose limiting, Bus as a deliberately non-transparent glue for drums, and Safe as aiming for no distortion. | [Section 12](/concepts/compression/#12-limiting-compression-taken-to-the-extreme). The lesson describes one limiter, not styles                                          |
+| Lookahead                               | The look-ahead time for the first, transient stage. Very short times, under 0.1 ms, approximate hard clipping per the page. Short values keep transients and add apparent loudness but risk distortion. Range: not in manual.                                                                                                                                                                                                                                                                                                        | <Term id="lookahead">Lookahead</Term>, [section 9](/concepts/compression/#9-lookahead-reacting-before-the-sound-arrives)                                                 |
+| Attack                                  | How quickly the slower release stage sets in. Shorter times let it set in sooner.                                                                                                                                                                                                                                                                                                                                                                                                                                                    | [Section 5, attack and release](/concepts/compression/#5-attack-and-release-how-fast-it-reacts-and-lets-go). See the note above: not the same job as the lesson's attack |
+| Release                                 | How heavily the release stage acts on the average dynamics. Longer times have more effect.                                                                                                                                                                                                                                                                                                                                                                                                                                           | <Term id="release">Release</Term>, [section 5](/concepts/compression/#5-attack-and-release-how-fast-it-reacts-and-lets-go)                                               |
+| Channel Linking: Transients and Release | Sets how much the channels are linked for the short-peak stage and for the release stage. The page says less than 100 per cent often works well for transients and suggests starting release at 100 per cent. Disabled in the mono version.                                                                                                                                                                                                                                                                                          | No lesson section yet: the lesson's compressor sees one level                                                                                                            |
+
+The page says the last four styles need more latency. To keep latency down it recommends the first four styles, with True Peak Limiting and oversampling off. How many milliseconds that is for each style is not in manual.
+
+## Meters: what you are looking at
+
+The metering exists so you can set the ceiling and the loudness by eye as well as by ear. For why levels and loudness differ, see the [compression lesson's loudness trap](/concepts/compression/#7-makeup-gain-and-the-loudness-trap).
+
+| Meter                               | Where                                                            | What the help says                                                                                                                                                                                                                                                                                                          |
+| ----------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Real-time level display             | Not stated                                                       | Shows input and output levels and gain reduction, plus loudness as a thin line. The gain reduction is shown in red. A Display Mode button picks Slow Down, Fast, Slow, Infinite or Off. The Compact layout hides it.                                                                                                        |
+| Output level meter and peak readout | The right, beside the scale controls                             | A 16, 32 or 48 dB scale, three K-System scales (K-12, K-14 and K-20), or Loudness. Shows peak and RMS together. Clicking the level text resets the reading.                                                                                                                                                                 |
+| TP button                           | Next to the Meter Scale button                                   | Turns true peak metering on and off. The reading goes orange when the true peak is over the Output Level and red above 0 dBTP. The help says it follows EBU R128 and ITU-R BS.1770, and that meters can differ by 0.1 to 0.2 dBTP.                                                                                          |
+| Loudness panel                      | Right side, opened by setting the Meter Scale button to Loudness | Momentary, Short Term and Integrated readings in <Term id="lufs">LUFS</Term>, a loudness range figure when Integrated is chosen, and a Target menu. Listed targets: minus 9 LUFS for CDs, minus 14 for streaming such as Spotify, iTunes and YouTube, minus 23 for EBU R128, minus 24 for ATSC A/85 and TR-B32, and Custom. |
+
+## Starting points
+
+These are **concept-level suggestions from the lesson and the trick card, not recommended values from the help.** The help's Recommended workflow gives the order of steps, and the numbers it names are examples: it says there is no single correct Output Level.
+
+- **Put it last on the master, set the ceiling, then raise Gain.** The help's workflow is: pick a preset or the default, raise Gain until you reach the level you want, then turn on True Peak Limiting and True Peak Metering and set the Output Level to the maximum your target allows. The help gives minus 1.0 dBTP as the example for EBU R128. The [true-peak ceiling trick](/tricks/true-peak-ceiling/) turns that into steps.
+- **Compare at equal loudness.** Raising Gain makes the sound louder, which sounds better by itself. Use Unity Gain, or lower Output Level as you raise Gain, so you hear what the limiting does and not just the extra volume. See [section 7 of the lesson](/concepts/compression/#7-makeup-gain-and-the-loudness-trap).
+- **Use oversampling with True Peak Limiting.** The help recommends them together. It says 4x with a minimum lookahead of 0.1 ms keeps inter-sample peaks within about 0.1 dB. It also notes the CPU cost.
+- **Do not chase the loudness target with the ceiling.** The ceiling guards against clipping. Loudness comes from Gain. The loudness targets the help lists are a reference, not a rule.
+
+For how Pro-L 2 sits next to your other limiters and dynamics plugins, see the [compressor comparison](/comparisons/compressors/).
+
+## What is known and what is not
+
+| Pro-L 2 fact                                                         | Status                                                      | Source                                |
+| -------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------- |
+| The help is for Pro-L 2                                              | Confirmed by the main page                                  | FabFilter help                        |
+| Owner's plugin version                                               | Pro-L 2, from the plugin name; build number unknown         | Project spec                          |
+| Control names, locations and behaviour above                         | From the help, paraphrased                                  | FabFilter help; not yet checked in FL |
+| Range and units of Gain, Output Level, Lookahead, Attack and Release | **Not in manual**                                           | Knobs and Advanced settings pages     |
+| Where the Oversampling selector sits in the interface                | **Not in manual**                                           | Overview and Oversampling pages       |
+| Latency per style and per oversampling setting                       | **Not in manual**, except about 5 ms for True Peak Limiting | True peak limiting page               |
+| Ratio and knee                                                       | **Not in manual**                                           | Advanced settings page                |
+| Dithering and noise shaping options                                  | **Not in manual as read**                                   | The Dithering page was not read       |
+| CPU cost of True Peak Limiting                                       | **Not in manual**                                           | True peak limiting page               |
+| Whether FL Studio compensates the plug-in latency                    | **Not in manual**                                           | Help covers the plug-in, not the host |
+
+Unknown means unknown: nothing on this page should be read as describing what the plugin does beyond the help's own text, until the owner has checked it in FL Studio and set `verifiedInFL: true`.

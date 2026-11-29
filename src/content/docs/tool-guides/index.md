@@ -17,3 +17,4 @@ Guides that map the concept lessons onto one plugin's controls, with sources and
 - [Vital](/tool-guides/vital/)
 - [Maximus](/tool-guides/maximus/)
 - [FabFilter Pro-Q 4](/tool-guides/pro-q-4/)
+- [FabFilter Pro-L 2](/tool-guides/pro-l-2/)
