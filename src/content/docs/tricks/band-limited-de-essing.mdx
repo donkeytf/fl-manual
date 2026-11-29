@@ -1,8 +1,8 @@
 ---
 title: Band-limited de-essing
-description: Make the de-esser listen only to the sibilant band and turn down only the highs, so the S sounds soften without dulling the vowels.
+description: Make the de-esser listen only to the sibilant band, then A/B whether it turns down the whole vocal or only the highs. For a single vocal, FabFilter's own advice favours the whole-vocal (Wide Band) mode.
 type: trick-card
-whyItMatters: Harsh S, SH and T sounds are one of the first things that make a home vocal sound amateur, and a de-esser that turns the whole vocal down on every S fixes them by making the vocal duller and jumpier. Limiting both what the de-esser listens to and what it turns down removes the hiss and leaves the rest of the voice alone.
+whyItMatters: Harsh S, SH and T sounds are one of the first things that make a home vocal sound amateur. A de-esser that reacts to bright vowels as well as S sounds dulls the whole performance. Limiting what it listens to to the sibilant band is the dependable part of this trick. Whether it should then turn down only the highs is a choice to make by ear, and the manual's starting point for a single vocal is the opposite of the common rule of thumb.
 concepts:
   - compression
   - eq
@@ -37,7 +37,9 @@ The plugin steps below come from FabFilter's Pro-DS help pages listed in the sou
 
 ## Problem
 
-The lead vocal has sharp, hissy S and SH sounds that jump out, especially after compression and a top-end EQ boost. A basic de-esser, or a compressor fed by the whole vocal, turns down **everything** whenever an S comes along: the vowel next to it dips too, the vocal sounds dull and the level wobbles on every sibilant word.
+The lead vocal has sharp, hissy S and SH sounds that jump out, especially after compression and a top-end EQ boost. A compressor fed by the whole vocal can't tell an S from a loud vowel, so it reacts to the wrong things. A de-esser that is set to listen too wide also triggers on bright vowels and breaths, and the vocal ends up dull.
+
+The common rule of thumb says to fix this by turning down only the high band (split-band) rather than the whole vocal. FabFilter's Pro-DS help partly disagrees: for single vocals it says Wide Band, which turns the whole signal down briefly, "often gives you great results" and can sound more natural. It recommends Split Band for full mixes and complex material (Advanced controls page). So this card treats the processing mode as an A/B, not as a rule.
 
 ## Concept
 
@@ -49,15 +51,16 @@ a filtered <Term id="sidechain">sidechain</Term>). Band-limiting goes one step
 further and also turns down **only** that band, which makes it a
 <Term id="dynamic-eq">dynamic EQ</Term> band in effect ([EQ lesson, section
 8](/concepts/eq/#8-dynamic-eq-a-band-that-moves-with-the-music)). The two
-choices are separate: what it **listens to**, and what it **turns down**.
+choices are separate: what it **listens to** (always band-limited), and what it
+**turns down** (the whole vocal for a moment, or only the highs).
 
 ## Signal flow
 
 ```text
 Vocal ──┬──► (detector) high-pass/low-pass filter ──► level vs Threshold ──┐
         │                                                                  │ gain reduction
-        └──► Split Band: only the highs are turned down ◄──────────────────┘
-             (Full Band would turn the whole vocal down)
+        └──► Wide Band: whole vocal dips briefly   ◄───────────────────────┘
+             or Split Band: only the highs dip (A/B these)
         ──► rest of the vocal chain
 ```
 
@@ -66,33 +69,33 @@ Vocal ──┬──► (detector) high-pass/low-pass filter ──► level vs
 1. **Insert Pro-DS** on the lead vocal's Mixer track. Where to put it is a judgment call: before the compressor so that the compressor doesn't react to the S sounds, or after compression and EQ if those are what make the sibilance stick out. Many chains use one in each place.
 2. **Choose the mode.** Pick **Single Vocal**: per the help, it uses a detection algorithm that separates sibilance from non-sibilance and is meant for a single vocal track. **Allround** triggers only on the filter range and threshold and is meant for whole mixes (Basic controls page).
 3. **Find the sibilant band.** Turn on **Audition Sidechain** (under the filter sliders) to hear only what the detector hears. Move the **high-pass and low-pass side-chain filter sliders** until you hear mostly the hiss of the S sounds. The help gives a usable range of 2 kHz to 20 kHz, and the built-in spectrum analyser lights up strong frequencies (Basic controls page). Turn Audition Sidechain off again.
-4. **Turn down only the highs.** With the processing buttons, choose **Split Band** rather than full-band processing. Per the help, Split Band attenuates only high frequencies, with the split point set automatically from the high-pass side-chain filter. The help names the two choices Full Band and Split Band, and also mentions a "Wide Band" option for single vocals; check which labels the plugin shows (Advanced controls page).
+4. **A/B the processing mode.** Start with **Wide Band**: per the help, it lowers the overall gain when sibilance is detected, "often gives you great results already", and with single vocal material can sound more natural. Then try **Split Band**, which attenuates only the high frequencies, with the split point set automatically from the high-pass side-chain filter. The help recommends Split Band mainly for full mixes and complex material, and says it adds some latency. Keep whichever sounds more natural on this voice. The help calls the full-band choice both "Full Band" and "Wide Band"; check which label the plugin shows (Advanced controls page).
 5. **Set Threshold.** Lower it until the de-esser triggers on the S sounds only. The **Audition Triggering** button (top left of the Threshold knob) lets you hear where it triggers (Basic controls page).
 6. **Limit the depth with Range.** Per the help, Range scales the detected gain reduction so it stays within a chosen range (Basic controls page).
 7. **Optional: Lookahead.** Pro-DS can start de-essing up to 15 ms before the trigger exceeds the threshold; the help calls about 10 ms often a good starting point for vocals. It adds <Term id="latency">latency</Term>: the help gives 15 ms, plus a little more with oversampling or split-band processing. With **Lookahead Enabled** off, the help says processing is wide band with no latency, which suggests Split Band needs lookahead on; check this in the plugin (Advanced controls page).
 
 ## Starting values
 
-Rules of thumb, to be tuned by ear. The 10 ms lookahead is from the Pro-DS help; the rest is common practice, not from a manual.
+Rules of thumb, to be tuned by ear. The processing-mode advice and the 10 ms lookahead are from the Pro-DS help; the rest is common practice, not from a manual.
 
-| Setting                | Start at                                                                | Why                                                                                                                              |
-| ---------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Detection band         | roughly 5 to 9 kHz, then refine with Audition Sidechain                 | Sibilance on most voices sits somewhere in this region, but it differs between singers and mics. Listening beats a fixed number. |
-| Processing             | Split Band                                                              | Only the band with the problem is turned down; vowels keep their level and body.                                                 |
-| Threshold              | where it triggers on clear S sounds but not on bright vowels or breaths | That is the line between taming sibilance and dulling the voice.                                                                 |
-| Gain reduction on an S | about 3 to 6 dB, capped with Range                                      | Enough to stop the hiss jumping out. Much more starts to sound like a lisp.                                                      |
-| Lookahead              | about 10 ms                                                             | FabFilter's suggested starting point for vocals: it catches the start of each S.                                                 |
+| Setting                | Start at                                                                | Why                                                                                                                                                        |
+| ---------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Detection band         | roughly 5 to 9 kHz, then refine with Audition Sidechain                 | Sibilance on most voices sits somewhere in this region, but it differs between singers and mics. Listening beats a fixed number.                           |
+| Processing             | Wide Band first, then A/B with Split Band                               | FabFilter's starting point for single vocals is Wide Band; Split Band is its pick for full mixes and complex material. Keep whichever sounds more natural. |
+| Threshold              | where it triggers on clear S sounds but not on bright vowels or breaths | That is the line between taming sibilance and dulling the voice.                                                                                           |
+| Gain reduction on an S | about 3 to 6 dB, capped with Range                                      | Enough to stop the hiss jumping out. Much more starts to sound like a lisp.                                                                                |
+| Lookahead              | about 10 ms                                                             | FabFilter's suggested starting point for vocals: it catches the start of each S.                                                                           |
 
 ## How to hear it
 
-Try the idea here on the dry lead vocal from Song B. This is the dynamic EQ demo from the EQ lesson: a band around 6 kHz that cuts only when its own region gets loud, which is what a split-band de-esser does. Compare **Dynamic: cut only when loud** with **Static: always −6 dB**: the static cut dulls the whole vocal, the dynamic one only touches the harsh moments.
+Try the idea here on the dry lead vocal from Song B. This is the dynamic EQ demo from the EQ lesson: a band around 6 kHz that cuts only when its own region gets loud, which is what a split-band de-esser does. It shows the band-limited listening part well; it can't demonstrate Pro-DS's Wide Band mode. Compare **Dynamic: cut only when loud** with **Static: always −6 dB**: the static cut dulls the whole vocal, the dynamic one only touches the harsh moments.
 
 <DynamicEqDemo client:visible />
 
 Then in FL with Pro-DS:
 
 - **Loop a phrase with several S sounds** and bypass Pro-DS on and off. The S sounds should get softer; the vowels next to them should not change.
-- **Switch between Split Band and full-band processing** on the same phrase. With full band, the whole word dips on each S.
+- **Switch between Wide Band and Split Band** on the same phrase. With Wide Band the whole word dips briefly on each S; with Split Band only the top does. Neither is right by default: keep the one where the S sounds soften and the voice still sounds like the same take.
 - **Use Audition Triggering** to check that it reacts to the S sounds, not to every bright syllable.
 - **Listen in the mix at normal volume.** Sibilance that sounds harsh soloed can be fine once the music plays. The aim is "not distracting", not "no S at all".
 

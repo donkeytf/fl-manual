@@ -62,9 +62,9 @@ Vocal track ──► Master                         (dry, full range)
 1. **Make a send track.** Pick an empty Mixer track for the reverb. Per the Mixer page, any insert track can serve as a <Term id="send">send</Term> track: select the source track (the vocal) and left-click the send switch on the reverb track to pass audio to it. The switch then turns into a **Send Level Knob**, which sets how much of the vocal the reverb track receives. These sends are post-fader: they take the audio after the source track's fader, so the reverb follows the vocal's volume (Mixer page).
 2. **Add Fruity Reeverb 2** to the first slot of the send track. Per its manual page, on a send track set **DRY** to 0% and **WET** to 100%, so the track carries only reverb.
 3. **Add Fruity Parametric EQ 2** in the next slot, after the reverb.
-4. **Make one band a high-pass.** Right-click a Band Token and pick **High Pass** from the menu (or drag the Band Type selector). Drag the token sideways to set **FREQ** (Fruity Parametric EQ 2 page).
+4. **Make one band a high-pass.** Right-click a Band Token and pick **High Pass** from the menu (or drag the Band Type selector). Per the manual, click and drag a Band Token to adjust it; the band's **FREQ** control sets its centre frequency (Fruity Parametric EQ 2 page).
 5. **Make another band a low-pass** the same way, with **Low Pass**.
-6. **Set the slopes.** Drag the dots under the band shape to choose a slope: 2 dots is −12 dB/oct, Steep 4/6/8 are −24/−36/−48 dB/oct (Fruity Parametric EQ 2 page).
+6. **Set the slopes.** Drag the dots under the band shape to choose a slope. The manual lists "2" at the centre for −12 dB/oct, Steep 4, 6 and 8 for −24, −36 and −48 dB/oct, and Gentle 4, 6 and 8 with the same slopes but a more gradual approach to the cutoff. The right-click menu also offers the order, 12 to 48 dB/oct (Fruity Parametric EQ 2 page).
 7. **Optional: filter before the reverb as well.** Fruity Reeverb 2 has its own **L.CUT** (removes low end before it reaches the reverb engine) and **H.CUT** (removes highs, making the room duller). The manual gives no ranges for them, so treat them as a coarse pre-filter and do the precise work in the EQ (Fruity Reeverb 2 page).
 
 ## Starting values
@@ -75,7 +75,7 @@ Rules of thumb from common mixing practice, to be tuned by ear. They are not val
 | -------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | High-pass FREQ | about 200 to 400 Hz                                                         | Most of the mud lives below here. The dry vocal still has its body, so the reverb doesn't need it. Go higher on a busy mix, lower on a sparse one. |
 | Low-pass FREQ  | about 6 to 10 kHz                                                           | Sibilance and cymbal hiss in a reverb read as harshness. Darker reverb also sounds further away, which helps depth.                                |
-| Slopes         | 2 dots (−12 dB/oct) to Steep 4 (−24 dB/oct)                                 | A gentle slope sounds natural on a tail. Go steeper only if you still hear rumble.                                                                 |
+| Slopes         | "2" (−12 dB/oct) to Steep 4 (−24 dB/oct)                                    | A gentle slope sounds natural on a tail. Go steeper only if you still hear rumble.                                                                 |
 | Send level     | start low and raise until you just notice the space, then back off a little | Reverb is easy to overdo; the Fruity Reeverb 2 page itself warns that it can wash out a mix.                                                       |
 
 ## How to hear it
