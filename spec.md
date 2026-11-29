@@ -26,6 +26,7 @@ systems, "explain my chain", MIDI controller scripts (low priority, not planned)
 | **Tool guide** | Maps concepts onto one plugin's controls. Links to concept lessons instead of re-explaining them. Must record `pluginVersion`, `sources` (official manual links) and `verifiedInFL` (owner sign-off). |
 | **Comparison / selection guide** | A map of the tool categories → the owner's plugins placed on it → a "which one when" decision guide → where the choice matters and where it doesn't. |
 | **Trick card** | Problem → concept → signal flow → steps in FL → starting values with reasons → how to hear it → variations and mistakes. Only tricks the owner marked "new" in triage. |
+| **Sound recipe** | Target sound → concepts used (linked lessons, not re-explained) → patch steps in Serum 2 (every control named, with a "Serum 2 User Guide v2.0.18, p. N" citation; starting values labelled as rules of thumb) → modulation → FX chain → resampling (FL Studio only where Serum 2 can't do the job; states that Serum's "Resample to" makes a wavetable and flattens movement) → variations and mistakes. Every recipe is built in Serum 2; where the User Guide is silent the page says "not in manual". Records `sources` (User Guide, plus the Image-Line manual for any FL step) and `verifiedInFL` (owner sign-off). |
 | **Reference** | Glossary (every term defined once; hover cards in all pages) and the shortcut cheat sheet. |
 
 Every page includes: a short "why this matters", glossary links, and sources for factual claims about third-party tools.

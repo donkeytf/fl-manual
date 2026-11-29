@@ -28,6 +28,14 @@ const valid: Record<string, Record<string, unknown>> = {
     sources: [{ title: 'Manual', url: 'https://example.com/manual' }],
   },
   'trick-card': { type: 'trick-card', ...why, concepts: ['compression'] },
+  'sound-recipe': {
+    type: 'sound-recipe',
+    ...why,
+    concepts: ['bass-sound-design'],
+    plugins: ['Serum 2'],
+    sources: [source],
+    verifiedInFL: false,
+  },
   reference: { type: 'reference', ...why, kind: 'glossary' },
 };
 
@@ -50,6 +58,7 @@ describe('contentTypeSchema', () => {
     'tool-guide',
     'comparison',
     'trick-card',
+    'sound-recipe',
     'reference',
   ]) {
     it(`requires whyItMatters on ${name}`, () => {
@@ -97,6 +106,25 @@ describe('contentTypeSchema', () => {
           ...valid['tool-guide'],
           verifiedInFL: 'yes',
         }).success,
+      ).toBe(false);
+    });
+  });
+
+  describe('sound-recipe', () => {
+    for (const field of ['plugins', 'sources', 'verifiedInFL']) {
+      it(`fails when ${field} is missing`, () => {
+        const data = { ...valid['sound-recipe'] };
+        delete data[field];
+        expect(contentTypeSchema.safeParse(data).success).toBe(false);
+      });
+    }
+    it('rejects empty sources and plugins', () => {
+      const base = valid['sound-recipe'];
+      expect(
+        contentTypeSchema.safeParse({ ...base, sources: [] }).success,
+      ).toBe(false);
+      expect(
+        contentTypeSchema.safeParse({ ...base, plugins: [] }).success,
       ).toBe(false);
     });
   });

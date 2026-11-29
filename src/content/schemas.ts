@@ -7,7 +7,8 @@
 // - Frontmatter holds anything that must be validated or machine-read: version, sources,
 //   verification state, category, plugin lists, concept/glossary links, `whyItMatters`.
 // - The body holds prose. Trick cards use the fixed `## ` section headings in
-//   TRICK_CARD_SECTIONS (checked for the sample by tests/content-samples.test.ts).
+//   TRICK_CARD_SECTIONS and sound recipes those in SOUND_RECIPE_SECTIONS (both checked for the
+//   sample and every real page by tests/content-samples.test.ts).
 // - Section index pages and the home page use `type: index` (no required extra fields).
 import { z } from 'astro/zod';
 
@@ -19,6 +20,17 @@ export const TRICK_CARD_SECTIONS = [
   'Steps in FL',
   'Starting values',
   'How to hear it',
+  'Variations and mistakes',
+] as const;
+
+/** Required `## ` headings of a sound recipe body, in order (spec section 3). */
+export const SOUND_RECIPE_SECTIONS = [
+  'Target sound',
+  'Concepts used',
+  'Patch steps in Serum 2',
+  'Modulation',
+  'FX chain',
+  'Resampling',
   'Variations and mistakes',
 ] as const;
 
@@ -87,6 +99,20 @@ const trickCard = z.object({
   glossary: z.array(z.string()).default([]),
 });
 
+/** A sound recipe is built in Serum 2, so `sources` (the User Guide at least) is required. */
+const soundRecipe = z.object({
+  type: z.literal('sound-recipe'),
+  whyItMatters,
+  /** Concept lesson slugs the recipe builds on. */
+  concepts: z.array(z.string()).default([]),
+  /** Plugins used by the recipe (Serum 2, plus FL tools only where Serum 2 can't do the job). */
+  plugins: z.array(z.string().min(1)).min(1),
+  sources: sources.min(1),
+  /** Owner sign-off. The recipe carries a draft notice until true. */
+  verifiedInFL: z.boolean(),
+  glossary: z.array(z.string()).default([]),
+});
+
 const reference = z.object({
   type: z.literal('reference'),
   whyItMatters,
@@ -101,6 +127,7 @@ export const contentTypeSchema = z.discriminatedUnion('type', [
   toolGuide,
   comparison,
   trickCard.superRefine(requireSourcesWithPlugins),
+  soundRecipe,
   reference,
   indexPage,
 ]);
