@@ -156,6 +156,28 @@ describe('glitch stage factories', () => {
 });
 
 describe('createGlitchChain', () => {
+  it('a failure part-way releases the stages already created', async () => {
+    const { asCtx, created, opts } = setup();
+    let n = 0;
+    const Failing = class extends (opts.AudioWorkletNodeCtor as unknown as typeof PortWorkletNode) {
+      constructor(c: MockAudioContext, name: string, options?: unknown) {
+        if (++n === 4) throw new Error('boom');
+        super(c, name, options);
+      }
+    };
+    await expect(
+      createGlitchChain(asCtx, {
+        ...opts,
+        AudioWorkletNodeCtor: Failing as unknown as typeof AudioWorkletNode,
+      }),
+    ).rejects.toThrow('boom');
+    expect(created).toHaveLength(3);
+    for (const node of created) {
+      expect(node.posted.at(-1)).toEqual({ type: 'dispose' });
+      expect(node.outputs).toEqual([]);
+    }
+  });
+
   it('builds the six stages in order, ending in the level gain', async () => {
     const { asCtx, created, opts } = setup();
     const chain = await createGlitchChain(asCtx, opts);
@@ -330,6 +352,70 @@ describe('engine transport and attachGlitchChainToEngine', () => {
     detach();
     expect(engine.getMatchState().enabled).toBe(true);
     await engine.close();
+  });
+
+  it('follows the transport by itself: play posts bar 1, stop and the natural end clear it, detach stops following', async () => {
+    const engine = makeEngine();
+    await engine.start();
+    await engine.loadStems(synths, '/audio/');
+    const ctx = engine.context as unknown as MockAudioContext;
+    const created: PortWorkletNode[] = [];
+    const Ctor = class extends PortWorkletNode {
+      constructor(c: MockAudioContext, name: string, options?: unknown) {
+        super(c, name, options);
+        created.push(this);
+      }
+    };
+    const chain = await createGlitchChain(engine.context!, {
+      moduleUrl: '/glitch.js',
+      bassModuleUrl: '/bass.js',
+      AudioWorkletNodeCtor: Ctor as unknown as typeof AudioWorkletNode,
+    });
+    const detach = attachGlitchChainToEngine(engine, chain);
+    const stutter = byName(created, GLITCH_PROCESSOR_NAMES.stutter);
+    const last = () =>
+      (stutter.posted.at(-1) as { transport: { originFrame: number } | null })
+        .transport;
+    expect(last()).toBeNull(); // not playing yet
+    engine.play(); // no syncToEngine call
+    expect(last()?.originFrame).toBe(
+      Math.round(engine.transportStartTime! * 44100),
+    );
+    engine.stop();
+    expect(last()).toBeNull();
+    // natural end of a non-looping play
+    engine.setLoop(false);
+    engine.play();
+    expect(last()).not.toBeNull();
+    for (const n of ctx.nodes)
+      if (n.kind === 'source')
+        (n as unknown as { onended: (() => void) | null }).onended?.();
+    expect(engine.isPlaying).toBe(false);
+    expect(last()).toBeNull();
+    detach();
+    const count = stutter.posted.length;
+    engine.play();
+    expect(stutter.posted.length).toBe(count); // no longer following
+    await engine.close();
+  });
+
+  it('dispose and detach work in either order', async () => {
+    for (const order of ['dispose-first', 'detach-first']) {
+      const engine = makeEngine();
+      await engine.start();
+      const { opts } = setup();
+      const chain = await createGlitchChain(engine.context!, opts);
+      const detach = attachGlitchChainToEngine(engine, chain);
+      if (order === 'dispose-first') {
+        chain.dispose();
+        expect(() => detach()).not.toThrow();
+      } else {
+        detach();
+        expect(() => chain.dispose()).not.toThrow();
+      }
+      expect(() => chain.dispose()).not.toThrow(); // twice is fine
+      await engine.close();
+    }
   });
 
   it('refuses to attach before the engine has started', async () => {

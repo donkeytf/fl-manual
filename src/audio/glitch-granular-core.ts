@@ -6,11 +6,13 @@
  * read at `rate` (pitch) with cubic interpolation, panned by a balance gain. The scheduler starts
  * one grain every fs/density samples (optionally jittered by up to ±half an interval) and draws,
  * in a fixed order from a seeded mulberry32 PRNG: onset jitter, spray, pitch spread, pan. So the
- * same seed and settings always give the same cloud.
+ * same seed and settings always give the same cloud. Every freeze run and every new transport
+ * (a new play) restarts the scheduler from the seed, so each one sounds the same.
  *
- * Parameters (ranges from the brief): grain size 5–500 ms; density 1–400 grains/s (overlap =
- * density × size); position 0..1 of a 2 s window behind the newest audio, plus a scan rate;
- * spray (random position jitter, ±ms); pitch (semitones) and random pitch spread (±st); window
+ * Parameters (ranges from the brief): grain size 5–500 ms; density 1–400 grains/s, lowered so the
+ * overlap (density × size) stays ≤ 100 (MAX_OVERLAP, under the 128-grain cap); position 0..1 of a 2 s window behind the newest audio, plus a scan rate;
+ * spray (random position jitter, ±ms); pitch (semitones) and random pitch spread (±st), with
+ * pitch + spread ≤ 24 st (4×, what the capture ring is sized for); window
  * (Hann, Gaussian σ = 0.15, trapezoid with 25 % ramps); stereo spread (random balance ±);
  * freeze (position held, recording stopped); jitter; mix; output trim.
  *
@@ -63,6 +65,10 @@ export const GRAIN_WINDOWS: readonly GrainWindow[] = [
 export const GAUSSIAN_SIGMA = 0.15;
 export const TRAPEZOID_RAMP = 0.25;
 export const MAX_GRAINS = 128;
+/** Largest density × size accepted (density is lowered to fit), below MAX_GRAINS with room for jitter. */
+export const MAX_OVERLAP = 100;
+/** Highest grain pitch including the spread, semitones (4× speed: the capture ring is sized for it). */
+export const MAX_GRAIN_PITCH_ST = 24;
 /** Span of `position` behind the newest audio, s. */
 export const POSITION_WINDOW_SECONDS = 2;
 export const MIN_GRAIN_MS = 5;
@@ -122,15 +128,25 @@ export function sanitizeGranularParams(
   p: Partial<GranularParams>,
 ): GranularParams {
   const d = DEFAULT_GRANULAR_PARAMS;
+  const sizeMs = num(p.sizeMs, MIN_GRAIN_MS, MAX_GRAIN_MS, d.sizeMs);
+  const pitchSt = num(p.pitchSt, -24, 24, d.pitchSt);
   return {
     mode: p.mode === 'cloud' || p.mode === 'steps' ? p.mode : d.mode,
-    sizeMs: num(p.sizeMs, MIN_GRAIN_MS, MAX_GRAIN_MS, d.sizeMs),
-    density: num(p.density, 1, MAX_DENSITY, d.density),
+    sizeMs,
+    // overlap = density × size stays ≤ MAX_OVERLAP, so the normalisation matches what sounds
+    density: Math.min(
+      num(p.density, 1, MAX_DENSITY, d.density),
+      (MAX_OVERLAP * 1000) / sizeMs,
+    ),
     position: num(p.position, 0, 1, d.position),
     scan: num(p.scan, -2, 2, d.scan),
     sprayMs: num(p.sprayMs, 0, MAX_SPRAY_MS, d.sprayMs),
-    pitchSt: num(p.pitchSt, -24, 24, d.pitchSt),
-    pitchSpreadSt: num(p.pitchSpreadSt, 0, 24, d.pitchSpreadSt),
+    pitchSt,
+    // pitch + spread ≤ 24 st: a grain never reads more than 4× ahead
+    pitchSpreadSt: Math.min(
+      num(p.pitchSpreadSt, 0, 24, d.pitchSpreadSt),
+      MAX_GRAIN_PITCH_ST - Math.max(0, pitchSt),
+    ),
     window: GRAIN_WINDOWS.includes(p.window as GrainWindow)
       ? (p.window as GrainWindow)
       : d.window,
@@ -363,6 +379,8 @@ export class GranularEngine {
   private readonly sched: GrainScheduler;
   private readonly grains: Grain[] = [];
   private gain: number;
+  private reseedNext = false;
+  private pendingStart = false;
   /** Last tick's output. */
   outL = 0;
   outR = 0;
@@ -392,9 +410,18 @@ export class GranularEngine {
   }
 
   /** Drops every grain and restarts the clock at t. */
-  reset(t: number, warm = false): void {
+  reset(t: number, warm = false, reseed = true): void {
     this.grains.length = 0;
-    this.sched.reset(t, warm);
+    this.reseedNext = false;
+    this.pendingStart = false;
+    this.sched.reset(t, warm, reseed);
+  }
+
+  /** Drops every grain; the next tick restarts the clock there with the seed's first values. */
+  restart(): void {
+    this.clear();
+    this.reseedNext = true;
+    this.pendingStart = true;
   }
 
   clear(): void {
@@ -404,7 +431,11 @@ export class GranularEngine {
   }
 
   tick(t: number, src: SampleSource, head: HeadFn, clamp?: ClampFn): void {
-    if (!this.sched.isStarted) this.sched.reset(t);
+    if (!this.sched.isStarted || this.pendingStart) {
+      this.sched.reset(t, false, this.reseedNext);
+      this.reseedNext = false;
+      this.pendingStart = false;
+    }
     while (this.sched.nextOnset <= t) {
       const ev = this.sched.take(head(this.sched.nextOnset));
       if (ev.onset + ev.length <= t) continue; // already over (a long stall)
@@ -465,6 +496,7 @@ export interface GranularStageOptions {
 
 /** Capture length: the position window, plus a 500 ms grain at 4× pitch, plus 1 s spray, plus 1 s. */
 export function granularCapacitySamples(sampleRate: number): number {
+  // a frozen 500 ms grain at 4× (MAX_GRAIN_PITCH_ST) reads 2 s ahead of its start
   return Math.ceil((POSITION_WINDOW_SECONDS + 2 + 1 + 1) * sampleRate);
 }
 
@@ -522,9 +554,12 @@ export class GranularStage {
     this.runChecked = { t0: 0, t1: -1 };
   }
 
+  /** A new transport (a new play): the cloud restarts from its seed, so every play sounds the same. */
   setTransport(tr: Transport | null): void {
     this.tr = tr ? sanitizeTransport(tr) : null;
     this.runChecked = { t0: 0, t1: -1 };
+    this.activeRunT0 = NaN;
+    this.engine.restart();
   }
 
   private lengthSamples(): number {
@@ -616,7 +651,7 @@ export class GranularStage {
         } else if (!cloud && W >= this.runGrabEnd) {
           this.frozen = true;
           this.freezeHead = this.runHead;
-          this.engine.reset(t, true);
+          this.engine.reset(t, true, true); // every freeze run: same seed, same cloud
         }
       } else if (!wantFreeze && this.frozen) {
         this.frozen = false;

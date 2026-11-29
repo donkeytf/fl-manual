@@ -42,6 +42,7 @@ button.addEventListener('click', async () => {
 | `loadStems(stems, baseUrl)`                                               | Validates the set (song-mixing guard), stops and drops the old set, fetches and decodes. Throws before fetching if mixed. |
 | `play()` / `stop()` / `isPlaying`                                         | Starts every stem at the same `currentTime + 0.1 s`, `loop = true`, `loopStart = 0`, `loopEnd = lengthSamples / rate`.    |
 | `transportStartTime`                                                      | AudioContext time of bar 1 of the playing loop (the synced start of `play()`); `null` when stopped.                       |
+| `onTransportChange(fn)`                                                   | Calls `fn(transportStartTime)` on play, and `fn(null)` on stop, the natural end and close. Returns unsubscribe.           |
 | `setLoop(bool)`                                                           | Loop on/off, also applied to playing sources.                                                                             |
 | `setStemGainDb(id, db)`, `setStemMute(id, bool)`, `setStemSolo(id, bool)` | Per-stem mix. Any solo plays only soloed stems; mute wins over solo.                                                      |
 | `setProcessor(p \| null)`                                                 | Plugs `{ input, output, latencySeconds?, dispose? }` into the processor slot. `null` = passthrough.                       |
@@ -712,7 +713,7 @@ const chain = await createGlitchChain(engine.context!, {
 });
 const detach = attachGlitchChainToEngine(engine, chain); // processor slot -> safety limiter
 engine.play();
-chain.syncToEngine(engine); // after every play(): the stages lock to the new bar 1
+// the attached chain follows the transport by itself: play() posts the new bar 1, stop clears it
 chain.setPattern(parsePattern('s s s s . . r r x x x x t t f f'));
 chain.applyPreset(GLITCH_PRESETS[3].chain); // granular cloud
 chain.setBypass('crush', false); // 20 ms wet/dry crossfade
@@ -732,7 +733,13 @@ stage:  in -+-> worklet -> wet -+-> out        (bypass = 20 ms wet/dry crossfade
   nothing; the presets are levelled to sit near the dry stem). `detach()` restores it.
 - **Clock.** Every stage works in absolute sample frames: `currentFrame + i` in the worklet, the sample index offline.
   The transport is the frame of bar 1, `round(engine.transportStartTime × sampleRate)`, posted to every stage
-  (`chain.syncToEngine(engine)` or `setTransportStart(time)`). With no transport (stopped) every stage is a wire.
+  automatically: `attachGlitchChainToEngine` subscribes to `engine.onTransportChange`, so every `play()` posts the
+  new bar 1 and `stop()`, the natural end of a non-looping play and `close()` clear it. `detach()` unsubscribes.
+  (`chain.setTransportStart(time)` sets it by hand, for an unattached chain.) With no transport every stage is a
+  wire.
+- **Lifetime.** `chain.dispose()` stops the worklets but leaves the output connected to the engine's slot, so
+  `dispose()` and `detach()` work in either order. If creating the chain fails part-way (a module or node error),
+  the stages already made are disposed before the error is rethrown.
 - **Latency: none.** Every stage records its input into a ring buffer indexed by absolute frame (`CaptureRing`) and
   reads only the past, so the chain reports `latencySeconds: 0`.
 - **Crush** is the bass chain's distortion stage (`createDistortionStage`, processor `fl-bass-distortion` from
@@ -771,8 +778,14 @@ end, with a raised cosine (`crossfadeWeight`, symmetric so correlated reads keep
 - Stutter: `repeats` (0 = until the run ends, else dry after N), `pitchStepSt` per repeat (rate 2^(r·step/12), clamped
   0.25–4×, wrapping inside the slice when faster than 1×), `decayDb` per repeat. Repeat 0 is the live signal, so a run
   starts without a seam.
+- Tape start splice: a tape start lags behind the music by the distance it did not travel (half the run for a
+  linear ramp), so at the end of the run it jumps back to the live signal. The 2 ms crossfade hides the click,
+  but the audio still splices from the slowed material to the present.
 - Tape: position is the integral of speed, (1 − (1 − u)^(c+1))/(c+1) of the run for a stop and u^(c+1)/(c+1) for a
   start, so a linear stop travels half the run and is −12 st half-way. `curve` 0.5..3.
+- First bar: in the bar right after the transport origin there is no previous bar, so a slice that would come
+  from it (perm[j] > j) plays straight (slice j itself) instead of silence.
+- Stutter repeats decayed below −120 dB are silent (gain 0).
 - Shuffle orders: `random` (seeded Fisher–Yates with mulberry32, deterministic for a seed, optionally reseeded per
   bar), `reverse`, `swapPairs`, `custom`. Slice j uses this bar's copy of slice perm[j] when perm[j] ≤ j (already
   heard), else the previous bar's, so the shuffle never needs audio from the future.
@@ -783,10 +796,10 @@ end, with a raised cosine (`crossfadeWeight`, symmetric so correlated reads keep
 | Parameter           | Range                                                                        |
 | ------------------- | ---------------------------------------------------------------------------- |
 | grain size          | 5–500 ms                                                                     |
-| density             | 1–400 grains/s (overlap = density × size)                                    |
+| density             | 1–400 grains/s, lowered so overlap (density × size) ≤ 100                    |
 | position, scan      | 0..1 of a 2 s window behind the newest audio; scan −2..2× real time          |
 | spray               | ± 0–1000 ms random position jitter                                           |
-| pitch               | −24..24 st, plus random spread ± 0–24 st                                     |
+| pitch               | −24..24 st, plus random spread ± 0–24 st; pitch + spread ≤ 24 st (4×)        |
 | window              | Hann, Gaussian (σ = 0.15, shifted to 0 at the edges), trapezoid (25 % ramps) |
 | stereo spread       | random balance per grain, ± 0..1 (centre = unity in both channels)           |
 | freeze              | holds the position and stops recording                                       |
@@ -794,7 +807,8 @@ end, with a raised cosine (`crossfadeWeight`, symmetric so correlated reads keep
 
 - **Scheduling:** one grain every fs/density samples (onset k = round(k·fs/density) without jitter). Each grain draws
   four values from a seeded mulberry32, always in the same order (jitter, spray, pitch, pan), so the same seed gives the
-  same cloud. Warm start pre-schedules the grains that would already be under way, so a cloud starts full. At most 128
+  same cloud. Every freeze run and every new transport (a new play) restarts the scheduler from the seed, so
+  each sounds the same. Warm start pre-schedules the grains that would already be under way, so a cloud starts full. At most 128
   grains sound at once.
 - **Normalisation:** each grain is scaled by 1 / max(1, overlap × mean(window)) (Hann mean 1/2, energy 3/8; trapezoid
   3/4 and 2/3; Gaussian by Simpson's rule). A coherent source then sums to its own level on average. At overlap 2 the
@@ -820,9 +834,9 @@ same frame clock, then the level and the real `BrickwallLimiter`. All 8 bars of 
 | ----------------- | ---------------- | ---------- | ---------- |
 | stutter-roll      | −6.0 dBFS        | 0.0 dB     | −19.9 dBFS |
 | tape-stop         | −6.6 dBFS        | 0.0 dB     | −20.1 dBFS |
-| shuffle           | −6.0 dBFS        | 0.0 dB     | −20.1 dBFS |
+| shuffle           | −6.0 dBFS        | 0.0 dB     | −19.9 dBFS |
 | granular-cloud    | −3.8 dBFS        | 0.0 dB     | −19.9 dBFS |
-| frozen-grain-pad  | −6.0 dBFS        | 0.0 dB     | −20.9 dBFS |
+| frozen-grain-pad  | −6.1 dBFS        | 0.0 dB     | −21.1 dBFS |
 | everything-glitch | −5.8 dBFS        | 0.0 dB     | −20.1 dBFS |
 
 Every output stays ≤ −1 dBFS, and the test fails if a preset needs more than 6 dB of limiter gain reduction. The real
@@ -853,3 +867,4 @@ input stays capped at −1 dBFS.
   transport frames, presets reaching every stage, dispose, `engine.transportStartTime`, and the engine path through the
   safety limiter to the destination.
 - `glitch-safety.test.ts`: the offline renders above.
+- Also covered: shuffle from bar 1 has no silent slices; the −120 dB stutter floor; pitch + spread and overlap limits; a frozen 500 ms grain at 4× keeps reading real audio; every freeze run and every new play restarts the cloud from the seed; the chain follows play, stop and the natural end without a sync call; a failed creation releases its stages; dispose and detach in either order.

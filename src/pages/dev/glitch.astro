@@ -559,7 +559,7 @@
         if (!chain) return;
         if (engine.isPlaying) engine.stop();
         else engine.play();
-        chain.syncToEngine(engine); // the stages lock to the new bar 1
+        // no sync call needed: the attached chain follows engine.onTransportChange
         $('toggle').textContent = engine.isPlaying ? 'Stop' : 'Play';
       });
       $('ab').addEventListener('click', () => {

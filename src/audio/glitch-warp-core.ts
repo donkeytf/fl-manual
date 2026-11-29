@@ -31,7 +31,9 @@
  *   10 % fades out. Tape start: speed u^curve, from a held first sample up to normal speed.
  * - Shuffle: the bar is cut into `slices` equal slices (sample-accurate grid) and slice j plays
  *   slice perm[j]: this bar's copy if it has already been heard (perm[j] ≤ j), else the previous
- *   bar's. perm is a seeded Fisher–Yates shuffle (mulberry32) or a fixed pattern.
+ *   bar's. perm is a seeded Fisher–Yates shuffle (mulberry32) or a fixed pattern. In the first
+ *   bar after the transport origin there is no previous bar, so those slices play straight
+ *   (slice j itself) instead of silence.
  * - Resampling: fractional positions use 4-point Hermite interpolation (hermite4). Rates above 1×
  *   are not band-limited (pitched-up stutters alias a little, as in most glitch plugins).
  */
@@ -90,6 +92,8 @@ export const MIN_STUTTER_RATE = 0.25;
 export const MAX_STUTTER_RATE = 4;
 /** Tape stop: fraction of the run, at its end, faded to silence. */
 export const TAPE_FADE_FRACTION = 0.1;
+/** Stutter repeats decayed below this (−120 dB) are silent. */
+export const MIN_STUTTER_GAIN = 1e-6;
 
 export interface StutterParams {
   /** Slice length (a step can override it). */
@@ -331,7 +335,8 @@ function stutterSegment(p: StutterParams, { tr, run, t }: Ctx): Segment {
     MAX_STUTTER_RATE,
     Math.max(MIN_STUTTER_RATE, 2 ** ((r * p.pitchStepSt) / 12)),
   );
-  const gain = 10 ** ((-p.decayDb * r) / 20);
+  const decay = 10 ** ((-p.decayDb * r) / 20);
+  const gain = decay < MIN_STUTTER_GAIN ? 0 : decay; // below −120 dB: silent
   // Source slice: long enough that no 1x repeat wraps (repeat durations are ⌊L⌋ or ⌈L⌉).
   const Ls = Math.ceil(L);
   const wrapAt = (m: number) => tr0 + Math.ceil((m * Ls) / rate);
@@ -384,8 +389,12 @@ function shuffleSegment(p: ShuffleParams, { tr, run, t }: Ctx): Segment {
   const sliceStart = gridBoundary(bs, S, j);
   const sliceEnd = gridBoundary(bs, S, j + 1);
   const q = shufflePermutation(p, run.bar)[j];
-  const srcBar = q <= j ? run.bar : run.bar - 1;
-  const srcStart = gridBoundary(barStart(tr, srcBar), S, q);
+  // No bar before the origin: a slice that would come from it plays straight (q = j).
+  const straight = q > j && run.bar <= 0;
+  const srcBar = q <= j || straight ? run.bar : run.bar - 1;
+  const srcStart = straight
+    ? sliceStart
+    : gridBoundary(barStart(tr, srcBar), S, q);
   const t0 = Math.max(sliceStart, run.t0);
   return {
     kind: 'linear',

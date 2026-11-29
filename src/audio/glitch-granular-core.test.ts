@@ -7,6 +7,8 @@ import {
   type GranularParams,
   GranularStage,
   MAX_GRAINS,
+  MAX_OVERLAP,
+  granularCapacitySamples,
   normalisationGain,
   overlapOf,
   planGrains,
@@ -254,6 +256,54 @@ describe('grain scheduling', () => {
     expect(eng.activeGrains).toBeLessThanOrEqual(MAX_GRAINS);
   });
 
+  it('limits pitch + spread to 24 st (4×) and density × size to an overlap of 100', () => {
+    expect(
+      sanitizeGranularParams({ pitchSt: 12, pitchSpreadSt: 24 }).pitchSpreadSt,
+    ).toBe(12);
+    expect(
+      sanitizeGranularParams({ pitchSt: -24, pitchSpreadSt: 24 }).pitchSpreadSt,
+    ).toBe(24);
+    const p = sanitizeGranularParams({ density: 400, sizeMs: 500 });
+    expect(p.density).toBe(200);
+    expect(overlapOf(p)).toBe(MAX_OVERLAP);
+    expect(MAX_OVERLAP).toBeLessThan(MAX_GRAINS);
+    expect(normalisationGain(p)).toBeCloseTo(1 / (MAX_OVERLAP * 0.5), 12);
+    expect(sanitizeGranularParams({ density: 400, sizeMs: 50 }).density).toBe(
+      400,
+    );
+  });
+
+  it('the capture ring holds a frozen 500 ms grain at 4× plus the position window and spray', () => {
+    const need = (2 + 4 * 0.5 + 1) * FS;
+    expect(granularCapacitySamples(FS)).toBeGreaterThan(need);
+  });
+
+  it('extreme pitch (12 st + 12 st spread, 500 ms, 1 s spray, position 1) keeps reading real audio when frozen', () => {
+    const x = new Float32Array(10 * FS).fill(0.5);
+    const st = new GranularStage({
+      sampleRate: FS,
+      params: P({
+        mode: 'cloud',
+        freeze: true,
+        pitchSt: 12,
+        pitchSpreadSt: 12,
+        sizeMs: 500,
+        density: 40,
+        sprayMs: 1000,
+        position: 1,
+        stereoSpread: 0,
+        mix: 1,
+      }),
+      transport: tr(),
+    });
+    const [l] = runStage(st, x);
+    // after the cloud has built up (2 grain lengths past the freeze), it never drops out
+    let min = Infinity;
+    for (let i = 7 * FS; i < 10 * FS; i += 50) min = Math.min(min, l[i]);
+    expect(min).toBeGreaterThan(0.1);
+    expect(l.every(Number.isFinite)).toBe(true);
+  });
+
   it('sanitises the ranges from the brief (5–500 ms, …)', () => {
     const p = sanitizeGranularParams({
       sizeMs: 1,
@@ -273,7 +323,7 @@ describe('grain scheduling', () => {
     expect(p.scan).toBe(2);
     expect(p.sprayMs).toBe(0);
     expect(p.pitchSt).toBe(24);
-    expect(p.pitchSpreadSt).toBe(24);
+    expect(p.pitchSpreadSt).toBe(0); // pitch + spread ≤ 24 st
     expect(p.window).toBe(DEFAULT_GRANULAR_PARAMS.window);
     expect(p.stereoSpread).toBe(1);
     expect(p.mix).toBe(1);
@@ -370,6 +420,71 @@ describe('granular stage (stream)', () => {
     for (const v of l1) peak = Math.max(peak, Math.abs(v));
     expect(peak).toBeLessThan(1);
     expect(peak).toBeGreaterThan(0.2);
+  });
+
+  it('every freeze run restarts the grain cloud from the seed (same input bar, same cloud)', () => {
+    // a bar-periodic input: every bar is the same, so every frozen pad must be the same
+    const bar = sine(BAR, 300, 0.5);
+    const x = new Float32Array(4 * BAR);
+    for (let b = 0; b < 4; b++) x.set(bar, b * BAR);
+    const st = new GranularStage({
+      sampleRate: FS,
+      params: P({
+        mode: 'steps',
+        sizeMs: 60,
+        density: 50,
+        sprayMs: 30,
+        pitchSpreadSt: 3,
+        stereoSpread: 1,
+        jitter: 0.5,
+      }),
+      pattern: parsePattern('f f f f f f f f'),
+      transport: tr(),
+    });
+    const [l] = runStage(st, x);
+    for (let i = 0; i < 8 * STEP; i += 7)
+      expect(l[2 * BAR + i]).toBeCloseTo(l[BAR + i], 5);
+  });
+
+  it('a new transport (a new play) restarts the cloud from the seed', () => {
+    const x = sine(BAR, 300, 0.5);
+    const make = () =>
+      new GranularStage({
+        sampleRate: FS,
+        params: P({ mode: 'steps', sprayMs: 40, pitchSpreadSt: 2, jitter: 1 }),
+        pattern: parsePattern('. . f f f f'),
+        transport: tr(),
+        seed: 9,
+      });
+    const a = make();
+    const [first] = runStage(a, x);
+    // second play: same stage, new origin, same material relative to it
+    a.setTransport(tr(10 * BAR));
+    const [second] = runStage(a, x, 10 * BAR);
+    for (let i = 2 * STEP; i < 6 * STEP; i += 5)
+      expect(second[i]).toBeCloseTo(first[i], 5);
+  });
+
+  it('engine.reset reseeds: the same grains as a fresh engine', () => {
+    const p = P({
+      density: 80,
+      sprayMs: 50,
+      pitchSpreadSt: 4,
+      stereoSpread: 1,
+      jitter: 1,
+    });
+    const src = new LoopSource([sine(FS, 220, 0.5)]);
+    const run = (eng: GranularEngine, t0: number) => {
+      const l = new Float32Array(4000);
+      eng.process([l, new Float32Array(4000)], 4000, t0, src, () => 20000);
+      return Array.from(l);
+    };
+    const used = new GranularEngine({ sampleRate: FS, params: p, seed: 2 });
+    run(used, 0);
+    used.reset(50000);
+    const fresh = new GranularEngine({ sampleRate: FS, params: p, seed: 2 });
+    fresh.reset(50000);
+    expect(run(used, 50000)).toEqual(run(fresh, 50000));
   });
 
   it('freeze param holds the position: the output keeps sounding after the input stops', () => {

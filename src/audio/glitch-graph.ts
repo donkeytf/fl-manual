@@ -12,7 +12,9 @@
  * slot, so it processes the playing stems and always ends in the safety limiter and the master
  * volume. A stays the dry stems. The stages lock to the music through the transport: the frame
  * of bar 1 (`engine.transportStartTime × sampleRate`), posted to every worklet, which compares
- * it with its own `currentFrame`. Call `chain.syncToEngine(engine)` after every `engine.play()`.
+ * it with its own `currentFrame`. attachGlitchChainToEngine subscribes to the engine's transport
+ * (`engine.onTransportChange`), so every play() posts the new bar 1 and stop or the natural end
+ * clears it without any call from the lesson. dispose() and detach() work in either order.
  *
  * Browser code should import from glitch.ts, which supplies the bundled worklet URLs. Tests import
  * this file and inject `moduleUrl` / `bassModuleUrl`.
@@ -273,6 +275,7 @@ export async function createGlitchChain(
 ): Promise<GlitchChain> {
   let p = sanitizeGlitchChain({ ...DEFAULT_GLITCH_CHAIN, ...o.params });
   let startTime: number | null = null;
+  let disposed = false;
   const transport = (): Transport | null =>
     startTime === null
       ? null
@@ -287,21 +290,28 @@ export async function createGlitchChain(
   };
   const made: Partial<Record<GlitchWorkletStageId, GlitchWorkletStageHandle>> =
     {};
-  for (const id of WORKLET_STAGES)
-    made[id] = await createGlitchStage(ctx, id, {
-      ...w,
-      params: stageParams(p, id),
-      pattern: p.pattern,
-      transport: null,
-      bypassed: p.bypass[id],
-      seed: id === 'granular' ? (o.seed ?? 1) : undefined,
+  let crush: CrushStageHandle;
+  try {
+    for (const id of WORKLET_STAGES)
+      made[id] = await createGlitchStage(ctx, id, {
+        ...w,
+        params: stageParams(p, id),
+        pattern: p.pattern,
+        transport: null,
+        bypassed: p.bypass[id],
+        seed: id === 'granular' ? (o.seed ?? 1) : undefined,
+      });
+    crush = await createCrushStage(ctx, {
+      bassModuleUrl: o.bassModuleUrl,
+      AudioWorkletNodeCtor: o.AudioWorkletNodeCtor,
+      params: p.crush,
+      bypassed: p.bypass.crush,
     });
-  const crush = await createCrushStage(ctx, {
-    bassModuleUrl: o.bassModuleUrl,
-    AudioWorkletNodeCtor: o.AudioWorkletNodeCtor,
-    params: p.crush,
-    bypassed: p.bypass.crush,
-  });
+  } catch (err) {
+    // a failed load or node: release the stages already made
+    for (const st of Object.values(made)) st?.dispose();
+    throw err;
+  }
   const stages = { ...made, crush } as GlitchChainStages;
   const order = GLITCH_STAGE_ORDER.map((id) => stages[id]);
   const level = ctx.createGain();
@@ -361,15 +371,21 @@ export async function createGlitchChain(
       chain.setParams({ pattern });
     },
     setTransportStart(time) {
+      if (disposed) return;
       startTime = time !== null && Number.isFinite(time) ? time : null;
       sendTransport();
     },
     syncToEngine(engine) {
       chain.setTransportStart(engine.transportStartTime);
     },
+    /**
+     * Stops the worklets and disconnects the stages. The output stays connected to whatever it
+     * feeds (the engine's slot), so dispose and detach work in either order.
+     */
     dispose() {
+      if (disposed) return;
+      disposed = true;
       for (const s of order) s.dispose();
-      safeDisconnect(level);
     },
   };
   return chain;
@@ -391,17 +407,22 @@ export function attachGlitchChainToEngine(
     );
   const prevMatching = engine.getMatchState().enabled;
   engine.setMatchingEnabled(false);
+  // Follow the transport: every play() posts the new bar 1, stop and the natural end clear it.
+  const unfollow = engine.onTransportChange((t) => chain.setTransportStart(t));
   engine.setProcessor({
     input: chain.input,
     output: chain.output,
     latencySeconds: chain.latencySeconds,
+    dispose: unfollow, // replaced or engine closed
   });
   chain.syncToEngine(engine);
   let detached = false;
   return () => {
     if (detached) return;
     detached = true;
+    unfollow();
     engine.setProcessor(null);
     engine.setMatchingEnabled(prevMatching);
+    chain.setTransportStart(null);
   };
 }

@@ -157,6 +157,18 @@ describe('stutter / retrigger', () => {
     expect(b.t0).toBe(STEP + Math.ceil(STEP / 2));
   });
 
+  it('a repeat decayed below −120 dB is silent (gain 0)', () => {
+    const st = new WarpStage({
+      sampleRate: FS,
+      kind: 'stutter',
+      pattern: parsePattern('s:1/64 s:1/64 s:1/64 s:1/64'),
+      transport: tr(),
+      params: { division: '1/64', repeats: 0, pitchStepSt: 0, decayDb: 12 },
+    });
+    expect(st.segmentAt(4 * STEP - 10).gain).toBe(0); // repeat 15: −180 dB
+    expect(st.segmentAt(1181 * 5 + 10).gain).toBeCloseTo(10 ** -3, 9); // repeat 5: −60 dB
+  });
+
   it('clamps the pitch rate to 0.25..4', () => {
     const st = new WarpStage({
       sampleRate: FS,
@@ -343,6 +355,28 @@ describe('slice shuffle', () => {
       const src = (q <= j ? bar : 0) + q * S;
       for (let k = X; k < S; k += 101)
         expect(y[bar + j * S + k]).toBeCloseTo(x[src + k], 6);
+    }
+  });
+
+  it('bar 1 after the origin has no previous bar: those slices play straight, none silent', () => {
+    const x = signal(BAR);
+    const y = run(
+      'shuffle',
+      parsePattern('x x x x x x x x x x x x x x x x'),
+      x,
+      { params: { ...DEFAULT_SHUFFLE_PARAMS, slices: 8, order: 'reverse' } },
+      5000,
+    );
+    const S = BAR / 8;
+    for (let j = 0; j < 8; j++) {
+      let sq = 0;
+      for (let k = X; k < S; k++) sq += y[j * S + k] ** 2;
+      expect(Math.sqrt(sq / (S - X)), `slice ${j}`).toBeGreaterThan(0.1);
+      const q = 7 - j;
+      // q ≤ j: this bar's slice q; q > j: no bar before, so slice j itself (dry)
+      const src = q <= j ? q * S : j * S;
+      for (let k = X; k < S; k += 211)
+        expect(y[j * S + k]).toBeCloseTo(x[src + k], 6);
     }
   });
 

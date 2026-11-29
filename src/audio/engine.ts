@@ -162,6 +162,11 @@ export interface AudioEngine {
    * when stopped. Tempo-synced processors (the glitch stages) derive their bar grid from it.
    */
   readonly transportStartTime: number | null;
+  /**
+   * Calls `listener` with the new transportStartTime whenever it changes: on play(), and with
+   * null on stop(), on the natural end of a non-looping loop, and on close(). Returns unsubscribe.
+   */
+  onTransportChange(listener: (startTime: number | null) => void): () => void;
   readonly loop: boolean;
   readonly bypassed: boolean;
   readonly masterVolumeDb: number;
@@ -218,6 +223,12 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
   let sources: AudioBufferSourceNode[] = [];
   let playing = false;
   let playStartTime: number | null = null;
+  const transportListeners = new Set<(startTime: number | null) => void>();
+  function setPlayStart(t: number | null) {
+    if (t === playStartTime) return;
+    playStartTime = t;
+    for (const l of [...transportListeners]) l(t);
+  }
   let loop = true;
   let bypassed = false;
   let masterDb = Number.isFinite(opts.masterVolumeDb)
@@ -424,7 +435,7 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
     }
     sources = [];
     playing = false;
-    playStartTime = null;
+    setPlayStart(null);
   }
 
   const engine: AudioEngine = {
@@ -439,6 +450,12 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
     },
     get transportStartTime() {
       return playing ? playStartTime : null;
+    },
+    onTransportChange(listener) {
+      transportListeners.add(listener);
+      return () => {
+        transportListeners.delete(listener);
+      };
     },
     get loop() {
       return loop;
@@ -591,6 +608,7 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
           if (remaining === 0 && sources === started) {
             sources = [];
             playing = false;
+            setPlayStart(null);
           }
         };
         src.start(when, 0);
@@ -601,7 +619,7 @@ export function createAudioEngine(options: EngineOptions): AudioEngine {
       t.setValueAtTime(1, when);
       sources = started;
       playing = true;
-      playStartTime = when;
+      setPlayStart(when);
     },
 
     stop() {
