@@ -61,14 +61,14 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 |------|---------|-----|---------|--------|
 | 4.1 | `[model:sonnet]` `[effort:high]` `[lane:fast]` `[tdd:skip:research]` Research and draft a candidate trick list: vocals, low end, space, width, drums, mastering, FL-specific | `docs/tricks-candidates.md` has ≥ 40 one-line items, each with a source link and known/new/skip checkboxes | 1.1 | cc:done [ffc57d7] |
 | 4.2 | `[model:owner]` `[lane:fast]` `[tdd:skip:owner-action]` Owner triage | Every item in 4.1 is ticked known, new or skip | 4.1 | cc:done (owner triaged 2026-11-29: 22 known, 37 new, 2 skip) |
-| 4.3 | `[model:opus]` `[effort:medium]` `[lane:gate]` `[tdd:skip:content]` Write the first batch of trick cards (5–8 "new" items, ducked reverb/delay included if marked new) | Each card has every trick-card section from spec §3; build passes | 4.2, 1.4 | cc:TODO |
+| 4.3 | `[model:opus]` `[effort:medium]` `[lane:gate]` `[tdd:skip:content]` Write the first batch of trick cards (5–8 "new" items, ducked reverb/delay included if marked new) | Each card has every trick-card section from spec §3; build passes | 4.2, 1.4 | cc:done [e96baac] |
 
 ## Phase 5: Multiband and the Maximus guide (Required)
 
 | Task | Content | DoD | Depends | Status |
 |------|---------|-----|---------|--------|
 | 5.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` Band splitter (Linkwitz-Riley crossovers) with solo and mute per band | Test: the summed bands' magnitude response is flat within ±0.1 dB from 20 Hz to 20 kHz | 2.5 | cc:done [6995424] |
-| 5.2 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Multiband compression concept lesson | Same DoD as 3.1, applied to this lesson | 5.1, 3.3 | cc:TODO |
+| 5.2 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Multiband compression concept lesson | Same DoD as 3.1, applied to this lesson | 5.1, 3.3 | cc:WIP |
 | 5.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Maximus tool guide: concepts mapped to Maximus controls, sourced from the Image-Line manual, `pluginVersion: FL 26.1.3` | Every control in the manual's Maximus control list is covered; `sources` filled in; owner sets `verifiedInFL` | 5.2 | cc:TODO |
 
 ## Phase 6: Vocal chain guide (Required)
@@ -76,16 +76,16 @@ The goal is to conserve tokens: **Sonnet by default, Opus only for complex work.
 | Task | Content | DoD | Depends | Status |
 |------|---------|-----|---------|--------|
 | 6.1 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:required]` Demo DSP for the chain: EQ (biquad), de-esser (split-band compressor), saturation, send reverb/delay with ducking | Unit tests for the de-esser band detection and saturation transfer pass | 2.5, 5.1 | cc:done [348addf] |
-| 6.2 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Vocal chain concept guide: the stages, why the order matters, and a reorderable chain demo using the dry lead vocal | Every stage has an explanation and an audible toggle; chain order can be changed; build passes | 6.1, 3.3 | cc:TODO |
+| 6.2 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Vocal chain concept guide: the stages, why the order matters, and a reorderable chain demo using the dry lead vocal | Every stage has an explanation and an audible toggle; chain order can be changed; build passes | 6.1, 3.3 | cc:WIP |
 | 6.3 | `[model:sonnet]` `[effort:medium]` `[lane:gate]` `[tdd:skip:review]` Owner review, then fixes | Owner approval recorded | 6.2 | cc:TODO |
 
 ## Phase 7: Comparison guides (Recommended)
 
 | Task | Content | DoD | Depends | Status |
 |------|---------|-----|---------|--------|
-| 7.1 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Compressor selection guide (types map → owner's compressors → decision guide) | Every compressor the owner listed is placed on the map; links to the compression lesson | 3.3 | cc:TODO |
+| 7.1 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Compressor selection guide (types map → owner's compressors → decision guide) | Every compressor the owner listed is placed on the map; links to the compression lesson | 3.3 | cc:done [b9a73cd] |
 | 7.2 | `[model:opus]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Melodyne Studio 5.4 vs Auto-Tune Pro 11, including "correct the sustain, keep the slides" in both tools | The workflow is cited from both vendors' manuals; owner verifies it in FL | 1.4 | cc:done [f7a977c] (owner FL verification pending; Auto-Tune cited from Pro X 10.1 guide, Pro 11 manual unread) |
-| 7.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Further comparisons: limiters, reverbs, delays, saturation, Vital vs Serum 2 | One page per comparison meeting the comparison contract | 7.1 | cc:TODO |
+| 7.3 | `[model:sonnet]` `[effort:high]` `[lane:gate]` `[tdd:skip:content]` Further comparisons: limiters, reverbs, delays, saturation, Vital vs Serum 2 | One page per comparison meeting the comparison contract | 7.1 | cc:WIP |
 
 ## Phase 8: Tool guides for the focus plugins (Recommended)
 
