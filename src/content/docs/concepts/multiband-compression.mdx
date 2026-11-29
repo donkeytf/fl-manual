@@ -1,0 +1,269 @@
+---
+title: Multiband compression
+description: How a multiband compressor works, one idea at a time (why one compressor is not always enough, crossovers, per-band threshold and ratio, per-band timing, how it breaks and when not to use it), with a live three-band demo on your own Song A stems in every section.
+type: concept
+whyItMatters: A single compressor reacts to the loudest part of the whole sound, and in a mix that is almost always the kick and bass, so everything else gets turned down with them. A multiband compressor gives each frequency range its own compressor. Knowing how the bands are split, how each band reacts and how it goes wrong lets you fix a problem in one range without dragging the rest of the mix around, and lets you tell when a plain EQ or a plain compressor would do the job better.
+demos:
+  - mb-why
+  - mb-crossovers
+  - mb-threshold-ratio
+  - mb-timing
+  - mb-break
+  - mb-when-not
+  - mb-playground
+glossary:
+  - multiband-compression
+  - pumping
+  - gain-reduction
+  - loudness-matching
+  - dbfs
+  - crossover
+  - linkwitz-riley-crossover
+  - filter-slope
+  - phase-shift
+  - latency
+  - threshold
+  - ratio
+  - makeup-gain
+  - dynamic-eq
+  - attack
+  - release
+  - transient
+  - time-constant
+  - limiter
+  - eq
+  - shelf-filter
+plugins:
+  - Fruity Multiband Compressor
+  - Maximus
+sources:
+  - title: FL Studio online manual, Fruity Multiband Compressor
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Multiband%20Compressor.htm
+  - title: FL Studio online manual, Maximus
+    url: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Maximus.htm
+sidebar:
+  order: 5
+---
+
+import Term from '../../../components/Term.astro';
+import MultibandDemo from '../../../components/multiband/MultibandDemo.tsx';
+
+A <Term id="multiband-compression">multiband compressor</Term> splits a sound into frequency bands (here: low, mid and high), puts a separate compressor on each band, and adds the bands back together. That is all it is. Each band's compressor only hears its own band and only turns its own band down.
+
+This lesson assumes you know what threshold, ratio, attack, release and makeup gain do on one compressor. If not, start with the [compression lesson](/concepts/compression/): everything there applies to each band here. The [EQ lesson](/concepts/eq/) helps with the frequency side (filters, slopes and phase).
+
+**How the demos work.** Nothing plays until you press **Play**, and only one demo plays at a time. The sound is your own Song A (140 bpm): the drums, the bass and the synths, on their own or as a mix of all three. Song B is never used on this page. Everything goes through a safety limiter (ceiling −1 <Term id="dbfs">dBFS</Term>) and a master volume that starts at −12 dB. The three-stem mix peaks slightly above 0 dBFS on its own, so the limiter shaves its loudest peaks even in A, and the note under each demo says when it does. **Hearing: A / B** switches between the original (A) and the processed sound (B). It is <Term id="loudness-matching">loudness matched</Term> by default, so B can't win just by being louder; the badge says when the match has settled, and it re-measures for about three seconds after you move a control. Every compressor here uses a 6 dB knee, peak detection and no lookahead, so only the controls each section reveals change.
+
+## 1. Why multiband: one compressor, the whole mix moves
+
+**Why this matters:** a single compressor sets one gain for the whole sound, so whichever part is loudest decides what happens to everything else. In a full mix that is the kick, and the synths and hi-hats get pushed down on every beat. This is the problem multiband compression exists to solve.
+
+A normal compressor measures the level of the whole signal. In a mix, most of the energy sits in the low end, so the kick and bass cross the threshold first and hardest. The compressor then turns down **everything**, synths and hi-hats included, and lets it all back up after each hit. You hear the whole mix <Term id="pumping">pump</Term> to the kick, even though only the low end was loud.
+
+A multiband compressor gives each band its own detector and its own <Term id="gain-reduction">gain reduction</Term>. The kick can only push the low band down. The mid and high bands react to their own content.
+
+The demo uses the same settings for the one compressor and for each of the three band compressors. The meters show each compressor's gain reduction, and the history shows one line per band: with one compressor, all three bands get the same gain, so the three lines lie on top of each other.
+
+<MultibandDemo client:visible demo="mb-why" />
+
+:::tip[Try this]
+Press Play with **One compressor on the mix** and watch the single compressor's meter jump on every kick. Listen to the synths: they dip with each kick. Now choose **Three bands, same settings**. The low band's meter still jumps, but the mid and high meters stay almost still, and the synths stop dipping. Flip **Hearing: A / B** in both modes. Then try **Break it: one compressor, slammed** to hear the whole mix breathe to the kick.
+:::
+
+<details>
+<summary>Deep dive: one detector versus three</summary>
+
+A single compressor computes one gain `g(t)` from the level of the whole signal `x(t)` and applies it to everything: `y(t) = g(t)·x(t)`.
+
+A multiband compressor splits `x` into bands `x_low + x_mid + x_high = x` (section 2), gives each band its own gain computed from that band's level only, and adds the results: `y(t) = g_low(t)·x_low(t) + g_mid(t)·x_mid(t) + g_high(t)·x_high(t)`.
+
+When every gain is equal, the two are the same thing. The difference only appears when the bands get different gains, which is the whole point: a loud kick lowers `g_low` and leaves `g_mid` and `g_high` alone.
+
+Different gains per band also mean the tonal balance changes with level. A multiband compressor is, in effect, an EQ whose band gains move with the music. Sections 4 and 5 show what that costs when it goes too far.
+
+</details>
+
+## 2. Crossovers: splitting the sound into bands
+
+**Why this matters:** before anything is compressed, the sound has to be split, and the split must add back up to the original. The crossover frequencies decide which sounds land in which band, and so which compressor reacts to them.
+
+A <Term id="crossover">crossover</Term> is a pair of filters at one frequency: a low-pass that keeps what is below it and a high-pass that keeps what is above it. Two crossovers make three bands. Here the low band is everything below the first crossover, the high band everything above the second, and the mid band what is in between.
+
+The two filters overlap around the crossover frequency: their slopes cross, they don't cut like a wall. This demo uses <Term id="linkwitz-riley-crossover">Linkwitz-Riley</Term> crossovers with a <Term id="filter-slope">slope</Term> of 24 dB per octave. Their key property is that the bands add back up to a perfectly flat level: with every band on and no compression, the sum is not quieter or louder at any frequency.
+
+In this demo the compressors are switched off (ratio 1:1), so you hear only the split. The plot shows each band's frequency response and their sum (the black line), which stays flat at 0 dB until you solo or mute something. While a band is soloed or muted, loudness matching pauses (the badge says so): matching a single band to the full original would turn it up by as much as 24 dB, which is not what soloing is for.
+
+<MultibandDemo client:visible demo="mb-crossovers" />
+
+:::tip[Try this]
+Play the mix and press **Solo the low band**, then the mid and the high band, one at a time. Drag the **Low / mid crossover** while the low band is soloed and listen to the bass appear and disappear. Then choose **All three bands (the sum)** and flip A/B: with no compression, the sum sounds the same as the original. Finally, try **Mute the mid band** and watch the hole open in the black line.
+:::
+
+<details>
+<summary>Deep dive: why Linkwitz-Riley bands add up flat</summary>
+
+A Linkwitz-Riley crossover of the 4th order (LR4) is two identical 2nd-order Butterworth filters in series, for both the low-pass and the high-pass. At the crossover frequency each output is −6.02 dB (half the amplitude), and the two outputs are **in phase**, so half plus half gives exactly the original level. Away from the crossover one output takes over, and the sum stays flat everywhere.
+
+What is not preserved is the phase: the low-pass plus the high-pass is an allpass filter, which passes every frequency at full level but shifts its <Term id="phase-shift">phase</Term>, a little more near the crossover. With three bands, the low band also gets an allpass at the second crossover, so that all three bands share the same phase and still add up flat. This "allpass compensation" is what the demo's splitter does (it was tested to sum flat within ±0.1 dB from 20 Hz to 20 kHz).
+
+The slope is 24 dB per octave: one octave past the crossover, a band is about 24 dB down. That overlap is why a crossover is a region, not a line: a sound an octave either side of it is shared between two bands.
+
+Linear-phase crossovers avoid the phase shift but add <Term id="latency">latency</Term>, and they can smear sharp hits slightly before they happen (pre-ringing). The plugins section at the end says which choice your FL multiband plugins offer.
+
+</details>
+
+## 3. Per-band threshold and ratio
+
+**Why this matters:** this is where multiband compression earns its place. You can control the low end hard and leave the top alone, or tame a harsh top without touching the punch below.
+
+Each band has its own <Term id="threshold">threshold</Term> and <Term id="ratio">ratio</Term>, and they mean exactly what they mean on one compressor, but measured on that band alone. A band only gets turned down when **its own** level crosses **its own** threshold.
+
+Each band carries only part of the sound's energy, so its level is lower than the level of the whole signal. A threshold that does nothing on one band can be deep in another.
+
+The plot now moves: each band's curve drops by its gain reduction, and the black line shows what the whole sound's frequency response is doing at that moment. Every band starts at 1:1 here (no compression).
+
+<MultibandDemo client:visible demo="mb-threshold-ratio" />
+
+:::tip[Try this]
+Play the mix and choose **Tame the lows only**: the low meter moves with the kick and bass, the other two stay at 0, and on the plot only the left part of the black line dips. Then try **Tame the highs only**. Now set your own: raise the high band's ratio and lower its threshold until its meter shows 3 to 6 dB on the loudest moments, and judge with A/B. Last, try **Break it: crush the mids** and listen to the mix go hollow.
+:::
+
+<details>
+<summary>Deep dive: the same gain computer, three times</summary>
+
+Each band runs the gain computer from the compression lesson (Giannoulis, Massberg and Reiss 2012, eq. (4); see [section 2 of the compression lesson](/concepts/compression/)) on its own level: `GR_k = x_k − f(x_k; T_k, R_k, W)`, with a 6 dB knee `W` here.
+
+Why band levels are lower: if a signal's energy is split evenly between two bands, each band holds half the power, which is 3 dB below the whole. Unevenly split, the weaker band is lower still. In your mix the low band holds the biggest peaks (about −3 dBFS) while the mid and high bands peak around −7 dBFS, which is why the same threshold makes the low band work hardest.
+
+The black line on the plot is `|Σ m_k · 10^((makeup_k + GR_k)/20) · H_k(f)|`, where `H_k` is band `k`'s filter response and `m_k` its solo/mute switch. A per-band <Term id="makeup-gain">makeup gain</Term> moves one band up or down: that is a static EQ move on top of the compression.
+
+If this reminds you of <Term id="dynamic-eq">dynamic EQ</Term>, it should: dynamic EQ is the same idea with a bell or shelf filter instead of a crossover band (see [the dynamic EQ section of the EQ lesson](/concepts/eq/)).
+
+</details>
+
+## 4. Per-band timing: slow lows, fast highs
+
+**Why this matters:** low and high frequencies move at very different speeds. Timing that suits a hi-hat distorts a bass note, and timing that suits a bass note leaves the hi-hats squashed. Separate bands let each range have the timing it needs.
+
+Each band has its own <Term id="attack">attack</Term> and <Term id="release">release</Term>. The rule of thumb is **slower in the lows, faster in the highs**:
+
+- A low note's waveform is slow: one cycle of a 50 Hz bass note lasts 20 ms. If the release is not much longer than that, the gain rises and falls **within** each cycle, and the bass turns fuzzy. That is distortion, made by the compressor.
+- A hi-hat's <Term id="transient">transient</Term> is over in a few milliseconds, and a 5 kHz cycle lasts 0.2 ms. A fast attack and release can follow it cleanly, and catch each hit without holding the next one down.
+
+The history plot shows each band's gain reduction over time, so you can see how quickly each one lets go.
+
+<MultibandDemo client:visible demo="mb-timing" />
+
+:::tip[Try this]
+Play the mix with **Same timing everywhere**, then choose **Slow lows, fast highs**. Watch the history: the orange line (high) now spikes and recovers quickly, and the blue line (low) moves in smoother swells. Then choose **Break it: fast lows (bass)**: it switches to the bass alone, and you'll hear it go grainy. Last, try **Break it: slow highs** and watch the orange line drop and stay down: the top of the mix sounds dull and stuck.
+:::
+
+<details>
+<summary>Deep dive: when a release is "too fast"</summary>
+
+The attack and release here are <Term id="time-constant">time constants</Term> of the same one-pole smoother as in the compression lesson ([section 5](/concepts/compression/)). The gain moves about 63% of the way to its target in one time constant.
+
+A compressor distorts when its gain changes noticeably within one cycle of the waveform it is controlling, because that reshapes the wave itself. One cycle lasts `1 / f`:
+
+| Frequency | One cycle | A release that spans 10 cycles |
+| --------- | --------- | ------------------------------ |
+| 50 Hz     | 20 ms     | 200 ms                         |
+| 200 Hz    | 5 ms      | 50 ms                          |
+| 1 kHz     | 1 ms      | 10 ms                          |
+| 5 kHz     | 0.2 ms    | 2 ms                           |
+
+"Ten cycles" is not a law, just a way to see the scale: a release that is gentle at 5 kHz is a hundred times too fast at 50 Hz. A single broadband compressor has to pick one release for all of these at once; a multiband one picks per band.
+
+</details>
+
+## 5. Break it: over-compression and crossover artefacts
+
+**Why this matters:** multiband compression fails in its own ways. Squash every band and the mix's balance is gone. Compress neighbouring bands very differently and you get a sound that changes tone with every note or every beat. Knowing these failures by ear is how you avoid them.
+
+There are two families of mistakes:
+
+- **Over-compression.** With every band crushed, each band ends up at about the same level whatever it was before. Quiet things (reverb tails, room noise, the hi-hats) come up to the level of the kick, the punch goes, and the balance of the mix is set by the thresholds instead of by the mix.
+- **Crossover artefacts.** With Linkwitz-Riley crossovers the split itself is clean (section 2). The trouble starts when two neighbouring bands get very different gains: any sound that straddles the crossover is turned down in one part and not in the other, so its tone changes as it plays. When the gains move with the beat, the tone of the whole mix moves with the beat too.
+
+Every preset here is checked offline, with the same filters and compressor maths as the demo, to stay at or under the −1 dBFS safety ceiling.
+
+<MultibandDemo client:visible demo="mb-break" />
+
+:::tip[Try this]
+Start from **Back to a sane setting** and play the mix. Choose **Break it: every band squashed** and flip A/B: B is flat and lifeless, even at matched loudness. Then **Break it: crossover through the bass** (it switches to the bass): move the low/mid crossover up to about 300 Hz, so that more of each note sits in one band, and the wobble gets much smaller. Then try **Break it: tonal seesaw** and watch the black line on the plot rock at the low end on every kick.
+:::
+
+<details>
+<summary>Deep dive: what a gain difference does at a crossover</summary>
+
+At an LR4 crossover each band carries half the amplitude, in phase. If both bands get the same gain, the sum keeps its shape. If the low band is turned down by 12 dB (to 0.25 of its amplitude) and the mid band is not, the level right at the crossover becomes `0.5 × 0.25 + 0.5 = 0.625`, about −4.1 dB, while an octave above it is almost unchanged and an octave below it is almost −12 dB. So the band gains draw a sloped curve through the crossover region, like a <Term id="shelf-filter">shelf</Term> EQ whose gain moves.
+
+A bass note whose fundamental sits below the crossover and whose harmonics sit above it is split across two bands. Compress one and not the other, and the balance between its fundamental and its harmonics changes with level: that is the "boomy, then thin" wobble. Placing the crossover clear of the notes (or compressing the two bands alike) avoids it.
+
+The safety <Term id="limiter">limiter</Term> holds the output at −1 dBFS whatever the presets do, so "break it" never means "too loud for your speakers". With heavy makeup and matching off, the limiter note shows it working.
+
+</details>
+
+## 6. When not to use multiband compression
+
+**Why this matters:** multiband compression is more powerful than a plain compressor, and that power comes with side effects. Reaching for it by default makes mixes worse more often than better.
+
+Signs that something simpler is the right tool:
+
+- **The problem is always there, not only when it gets loud.** If the low end is too loud all the time, that is a job for an <Term id="eq">EQ</Term>. A band compressor that is always 5 dB down is an EQ cut with timing to get wrong.
+- **Nothing is wrong in one band in particular.** If you want a sound to hold together, a single compressor moves everything together and keeps the balance inside each sound. Splitting it changes that balance.
+- **The problem is in one narrow spot.** A harsh resonance or a boomy note is narrower than a band. A dynamic EQ band ([EQ lesson](/concepts/eq/)) acts on just that spot.
+- **You can't hear what it fixes.** If bypassing it at matched loudness doesn't sound worse, take it out.
+
+Multiband is the right tool when one frequency range has a level problem that comes and goes, and you want to control it without moving the rest: a bass that jumps out on some notes, a mix whose low end swamps the top on every kick, a top end that gets spiky on the loudest hits.
+
+<MultibandDemo client:visible demo="mb-when-not" />
+
+:::tip[Try this]
+Play the drums with **One compressor on the drums**, then **Same settings, three bands**, flipping A/B and switching between the two. Does the three-band version sound better, or just different? Then choose **Break it: an EQ in disguise** (it switches to the mix): the low band's line in the history sits a few dB down and hardly moves. That is what an EQ cut does, without the side effects.
+:::
+
+<details>
+<summary>Deep dive: a quick decision guide</summary>
+
+Ask in this order:
+
+1. **Is the problem static (always there)?** Use EQ.
+2. **Is it narrow (one note, one resonance)?** Use a dynamic EQ band.
+3. **Is it the overall level of the whole sound?** Use a single-band compressor.
+4. **Is it the level of one broad range, coming and going?** Use multiband compression, with as few active bands as possible: a band set to 1:1 does nothing but split and recombine.
+
+Even a multiband compressor that is doing nothing is not quite "nothing" with IIR crossovers: the bands sum to a flat level, but with the allpass <Term id="phase-shift">phase shift</Term> from section 2. On its own that is usually inaudible. It matters when the processed signal is blended with an unprocessed copy, which is one reason plugins offer linear-phase crossovers.
+
+</details>
+
+## 7. Playground
+
+**Why this matters:** the sections each isolated one idea; real decisions mix all of them. Here every control is unlocked.
+
+Everything is here: the mode (one compressor or three bands), both crossovers, solo and mute, threshold, ratio, attack, release and makeup for each band and for the single compressor, and the <Term id="loudness-matching">loudness-matching</Term> switch. The plot shows the bands and the live sum, the history shows each band's <Term id="gain-reduction">gain reduction</Term>, and the meters show each compressor's reduction.
+
+<MultibandDemo client:visible demo="mb-playground" />
+
+:::tip[Try this]
+Pick **Mix glue** and work out why it is barely audible (hint: look at the meters). Pick **Steady low end**, solo the low band, then unsolo it and compare. Then build your own: decide which band has a problem, compress only that band until its meter shows 3 to 6 dB on the loud moments, set its timing for its frequency range, and judge it only with matching on. Finally, press **Break it: everything wrong** and fix it one control at a time, starting with the crossovers.
+:::
+
+<details>
+<summary>Deep dive: the full signal flow</summary>
+
+1. **Split:** two LR4 crossovers make three bands. The low band also passes an allpass at the second crossover, so the three bands share one phase and add up flat (section 2).
+2. **Compress each band:** each band's own peak level, through the gain computer (threshold, ratio, 6 dB knee), smoothed by attack and release, plus makeup (sections 3 and 4).
+3. **Solo/mute:** each band is switched on or off; any solo silences the bands that are not soloed, and mute always wins.
+4. **Sum** the bands. In single-band mode, one compressor processes the unsplit signal instead; switching mode crossfades between the two paths in about 10 ms.
+
+Then, outside the multiband: the loudness-matched A/B (paused while a band is soloed or muted), the −1 dBFS safety limiter and the master volume. Every compressor has zero lookahead, so the whole chain has no latency and A and B stay aligned. The gain reduction meters show the deepest reduction in each 50 ms report, without makeup.
+
+</details>
+
+**In your plugins.** Two multiband processors come with FL Studio, and each will get its own tool guide:
+
+- **Fruity Multiband Compressor** (guide coming soon). Image-Line's manual calls it "a three band stereo compressor using ButterWorth IIR or LinearPhase FIR filters", and the IIR choice is "ButterWorth IIR, 24dB/oct". Each band (LOW, MID and HIGH) has threshold, ratio, knee, attack, release and gain controls, plus a switch to make it active, muted or bypassed ([manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Fruity%20Multiband%20Compressor.htm)). Whether its IIR crossover is a Linkwitz-Riley design is not stated in the manual.
+- **Maximus** (guide coming soon). The manual describes "3 independent user-definable High Mid Low (HML) frequency bands" with "4 limiter/compressors: One per HML band plus a Master wide band limiter/compressor", and "Optional IIR or Linear-phase band-split filtering" ([manual](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Maximus.htm)). Its controls are laid out differently from the generic compressor in this lesson; the tool guide will map them.
+
+For a map of all your compressors, including the other multiband ones, see the [compressor comparison](/comparisons/compressors/).

@@ -1,0 +1,363 @@
+/**
+ * One shared audio engine for every multiband demo on a page, with one owner at a time
+ * (the same pattern as the compression session). Pressing Play makes a demo the active
+ * one: whatever was playing stops, its Song A stems are loaded into the engine (the mix is
+ * the three stems summed on the engine bus) and its chain goes into the engine's processor
+ * slot, so it gets the safety limiter (−1 dBFS), master volume and loudness-matched A/B.
+ * `engine.start()` is the first await inside the click handler (gesture rule).
+ *
+ * The chain (buildMultibandChain):
+ *
+ *   input ─┬─> single compressor ───────────────────────────> singleGain ─┐
+ *          └─> band splitter (LR4, 3 bands)                                ├─> output
+ *                band k ─> compressor k ─> solo/mute mask k ─> sum ─> multiGain ┘
+ *
+ * Both paths always run; the mode only crossfades singleGain and multiGain (10 ms), so
+ * switching mode never rebuilds anything and the loudness match keeps its last gain while
+ * it re-measures. Every compressor has zero lookahead, so the chain has zero latency: the
+ * bands stay aligned (the sum stays flat) and the dry path needs no delay.
+ */
+
+import type { AudioEngine, MatchInfo } from '../../audio/engine';
+import type { Manifest, StemInfo } from '../../audio/manifest';
+import {
+  type BandSplitterHandle,
+  createBandSplitter,
+} from '../../audio/bands-node';
+import { createRemeasureScheduler } from '../../audio/remeasure';
+import type {
+  CompressorHandle,
+  CompressorNodeOptions,
+} from '../../audio/compressor-node';
+import {
+  BAND_COUNT,
+  type MbSettings,
+  type Mode,
+  type SourceId,
+  diffSettings,
+  effectiveMatching,
+  sourceStems,
+  toParams,
+} from './model';
+
+export const START_DELAY_SEC = 0.1;
+const MODE_SMOOTH_SEC = 0.01;
+
+export interface MbSessionDeps {
+  createEngine(): AudioEngine;
+  createCompressor(
+    ctx: BaseAudioContext,
+    options: Partial<CompressorNodeOptions>,
+  ): Promise<CompressorHandle>;
+  loadManifest(url: string): Promise<Manifest>;
+  /** Base URL of the audio folder, ending in "/". */
+  audioBase(): string;
+}
+
+export interface MbPlayRequest {
+  id: string;
+  source: SourceId;
+  settings: MbSettings;
+}
+
+export interface MbSnapshot {
+  activeId: string | null;
+  playing: boolean;
+  loadingId: string | null;
+  error: string | null;
+  errorId: string | null;
+  bypassed: boolean;
+  masterDb: number;
+}
+
+export interface MbReadouts {
+  /** Deepest gain reduction per band in the last worklet report, dB (<= 0). */
+  bandGrDb: number[];
+  /** Same for the single (broadband) compressor. */
+  singleGrDb: number;
+  match: MatchInfo;
+  limiterDb: number;
+}
+
+export interface MultibandChain {
+  input: GainNode;
+  output: GainNode;
+  latencySeconds: 0;
+  splitter: BandSplitterHandle;
+  bandComps: CompressorHandle[];
+  single: CompressorHandle;
+  setMode(mode: Mode): void;
+  dispose(): void;
+}
+
+/** Wires the compressors and the splitter into the chain drawn in the header. */
+export function buildMultibandChain(
+  ctx: BaseAudioContext,
+  settings: MbSettings,
+  bandComps: CompressorHandle[],
+  single: CompressorHandle,
+): MultibandChain {
+  if (bandComps.length !== BAND_COUNT)
+    throw new RangeError(`Expected ${BAND_COUNT} band compressors.`);
+  const input = ctx.createGain();
+  const output = ctx.createGain();
+  const singleGain = ctx.createGain();
+  const multiGain = ctx.createGain();
+  singleGain.gain.value = settings.mode === 'single' ? 1 : 0;
+  multiGain.gain.value = settings.mode === 'multi' ? 1 : 0;
+
+  input.connect(single.input);
+  single.output.connect(singleGain);
+  singleGain.connect(output);
+
+  const splitter = createBandSplitter(ctx, {
+    crossovers: settings.crossovers,
+  });
+  bandComps.forEach((c, k) => {
+    splitter.setInsert(k, { input: c.input, output: c.output });
+    splitter.setSolo(k, settings.bands[k].solo);
+    splitter.setMute(k, settings.bands[k].muted);
+  });
+  input.connect(splitter.input);
+  splitter.output.connect(multiGain);
+  multiGain.connect(output);
+
+  const chain: MultibandChain = {
+    input,
+    output,
+    latencySeconds: 0,
+    splitter,
+    bandComps,
+    single,
+    setMode(mode) {
+      const t = ctx.currentTime;
+      singleGain.gain.setTargetAtTime(
+        mode === 'single' ? 1 : 0,
+        t,
+        MODE_SMOOTH_SEC,
+      );
+      multiGain.gain.setTargetAtTime(
+        mode === 'multi' ? 1 : 0,
+        t,
+        MODE_SMOOTH_SEC,
+      );
+    },
+    dispose() {
+      for (const c of bandComps) c.dispose();
+      single.dispose();
+      splitter.dispose();
+      for (const n of [input, output, singleGain, multiGain]) n.disconnect();
+    },
+  };
+  return chain;
+}
+
+function messageOf(err: unknown): string {
+  const m = err instanceof Error ? err.message : String(err);
+  return /fetch|404|decode|manifest/i.test(m)
+    ? `${m} (the audio loops are generated by scripts/prep-stems.mjs and are not in the repository)`
+    : m;
+}
+
+export interface MultibandSession {
+  subscribe(listener: () => void): () => void;
+  getSnapshot(): MbSnapshot;
+  /** Play `req` (stopping any other demo), or stop it if it is already playing. */
+  toggle(req: MbPlayRequest): Promise<void>;
+  /** (Re)starts `req` from the top of the loop. Call directly from a click handler. */
+  start(req: MbPlayRequest): Promise<void>;
+  stop(id: string): void;
+  /** Applies new settings to the demo if it is the active one (otherwise ignored). */
+  update(id: string, settings: MbSettings): void;
+  setBypass(bypassed: boolean): void;
+  setMasterDb(db: number): void;
+  readouts(id: string): MbReadouts | null;
+}
+
+export function createMultibandSession(deps: MbSessionDeps): MultibandSession {
+  let engine: AudioEngine | null = null;
+  let manifest: Manifest | null = null;
+  let chain: MultibandChain | null = null;
+  let current: MbPlayRequest | null = null;
+  let seq = 0;
+  let snapshot: MbSnapshot = {
+    activeId: null,
+    playing: false,
+    loadingId: null,
+    error: null,
+    errorId: null,
+    bypassed: false,
+    masterDb: -12,
+  };
+  const listeners = new Set<() => void>();
+  const remeasure = createRemeasureScheduler(() => engine);
+
+  function set(patch: Partial<MbSnapshot>) {
+    snapshot = { ...snapshot, ...patch };
+    for (const l of listeners) l();
+  }
+
+  async function stemInfos(source: SourceId): Promise<StemInfo[]> {
+    manifest ??= await deps.loadManifest(`${deps.audioBase()}manifest.json`);
+    const m = manifest;
+    const ids = sourceStems(
+      source,
+      (id) => m.stems.find((x) => x.id === id)?.song,
+    );
+    return ids.map((id) => {
+      const s = m.stems.find((x) => x.id === id);
+      if (!s) throw new Error(`Stem "${id}" is not in the audio manifest.`);
+      return s;
+    });
+  }
+
+  async function ensureLoaded(eng: AudioEngine, stems: StemInfo[]) {
+    const loaded = eng.loadedStems.map((s) => s.id);
+    const same =
+      loaded.length === stems.length &&
+      stems.every((s, i) => s.id === loaded[i]);
+    if (!same) await eng.loadStems(stems, deps.audioBase());
+  }
+
+  async function makeChain(
+    ctx: BaseAudioContext,
+    settings: MbSettings,
+  ): Promise<MultibandChain> {
+    const made: CompressorHandle[] = [];
+    try {
+      for (let k = 0; k < BAND_COUNT; k++)
+        made.push(
+          await deps.createCompressor(ctx, {
+            ...toParams(settings.bands[k]),
+            lookaheadMs: 0,
+          }),
+        );
+      made.push(
+        await deps.createCompressor(ctx, {
+          ...toParams(settings.single),
+          lookaheadMs: 0,
+        }),
+      );
+      return buildMultibandChain(
+        ctx,
+        settings,
+        made.slice(0, BAND_COUNT),
+        made[BAND_COUNT],
+      );
+    } catch (err) {
+      for (const c of made) c.dispose();
+      throw err;
+    }
+  }
+
+  const session: MultibandSession = {
+    subscribe(l) {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    getSnapshot: () => snapshot,
+
+    async toggle(req) {
+      if (snapshot.playing && snapshot.activeId === req.id) {
+        session.stop(req.id);
+        return;
+      }
+      await session.start(req);
+    },
+
+    async start(req) {
+      const my = ++seq;
+      set({ loadingId: req.id, error: null, errorId: null });
+      try {
+        const eng = (engine ??= deps.createEngine());
+        // First await in the click handler: keeps the user gesture alive.
+        if (eng.state !== 'running') await eng.start();
+        eng.stop();
+        if (snapshot.activeId !== req.id) {
+          eng.setBypass(false);
+          set({ bypassed: false, activeId: req.id, playing: false });
+        }
+        const stems = await stemInfos(req.source);
+        await ensureLoaded(eng, stems);
+        const ctx = eng.context;
+        if (!ctx) throw new Error('Audio engine did not start.');
+        const next = await makeChain(ctx, req.settings);
+        if (my !== seq) {
+          next.dispose();
+          return;
+        }
+        remeasure.cancel();
+        eng.setProcessor(next); // disposes the previous chain
+        chain = next;
+        current = req;
+        eng.setMatchingEnabled(effectiveMatching(req.settings));
+        eng.setBypass(snapshot.bypassed);
+        eng.setMasterVolumeDb(snapshot.masterDb);
+        eng.play();
+        set({ loadingId: null, activeId: req.id, playing: true });
+      } catch (err) {
+        if (my !== seq) return;
+        engine?.stop();
+        set({
+          loadingId: null,
+          playing: false,
+          error: messageOf(err),
+          errorId: req.id,
+        });
+      }
+    },
+
+    stop(id) {
+      if (snapshot.activeId !== id) return;
+      seq++;
+      remeasure.cancel();
+      engine?.stop();
+      set({ playing: false, loadingId: null });
+    },
+
+    update(id, settings) {
+      if (!current || current.id !== id || !chain || !engine) return;
+      const d = diffSettings(current.settings, settings);
+      current = { ...current, settings };
+      const c = chain;
+      if (d.mode) c.setMode(d.mode);
+      for (const x of d.crossovers) c.splitter.setCrossover(x.index, x.hz);
+      d.bands.forEach((p, k) => {
+        if (Object.keys(p).length > 0)
+          c.bandComps[k].setParams(toParams(settings.bands[k]));
+      });
+      if (Object.keys(d.single).length > 0)
+        c.single.setParams(toParams(settings.single));
+      for (const s of d.solo) c.splitter.setSolo(s.band, s.on);
+      for (const m of d.mute) c.splitter.setMute(m.band, m.on);
+      if (d.matching !== undefined) {
+        // re-enabling resets the match and measures afresh: no remeasure needed
+        remeasure.cancel();
+        engine.setMatchingEnabled(d.matching);
+      } else if (d.remeasure && effectiveMatching(settings))
+        remeasure.schedule();
+    },
+
+    setBypass(b) {
+      engine?.setBypass(b);
+      set({ bypassed: b });
+    },
+
+    setMasterDb(db) {
+      engine?.setMasterVolumeDb(db);
+      set({ masterDb: db });
+    },
+
+    readouts(id) {
+      if (!engine || !chain || snapshot.activeId !== id || !snapshot.playing)
+        return null;
+      return {
+        bandGrDb: chain.bandComps.map((c) => c.meter.gainReductionDb),
+        singleGrDb: chain.single.meter.gainReductionDb,
+        match: engine.getMatchState(),
+        limiterDb: engine.limiterReductionDb,
+      };
+    },
+  };
+  return session;
+}
